@@ -37,7 +37,28 @@
     "root": {
       "inputs": {
         "flake-utils": "flake-utils",
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs",
+        "special": "special"
+      }
+    },
+    "special": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797542708,
+        "narHash": "sha256-lynYWcizE8EKJenlTuagaY0DYqeAT51LRSvofefnuBQ=",
+        "owner": "theoryzhenkov",
+        "repo": "SPECial",
+        "rev": "947258d5d36ecd7ebf87b7ad833cbdd7f472964a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "theoryzhenkov",
+        "repo": "SPECial",
+        "type": "github"
       }
     },
     "systems": {
