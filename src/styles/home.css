@@ -88,6 +88,26 @@ body.home-body {
   cursor: pointer;
 }
 
+.l-fern {
+  position: absolute;
+  bottom: 42px;
+  left: -48px;
+  width: 440px;
+  height: 360px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.l-tuft {
+  position: absolute;
+  bottom: 48px;
+  left: -48px;
+  width: 340px;
+  height: 270px;
+  z-index: 4;
+  pointer-events: none;
+}
+
 .l-vine {
   position: absolute;
   top: 0;
@@ -174,6 +194,20 @@ body.home-body {
 }
 
 /* ---- Writing Section (.d-writing) ---- */
+.d-writing-band {
+  position: relative;
+}
+
+.w-ivy {
+  position: absolute;
+  top: -12px;
+  right: -48px;
+  width: 280px;
+  height: 440px;
+  z-index: 4;
+  pointer-events: none;
+}
+
 .d-writing {
   position: relative;
   z-index: 3;
@@ -280,10 +314,21 @@ body.home-body {
 
 /* ---- Editorial Frames Rule ---- */
 .d-rule-band {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 20px;
   padding: 8px 8vw 56px;
+}
+
+.r-moss {
+  position: absolute;
+  right: 11vw;
+  bottom: 64px;
+  width: 150px;
+  height: 44px;
+  z-index: 2;
+  pointer-events: none;
 }
 
 .d-rule-line {
@@ -598,7 +643,44 @@ html.has-custom-cursor .d-who-content a.is-cursor-selected {
   color: var(--cobalt);
 }
 
+.c-fern {
+  position: absolute;
+  right: -48px;
+  bottom: 24px;
+  width: 360px;
+  height: 330px;
+  z-index: 7;
+  pointer-events: none;
+}
+
+.b-ivy {
+  position: absolute;
+  top: 28px;
+  right: -48px;
+  width: 280px;
+  height: 460px;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.b-moss {
+  position: absolute;
+  left: -48px;
+  bottom: 0;
+  width: 380px;
+  height: 64px;
+  z-index: 4;
+  pointer-events: none;
+}
+
 /* ---- Responsive Breakpoints ---- */
+@media (max-width: 1240px) {
+  .home-body canvas.w-ivy,
+  .home-body canvas.b-ivy {
+    display: none;
+  }
+}
+
 @media (max-width: 1120px) {
   .d-collage {
     height: auto;
@@ -645,12 +727,23 @@ html.has-custom-cursor .d-who-content a.is-cursor-selected {
     rotate: 0deg;
   }
 
-  .home-body canvas.c-vine {
+  .home-body canvas.c-vine,
+  .home-body canvas.c-fern {
     display: none;
   }
 }
 
 @media (max-width: 860px) {
+  .home-body canvas.l-fern,
+  .home-body canvas.l-tuft,
+  .home-body canvas.r-moss {
+    display: none;
+  }
+
+  .b-moss {
+    width: 240px;
+    height: 48px;
+  }
   .d-head {
     padding: 16px 5vw;
     gap: 14px;

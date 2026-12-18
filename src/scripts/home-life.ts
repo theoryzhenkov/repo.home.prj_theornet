@@ -270,11 +270,22 @@ const VINE_PLANS: Record<string, { px: number; starts: VineStart[] }> = {
         x: 0.0,
         y: 0.82,
         a: -0.95,
-        reach: 0.2,
+        reach: 0.24,
         via: [
           [0.045, 0.72],
           [0.065, 0.6],
-          [0.072, 0.5],
+          [0.078, 0.48],
+        ],
+      },
+      {
+        x: 0.0,
+        y: 0.88,
+        a: -0.1,
+        reach: 0.4,
+        via: [
+          [0.08, 0.86],
+          [0.18, 0.82],
+          [0.27, 0.84],
         ],
       },
     ],
@@ -460,6 +471,322 @@ function mountVine({ ctx, w, h, seed }: Env, planName: string): LiveInstance | u
       grown += Math.min(0.5, t - (last ?? t));
       last = t;
       paint(total * (0.74 + (grown / 28) * 0.26));
+    },
+  };
+}
+
+// ---- 2b. Diverse Pixel Flora (Ferns, Moss & Clover Cushions, Broad-Leaf Ivy) ----
+
+const FLORA_PALETTE = [
+  '#14351b', // 0 deep moss shadow
+  '#1f4d22', // 1 dark forest stem
+  '#2f6b2a', // 2 mid foliage
+  '#4f9a3a', // 3 lush leaf
+  '#78bc42', // 4 sunlit blade
+  '#9bd84e', // 5 bright shoot
+  '#c9f03a', // 6 lime highlight
+  '#f0a01e', // 7 amber bud
+  '#ffd97a', // 8 pollen center
+  '#e6683c', // 9 coral wildflower speck
+] as const;
+
+function mountFlora(
+  { ctx, w, h, seed }: Env,
+  species: string,
+  edge: string,
+): LiveInstance | undefined {
+  const px = 3;
+  const cols = Math.ceil(w / px);
+  const rows = Math.ceil(h / px);
+  const r = rng(`flora:${species}:${seed}`);
+  const n = noise(`flora:${species}:${seed}`);
+  const cmds: number[] = [];
+
+  const put = (x: number, y: number, c: number) => {
+    const ix = Math.round(x);
+    const iy = Math.round(y);
+    if (ix < 0 || iy < 0 || ix >= cols || iy >= rows) return;
+    cmds.push(ix, iy, c);
+  };
+
+  const flower = (x: number, y: number, coral: boolean) => {
+    const petal = coral ? 9 : 7;
+    put(x - 1, y, petal);
+    put(x + 1, y, petal);
+    put(x, y - 1, petal);
+    put(x, y + 1, petal);
+    put(x, y, 8);
+  };
+
+  const clover = (x: number, y: number) => {
+    put(x, y + 1, 1);
+    put(x, y + 2, 1);
+    put(x - 1, y, 4);
+    put(x + 1, y, 3);
+    put(x, y - 1, 5);
+    put(x, y, 2);
+  };
+
+  if (species === 'fern') {
+    const fromRight = edge === 'right';
+    const frondCount = 5;
+    for (let f = 0; f < frondCount; f++) {
+      const frac = f / Math.max(1, frondCount - 1);
+      const startX = fromRight ? cols - 1 : 0;
+      const startY = rows * (0.44 + frac * 0.52);
+      // Fan fronds from high arching to low sweeping
+      const baseAngle = fromRight
+        ? Math.PI + (0.58 - frac * 0.82)
+        : -0.58 + frac * 0.82;
+      const curve = (fromRight ? -1 : 1) * (0.011 + r() * 0.012) * (f % 2 === 0 ? 1 : 0.72);
+      const length = Math.round(Math.min(cols, rows) * (0.62 + (1 - Math.abs(frac - 0.45)) * 0.36 + r() * 0.14));
+
+      let x = startX;
+      let y = startY;
+      let a = baseAngle;
+      for (let step = 0; step < length; step++) {
+        const progress = step / Math.max(1, length - 1);
+        put(x, y, progress < 0.35 ? 0 : 1);
+        put(x, y + 1, 1);
+
+        // Alternating feathered pinnae leaflets along the rachis
+        if (step >= 5 && step % 3 === 0 && progress < 0.94) {
+          const pinnaLen = Math.max(2, Math.round((1 - progress * 0.82) * (8 + r() * 3) * (0.65 + Math.sin(progress * Math.PI) * 0.45)));
+          for (const side of [-1, 1]) {
+            const pa = a + side * (1.05 - progress * 0.22);
+            const dx = Math.cos(pa);
+            const dy = Math.sin(pa);
+            for (let p = 1; p <= pinnaLen; p++) {
+              const pxPos = x + dx * p;
+              const pyPos = y + dy * p;
+              const tone = p === pinnaLen ? 5 : p > pinnaLen * 0.55 ? 4 : p > 2 ? 3 : 2;
+              put(pxPos, pyPos, tone);
+              if (p > 1 && p < pinnaLen - 1 && pinnaLen >= 5) {
+                put(pxPos - dy * 0.7, pyPos + dx * 0.7, p > pinnaLen * 0.5 ? 3 : 2);
+              }
+            }
+          }
+        }
+
+        // Curled fiddlehead tip
+        if (step === length - 1) {
+          put(x + Math.cos(a + 1.2), y + Math.sin(a + 1.2), 5);
+          put(x + Math.cos(a + 2.3), y + Math.sin(a + 2.3), 6);
+        }
+
+        a += curve + (n(x * 0.06, y * 0.06 + f * 3.1) - 0.5) * 0.06;
+        x += Math.cos(a);
+        y += Math.sin(a);
+        if (x < -2 || x > cols + 2 || y < -2 || y > rows + 2) break;
+      }
+    }
+  } else if (species === 'moss') {
+    // Tight, grounded pixel moss cushion clinging directly to a real horizontal ledge
+    // (section rule line or rail border) — zero floating noise specks, zero hard edge cutoffs.
+    const fromRight = edge === 'right';
+    const centerBias = edge === 'center';
+    const lobes = centerBias ? 4 : 5;
+    const mounds: { cx: number; rx: number; ry: number }[] = [];
+    for (let i = 0; i < lobes; i++) {
+      const frac = i / Math.max(1, lobes - 1);
+      const cx = centerBias
+        ? cols * (0.22 + frac * 0.56)
+        : fromRight
+          ? cols * (0.98 - frac * 0.72)
+          : cols * (0.04 + frac * 0.72);
+      const taper = centerBias ? Math.sin((0.15 + frac * 0.7) * Math.PI) : 1 - frac * 0.62;
+      mounds.push({
+        cx,
+        rx: cols * (0.14 + r() * 0.1) * Math.max(0.45, taper),
+        ry: rows * (0.34 + r() * 0.18) * Math.max(0.38, taper),
+      });
+    }
+
+    const surfaceY = new Int16Array(cols).fill(rows);
+    // Paint bottom-up row-by-row so progressive growth rises organically with no vertical cliff!
+    for (let y = rows - 1; y >= 0; y--) {
+      for (let x = 0; x < cols; x++) {
+        let density = -1;
+        for (const m of mounds) {
+          const nx = (x - m.cx) / Math.max(1, m.rx);
+          const ny = (rows - 1 - y) / Math.max(1, m.ry);
+          const d = 1 - Math.hypot(nx, ny);
+          if (d > density) density = d;
+        }
+        // Soft edge fade near open sides so moss tapers naturally
+        const marginFade = centerBias
+          ? Math.min(x / 6, (cols - 1 - x) / 6, 1)
+          : fromRight
+            ? Math.min(x / 10, 1)
+            : Math.min((cols - 1 - x) / 10, 1);
+        if (density <= -0.06 || marginFade <= 0) continue;
+
+        const wob = (fbm(n, x * 0.12 + 4, y * 0.14 + 2, 3) - 0.5) * 0.28;
+        const v = (density + wob) * marginFade;
+        if (v <= 0.04) continue;
+
+        const bayer = BAYER[(y & 7) * 8 + (x & 7)]! / 64;
+        if (v < 0.18 && v * 5.2 < bayer) continue;
+
+        if (y < surfaceY[x]!) surfaceY[x] = y;
+        const heightNorm = (rows - 1 - y) / Math.max(1, rows * 0.45);
+        const shade = clamp(heightNorm + (n(x * 0.2, y * 0.2) - 0.45) * 0.45);
+        const colIdx = shade > 0.78 ? 5 : shade > 0.58 ? 4 : shade > 0.36 ? 3 : shade > 0.18 ? 2 : 0;
+        put(x, y, colIdx);
+      }
+    }
+
+    // Sprout grass blades, clovers, and tiny wildflowers atop the moss cushions
+    const sprouts: number[] = [];
+    for (let x = 4; x < cols - 4; x += 3) {
+      if (surfaceY[x]! < rows - 1) sprouts.push(x);
+    }
+    // Shuffle sprout order so growth pops up naturally across the whole cushion
+    for (let i = sprouts.length - 1; i > 0; i--) {
+      const j = Math.floor(r() * (i + 1));
+      [sprouts[i], sprouts[j]] = [sprouts[j]!, sprouts[i]!];
+    }
+    for (const x of sprouts) {
+      const topY = surfaceY[x]!;
+      const roll = r();
+      if (roll < 0.42) {
+        const bladeH = 3 + Math.floor(r() * 5);
+        const lean = (r() - 0.5) * 0.4;
+        let bx = x;
+        let by = topY;
+        for (let s = 0; s < bladeH; s++) {
+          put(bx, by, s >= bladeH - 1 ? 5 : s > bladeH * 0.4 ? 4 : 2);
+          bx += lean * (s / bladeH) * 1.4;
+          by -= 1;
+        }
+        if (r() < 0.16) put(bx, by, 6);
+      } else if (roll < 0.54) {
+        clover(x, topY - 2);
+      } else if (roll < 0.64) {
+        const stemH = 3 + Math.floor(r() * 4);
+        for (let s = 0; s < stemH; s++) put(x, topY - s, 2);
+        flower(x, topY - stemH, r() < 0.32);
+      }
+    }
+  } else if (species === 'tuft') {
+    // Wall-rooted wildflower & grass-spray cluster emerging organically from the left/right viewport edge
+    // (no flat bottom shelf — curves cleanly out of the side edge!).
+    const fromRight = edge === 'right';
+    const shoots = 11;
+    for (let s = 0; s < shoots; s++) {
+      const frac = s / Math.max(1, shoots - 1);
+      let x = fromRight ? cols - 1 : 0;
+      let y = rows * (0.28 + frac * 0.64);
+      let a = fromRight
+        ? Math.PI + (0.65 - frac * 1.05)
+        : -0.65 + frac * 1.05;
+      const steps = Math.round(cols * (0.28 + Math.sin((0.15 + frac * 0.7) * Math.PI) * 0.42 + r() * 0.16));
+      const droop = (fromRight ? -1 : 1) * (0.012 + r() * 0.018);
+      const isFlower = s % 3 === 1;
+
+      for (let step = 0; step < steps; step++) {
+        const p = step / Math.max(1, steps - 1);
+        put(x, y, p < 0.3 ? 1 : p < 0.7 ? 3 : 4);
+        if (step < steps * 0.45) put(x, y + 1, 0);
+        if (!isFlower && step > 6 && step % 5 === 0) {
+          const la = a + (step % 2 === 0 ? 1 : -1) * 0.7;
+          put(x + Math.cos(la) * 2, y + Math.sin(la) * 2, 4);
+          put(x + Math.cos(la) * 3, y + Math.sin(la) * 3, 5);
+        }
+        a += droop + (n(x * 0.08 + s * 2.1, y * 0.08) - 0.5) * 0.09;
+        x += Math.cos(a);
+        y += Math.sin(a);
+        if (x < -2 || x > cols + 2 || y < -2 || y > rows + 2) break;
+      }
+
+      if (isFlower && x > 2 && x < cols - 2 && y > 2 && y < rows - 2) {
+        flower(x, y, r() < 0.35);
+      } else if (r() < 0.45 && x > 2 && x < cols - 2 && y > 2 && y < rows - 2) {
+        clover(x, y);
+      }
+    }
+  } else {
+    // Broad-leaf cascading pixel ivy (distinct diamond/heart leaves + aerial tendrils)
+    const fromRight = edge !== 'left';
+    const stems = 4;
+    const broadLeaf = (lx: number, ly: number, dir: number, size: number) => {
+      const cos = Math.cos(dir);
+      const sin = Math.sin(dir);
+      for (let dy = -size; dy <= size; dy++) {
+        for (let dx = -size; dx <= size; dx++) {
+          const along = (dx * cos + dy * sin) / size;
+          const across = Math.abs(-dx * sin + dy * cos) / size;
+          if (along < -0.15 || along > 1.05) continue;
+          const width = along < 0.35 ? 0.55 + along * 0.9 : Math.max(0, (1.05 - along) * 1.15);
+          if (across > width) continue;
+          const isEdge = across > width - 0.28 || along > 0.85;
+          const isVein = across < 0.18 && along > 0.05 && along < 0.78;
+          put(lx + dx, ly + dy, isVein ? 5 : isEdge ? 1 : across < width * 0.45 ? 4 : 3);
+        }
+      }
+    };
+
+    for (let s = 0; s < stems; s++) {
+      let x = fromRight ? cols - 1 : 0;
+      let y = rows * (0.06 + s * 0.19 + r() * 0.06);
+      let a = fromRight ? Math.PI - (0.28 + s * 0.2) : 0.28 + s * 0.2;
+      const steps = Math.round(Math.max(cols, rows) * (0.68 + (s < 2 ? 0.26 : 0.08)));
+      let nextLeaf = 4 + Math.floor(r() * 4);
+      let side = s % 2 === 0 ? 1 : -1;
+
+      for (let step = 0; step < steps; step++) {
+        put(x, y, 1);
+        put(x + (fromRight ? 1 : -1), y, 0);
+
+        if (--nextLeaf <= 0) {
+          nextLeaf = 6 + Math.floor(r() * 5);
+          side = -side;
+          const leafAngle = a + side * (0.85 + r() * 0.45);
+          const leafSize = step > steps * 0.72 ? 3 : 4 + Math.floor(r() * 2);
+          broadLeaf(x + Math.cos(leafAngle) * 2, y + Math.sin(leafAngle) * 2, leafAngle, leafSize);
+          if (r() < 0.22) {
+            flower(x + Math.cos(leafAngle) * (leafSize + 2), y + Math.sin(leafAngle) * (leafSize + 2), r() < 0.35);
+          }
+        }
+
+        const targetAngle = fromRight ? Math.PI * 0.62 : Math.PI * 0.38;
+        a += (n(x * 0.045 + s * 7.3, y * 0.045) - 0.5) * 0.28;
+        a += Math.atan2(Math.sin(targetAngle - a), Math.cos(targetAngle - a)) * 0.06;
+        x += Math.cos(a);
+        y += Math.sin(a);
+        if (x < -2 || x > cols + 2 || y < -2 || y > rows + 2) break;
+      }
+    }
+  }
+
+  const buffer = document.createElement('canvas');
+  buffer.width = cols;
+  buffer.height = rows;
+  const bctx = buffer.getContext('2d');
+  if (!bctx) return undefined;
+
+  const total = cmds.length / 3;
+  let shown = 0;
+  const paint = (target: number) => {
+    const until = Math.min(total, Math.floor(target));
+    if (until <= shown && shown > 0) return;
+    for (; shown < until; shown++) {
+      bctx.fillStyle = FLORA_PALETTE[cmds[shown * 3 + 2]!]!;
+      bctx.fillRect(cmds[shown * 3]!, cmds[shown * 3 + 1]!, 1, 1);
+    }
+    ctx.clearRect(0, 0, w, h);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(buffer, 0, 0, cols * px, rows * px);
+  };
+
+  let last: number | null = null;
+  let grown = 0;
+  paint(total * 0.78);
+  return {
+    frame(t) {
+      grown += Math.min(0.5, t - (last ?? t));
+      last = t;
+      paint(total * (0.78 + (grown / 22) * 0.22));
     },
   };
 }
@@ -1183,6 +1510,8 @@ function createInstance(env: Env): LiveInstance | undefined {
       return mountBlob(env, BLOB_FORMS[data.form || 'mass'] ?? BLOB_FORMS.mass!, data.color || resolveLiveCobalt());
     case 'vine':
       return mountVine(env, data.plan || 'stage');
+    case 'flora':
+      return mountFlora(env, data.species || 'fern', data.edge || 'left');
     case 'riso':
       return mountRiso(env);
     case 'grass':

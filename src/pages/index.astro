@@ -110,6 +110,26 @@ const themeBootScript = getThemeBootScript();
         </div>
 
         <canvas
+          class="layer l-fern"
+          style="--depth:0.44"
+          data-life="flora"
+          data-species="fern"
+          data-edge="left"
+          data-seed="stage-fern"
+          aria-hidden="true"
+        ></canvas>
+
+        <canvas
+          class="layer l-tuft"
+          style="--depth:0.56"
+          data-life="flora"
+          data-species="tuft"
+          data-edge="left"
+          data-seed="stage-tuft"
+          aria-hidden="true"
+        ></canvas>
+
+        <canvas
           class="layer l-vine"
           style="--depth:0.75"
           data-life="vine"
@@ -142,7 +162,17 @@ const themeBootScript = getThemeBootScript();
       </section>
 
       {writing.length > 0 && (
-        <section class="d-writing" aria-labelledby="home-writing-heading">
+        <div class="d-writing-band">
+          <canvas
+            class="layer w-ivy"
+            style="--depth:0.5"
+            data-life="flora"
+            data-species="ivy"
+            data-edge="right"
+            data-seed="writing-ivy"
+            aria-hidden="true"
+          ></canvas>
+          <section class="d-writing" aria-labelledby="home-writing-heading">
           <div class="d-section-head">
             <h2 id="home-writing-heading" class="meta">writing</h2>
             <div class="d-section-links meta">
@@ -182,6 +212,7 @@ const themeBootScript = getThemeBootScript();
             ))}
           </ul>
         </section>
+        </div>
       )}
 
       <div class="d-rule-band" role="separator" aria-label="Section divider">
@@ -193,6 +224,14 @@ const themeBootScript = getThemeBootScript();
           color={COLORS.cobalt}
         />
         <span class="d-rule-line" aria-hidden="true"></span>
+        <canvas
+          class="r-moss"
+          data-life="flora"
+          data-species="moss"
+          data-edge="center"
+          data-seed="rule-moss"
+          aria-hidden="true"
+        ></canvas>
       </div>
 
       <section class="d-collage" aria-labelledby="home-things-heading">
@@ -296,6 +335,16 @@ const themeBootScript = getThemeBootScript();
           </a>
 
           <canvas
+            class="layer c-fern"
+            style="--depth:0.52"
+            data-life="flora"
+            data-species="fern"
+            data-edge="right"
+            data-seed="collage-fern"
+            aria-hidden="true"
+          ></canvas>
+
+          <canvas
             class="layer c-vine"
             style="--depth:0.78"
             data-life="vine"
@@ -339,6 +388,23 @@ const themeBootScript = getThemeBootScript();
       </section>
 
       <div class="d-who-wrap">
+        <canvas
+          class="layer b-ivy"
+          style="--depth:0.45"
+          data-life="flora"
+          data-species="ivy"
+          data-edge="right"
+          data-seed="bio-ivy"
+          aria-hidden="true"
+        ></canvas>
+        <canvas
+          class="b-moss"
+          data-life="flora"
+          data-species="moss"
+          data-edge="left"
+          data-seed="rail-moss"
+          aria-hidden="true"
+        ></canvas>
         {indexSections.map((section) => (
           <section class="d-who" aria-labelledby={`section-${section.id}`}>
             <h2 id={`section-${section.id}`} class="meta">
