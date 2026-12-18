@@ -9,6 +9,7 @@ interface Box {
 }
 
 const REST_SIZE = 20;
+const INLINE_SIZE = 16;
 const SCAN_SIZE = 34;
 
 const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
@@ -44,7 +45,7 @@ export function initHomeCursor() {
   let pressed = false;
   let overTextInput = false;
   let activeEl: HTMLElement | null = null;
-  let mode: 'rest' | 'wrap' | 'scan' = 'rest';
+  let mode: 'rest' | 'wrap' | 'scan' | 'inline' = 'rest';
 
   const current: Box = { x: -200, y: -200, w: REST_SIZE, h: REST_SIZE };
   const target: Box = { x: -200, y: -200, w: REST_SIZE, h: REST_SIZE };
@@ -90,43 +91,16 @@ export function initHomeCursor() {
     }
 
     activeEl = match;
-    mode = match.dataset.cursor === 'scan' ? 'scan' : 'wrap';
+    if (match.dataset.cursor === 'scan') {
+      mode = 'scan';
+    } else if (match.tagName === 'A' && match.closest('.d-who-content')) {
+      mode = 'inline';
+    } else {
+      mode = 'wrap';
+    }
   };
 
   const measureTarget = (el: HTMLElement): { rect: Box; padX: number; padY: number } | null => {
-    // Inline prose links (which may wrap across multiple lines): lock onto the
-    // specific line fragment under the pointer and stay flush with the link's
-    // static internal horizontal padding so borders never hit adjacent punctuation.
-    if (el.closest('.d-who-content') && el.tagName === 'A') {
-      const rects = Array.from(el.getClientRects()).filter((r) => r.width > 0 && r.height > 0);
-      if (rects.length > 0) {
-        const hit =
-          rects.find(
-            (r) =>
-              pointerX >= r.left - 4 &&
-              pointerX <= r.right + 4 &&
-              pointerY >= r.top - 4 &&
-              pointerY <= r.bottom + 4,
-          ) ??
-          rects.reduce((best, r) => {
-            const dist = Math.hypot(
-              pointerX - clamp(pointerX, r.left, r.right),
-              pointerY - clamp(pointerY, r.top, r.bottom),
-            );
-            const bestDist = Math.hypot(
-              pointerX - clamp(pointerX, best.left, best.right),
-              pointerY - clamp(pointerY, best.top, best.bottom),
-            );
-            return dist < bestDist ? r : best;
-          });
-        return {
-          rect: { x: hit.left, y: hit.top, w: hit.width, h: hit.height },
-          padX: 0,
-          padY: 2,
-        };
-      }
-    }
-
     const base = el.getBoundingClientRect();
     if (base.width <= 0 || base.height <= 0) return null;
 
@@ -196,7 +170,8 @@ export function initHomeCursor() {
       }
     }
 
-    const size = (mode === 'scan' ? SCAN_SIZE : REST_SIZE) + (pressed ? -4 : 0);
+    const baseSize = mode === 'scan' ? SCAN_SIZE : mode === 'inline' ? INLINE_SIZE : REST_SIZE;
+    const size = baseSize + (pressed ? -4 : 0);
     target.x = pointerX - size / 2;
     target.y = pointerY - size / 2;
     target.w = size;
@@ -207,9 +182,10 @@ export function initHomeCursor() {
     const tone = activeEl?.dataset.cursorTone || '';
     reticle.classList.toggle('is-locked', mode === 'wrap');
     reticle.classList.toggle('is-scan', mode === 'scan');
+    reticle.classList.toggle('is-inline', mode === 'inline');
     reticle.classList.toggle('is-pressed', pressed);
     reticle.classList.toggle('is-tone-lime', tone === 'lime');
-    cross.classList.toggle('is-locked', mode === 'wrap');
+    cross.classList.toggle('is-locked', mode === 'wrap' || mode === 'inline');
     cross.classList.toggle('is-pressed', pressed);
   };
 

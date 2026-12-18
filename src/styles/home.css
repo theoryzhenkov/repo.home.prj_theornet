@@ -857,13 +857,21 @@ button.d-tag:active {
   -webkit-font-smoothing: none;
 }
 
-/* Static horizontal air built into inline prose links so the bordered reticle
-   clears surrounding punctuation without causing hover reflows. */
+/* Inline prose links keep pure typography at rest and snap to a sharp terminal
+   selection highlight on hover (zero layout shift via matched pad/margin). */
 .d-who-content a {
-  padding: 1px 3px;
-  margin: 0 1px;
+  transition:
+    color 60ms ease-out,
+    background-color 60ms ease-out;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
+}
+
+.d-who-content a:hover {
+  background: var(--cobalt);
+  color: var(--paper);
+  padding: 1px 2px;
+  margin: -1px -2px;
 }
 
 .d-colophon {
