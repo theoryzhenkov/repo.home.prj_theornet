@@ -1,59 +1,381 @@
 ---
-import Page from '@layouts/page/Page.astro';
-import WitContent from '@components/WitContent.astro';
-import { getBreadcrumbs, getPageRelations } from '@/lib/relations';
-import { buildRelationsGraph } from '@/lib/relations-graph';
-import { getSiteRouteEntry } from '@/lib/site-pages';
-import { estimateHtmlReadTimeMinutes } from '@/lib/html-content';
+import '@/styles/home.css';
+import { COLORS, TEXTS } from '@theornet/brand';
+import HomeHeader from '@components/home/HomeHeader.astro';
+import HomeRail from '@components/home/HomeRail.astro';
+import BrandSeal from '@components/home/BrandSeal.astro';
+import FramesScript from '@components/home/FramesScript.astro';
+import Search from '@components/Search.astro';
+import { getLocalPages, getSiteRouteEntry } from '@/lib/site-pages';
+import {
+  buildFamilyProjects,
+  extractIndexSections,
+  formatIsoDate,
+  resolveFamilyHref,
+  selectHomeWriting,
+} from '@/lib/home-data';
 
-const entry = await getSiteRouteEntry('index');
+const [entry, allPages] = await Promise.all([
+  getSiteRouteEntry('index'),
+  getLocalPages(),
+]);
+
 if (!entry) {
   return Astro.redirect('/404');
 }
 
-const data = entry.data;
+const localSlugs = new Set(allPages.map((page) => page.id));
+const writing = selectHomeWriting(allPages, 6);
+const familyProjects = buildFamilyProjects(localSlugs);
+const indexSections = extractIndexSections(entry.html);
 
-const headings = entry.headings
-  .filter((heading) => heading.depth === 2 || heading.depth === 3)
-  .map((heading) => ({
-    depth: heading.depth,
-    slug: heading.slug,
-    text: heading.text,
-  }));
+const maturity =
+  typeof entry.data.maturity === 'string' ? entry.data.maturity : 'rough';
+const updatedIso = formatIsoDate(entry.data.modified ?? entry.data.created);
+const heroMeta = [
+  'digital garden',
+  maturity,
+  updatedIso ? `updated ${updatedIso}` : '',
+]
+  .filter(Boolean)
+  .join(' · ');
 
-// Build relations graph
-const { graph, pages } = await buildRelationsGraph();
-const breadcrumbs = getBreadcrumbs('index', graph, pages);
-const relations = getPageRelations('index', graph);
-const readTimeMinutes = estimateHtmlReadTimeMinutes(entry.body);
+const specialDest = resolveFamilyHref('special', localSlugs);
+const scheduleDest = resolveFamilyHref('schedule', localSlugs);
+const cueDest = resolveFamilyHref('cue', localSlugs);
+const graphDest = resolveFamilyHref('graph', localSlugs);
+const posthasteDest = resolveFamilyHref('posthaste', localSlugs);
 
-// Build backlinks from refi
-const backlinks = (relations?.refi ?? []).map((refSlug) => {
-  const pageInfo = pages.get(refSlug);
-  return {
-    title: pageInfo?.title ?? refSlug,
-    slug: refSlug,
-  };
-});
-
+const pageTitle = 'theor.net — Theo Ryzhenkov';
+const pageDescription =
+  'Theo Ryzhenkov’s digital garden — building and researching to empower good agents of all kinds.';
 ---
 
-<Page
-  title={data.title}
-  description={data.description}
-  created={data.created}
-  modified={data.modified}
-  maturity={data.maturity}
-  banner={data.banner}
-  bannerAlt={data.bannerAlt}
-  bannerCaption={data.bannerCaption}
-  headings={headings}
-  breadcrumbs={breadcrumbs}
-  currentSlug="index"
-  relations={relations}
-  pageInfoMap={pages}
-  readTimeMinutes={readTimeMinutes}
-  backlinks={backlinks}
->
-  <WitContent segments={entry.segments} />
-</Page>
+<!DOCTYPE html>
+<html lang="en" class="home-html">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="color-scheme" content="light" />
+
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link
+      rel="preload"
+      href="/fonts/brand/departure-mono-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/brand/instrument-sans-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="theor.net" />
+    <meta name="twitter:card" content="summary" />
+
+    <!-- Medama: cookie-free privacy analytics for home.theor.net -->
+    <script defer src="https://stats.theor.net/script.js"></script>
+  </head>
+
+  <body class="home-body">
+    <HomeHeader current="index" />
+
+    <main class="d-home">
+      <section class="d-stage" aria-label="Introduction">
+        <canvas
+          class="layer l-mass"
+          style="--depth:0.4"
+          data-life="blob"
+          data-form="mass"
+          data-seed="home"
+          data-regrow
+          aria-label="Simulated cobalt lichen mass — click to regrow"
+          title="Click to grow a new lichen specimen"
+        ></canvas>
+
+        <div class="layer d-hello" style="--depth:0.1">
+          <p class="meta"><span class="d-paper-strip">{heroMeta}</span></p>
+          <h1><span>Hello! I’m Theo Ryzhenkov.</span></h1>
+          <p class="d-lede">
+            <span class="d-lede-paper">
+              I build &amp; research to empower good agents of all kinds.
+            </span>
+          </p>
+        </div>
+
+        <canvas
+          class="layer l-vine"
+          style="--depth:0.75"
+          data-life="vine"
+          data-plan="stage"
+          data-seed="home-3"
+          aria-hidden="true"
+        ></canvas>
+
+        <div class="layer d-specimen-cluster" style="--depth:1">
+          <button
+            type="button"
+            class="d-tag meta"
+            data-regrow-trigger
+            title="Click to grow a new lichen seed"
+          >
+            <b>fig. 0</b> lichen, simulated
+            <span class="d-specimen-seed" data-lichen-seed></span>
+          </button>
+          <div class="d-stage-script">
+            <FramesScript
+              text={`${TEXTS.home} .i ${TEXTS.rule}`}
+              meaning="this is a garden; the garden grows"
+              size={16}
+              maxWidth={240}
+              color={COLORS.cobalt}
+            />
+          </div>
+        </div>
+      </section>
+
+      {writing.length > 0 && (
+        <section class="d-writing" aria-labelledby="home-writing-heading">
+          <div class="d-section-head">
+            <h2 id="home-writing-heading" class="meta">writing</h2>
+            <div class="d-section-links meta">
+              <a href="/blog/">all posts →</a>
+              <a href="/notes/">notes →</a>
+            </div>
+          </div>
+
+          <ul>
+            {writing.map((post) => (
+              <li>
+                <canvas
+                  class="spec"
+                  data-life="blob"
+                  data-form="specimen"
+                  data-seed={post.title}
+                  aria-hidden="true"
+                ></canvas>
+                <div class="d-writing-body">
+                  <a class="d-writing-title" href={post.href}>
+                    {post.title}
+                  </a>
+                  {post.description && (
+                    <p class="d-writing-desc">{post.description}</p>
+                  )}
+                </div>
+                <div class="d-writing-meta meta">
+                  {post.dateLabel && <span>{post.dateLabel}</span>}
+                  {post.maturity && (
+                    <span>
+                      <i class="d-maturity-dot" aria-hidden="true"></i>
+                      {post.maturity}
+                    </span>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <div class="d-rule-band" role="separator" aria-label="Section divider">
+        <span class="d-rule-line" aria-hidden="true"></span>
+        <FramesScript
+          text={TEXTS.rule}
+          meaning="the garden grows"
+          size={16}
+          color={COLORS.cobalt}
+        />
+        <span class="d-rule-line" aria-hidden="true"></span>
+      </div>
+
+      <section class="d-collage" aria-labelledby="home-things-heading">
+        <div class="d-section-head">
+          <h2 id="home-things-heading" class="meta">things</h2>
+          <div class="d-section-links meta">
+            <a href="/projects/">all projects →</a>
+            <a href="/graph">page graph →</a>
+          </div>
+        </div>
+
+        <div class="d-collage-stage">
+          <a
+            class="layer piece p-riso"
+            style="--depth:0.15"
+            href={specialDest.href}
+            aria-label="SPECial — specification standard"
+          >
+            <i class="tape" aria-hidden="true"></i>
+            <canvas data-life="riso" data-seed="special" aria-hidden="true"></canvas>
+            <figcaption class="d-tag meta">
+              <BrandSeal project="special" size={16} />
+              <span>special</span>
+            </figcaption>
+          </a>
+
+          <a
+            class="layer piece p-grass"
+            style="--depth:0.48"
+            href={scheduleDest.href}
+            target={scheduleDest.external ? '_blank' : undefined}
+            rel={scheduleDest.external ? 'noopener noreferrer' : undefined}
+            aria-label="Schedule — book a time to talk"
+          >
+            <canvas data-life="grass" data-seed="schedule" aria-hidden="true"></canvas>
+            <figcaption class="d-tag meta">
+              <BrandSeal project="schedule" size={16} />
+              <span>schedule</span>
+            </figcaption>
+          </a>
+
+          <a
+            class="layer piece p-engrave"
+            style="--depth:0.3"
+            href={cueDest.href}
+            target={cueDest.external ? '_blank' : undefined}
+            rel={cueDest.external ? 'noopener noreferrer' : undefined}
+            aria-label="Cue — generative art"
+          >
+            <canvas
+              data-life="engrave"
+              data-field={COLORS.orange}
+              data-seed="cue"
+              aria-hidden="true"
+            ></canvas>
+            <figcaption class="d-tag meta">
+              <BrandSeal project="cue" size={16} />
+              <span>cue</span>
+            </figcaption>
+          </a>
+
+          <a
+            class="layer piece p-specimen"
+            style="--depth:0.22"
+            href={graphDest.href}
+            aria-label="Graph — map of the site's pages"
+          >
+            <canvas
+              data-life="specimen"
+              data-src="/images/fern-specimen.jpg"
+              data-focus="0.55,0.3"
+              data-tx="0.34"
+              data-ty="0.28"
+              data-label="fig. 2 · fiddlehead, unfurling"
+              data-scale="20 mm"
+              aria-hidden="true"
+            ></canvas>
+            <figcaption class="d-tag meta">
+              <BrandSeal project="graph" size={16} />
+              <span>graph</span>
+            </figcaption>
+          </a>
+
+          <a
+            class="layer piece p-mosaic"
+            style="--depth:0.38"
+            href={posthasteDest.href}
+            aria-label="Posthaste — email workstation"
+          >
+            <canvas
+              data-life="mosaic"
+              data-seed="posthaste"
+              data-mark="posthaste"
+              aria-hidden="true"
+            ></canvas>
+            <figcaption class="d-tag meta">
+              <BrandSeal project="posthaste" size={16} />
+              <span>posthaste</span>
+            </figcaption>
+          </a>
+
+          <canvas
+            class="layer c-vine"
+            style="--depth:0.78"
+            data-life="vine"
+            data-plan="sprig"
+            data-seed="collage"
+            aria-hidden="true"
+          ></canvas>
+        </div>
+      </section>
+
+      <section class="d-family-index" aria-label="theor.net projects">
+        <div class="d-logos">
+          {familyProjects.map((project) => (
+            <a
+              class="d-logo-item"
+              href={project.href}
+              target={project.external ? '_blank' : undefined}
+              rel={project.external ? 'noopener noreferrer' : undefined}
+            >
+              <BrandSeal project={project.id} size={46} />
+              <span class="d-logo-copy">
+                <span class="d-logo-name">{project.name}</span>
+                <span class="d-logo-does">{project.does}</span>
+              </span>
+            </a>
+          ))}
+        </div>
+
+        <div class="d-actions-row">
+          <a class="key" href="/graph">explore page graph</a>
+          <a class="key key-quiet" href="/projects/">all projects</a>
+          <a
+            class="key key-quiet"
+            href={scheduleDest.href}
+            target={scheduleDest.external ? '_blank' : undefined}
+            rel={scheduleDest.external ? 'noopener noreferrer' : undefined}
+          >
+            book a call
+          </a>
+        </div>
+      </section>
+
+      <div class="d-who-wrap">
+        {indexSections.map((section) => (
+          <section class="d-who" aria-labelledby={`section-${section.id}`}>
+            <h2 id={`section-${section.id}`} class="meta">
+              {section.heading}
+            </h2>
+            <div class="d-who-content" set:html={section.html} />
+          </section>
+        ))}
+
+        <aside class="d-colophon" aria-label="Colophon">
+          <span class="meta">colophon</span>
+          <div class="d-colophon-body">
+            <FramesScript
+              text={TEXTS.cv}
+              meaning="I build. I find out."
+              size={15}
+              color={COLORS.muted}
+            />
+            <div class="d-colophon-links meta">
+              <a href="/metadata">metadata →</a>
+              <a href="/knowledge/">knowledge →</a>
+              <a href="/links">links →</a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <HomeRail current="home" localSlugs={localSlugs} />
+
+    <Search />
+
+    <script>
+      import '@/scripts/home-life';
+    </script>
+  </body>
+</html>

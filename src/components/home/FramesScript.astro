@@ -1,0 +1,29 @@
+---
+import { COLORS, renderScriptSvg } from '@theornet/brand';
+
+interface Props {
+  text: string;
+  meaning: string;
+  size?: number;
+  color?: string;
+  maxWidth?: number;
+  class?: string;
+}
+
+const {
+  text,
+  meaning,
+  size = 18,
+  color = COLORS.cobalt,
+  maxWidth,
+  class: className = '',
+} = Astro.props;
+
+const rawSvg = renderScriptSvg(text, { size, color, maxWidth });
+const svg = rawSvg.replace(
+  '<svg ',
+  `<svg class="d-frames-svg ${className}" role="img" aria-label="${text} (${meaning})" `,
+);
+---
+
+<span class="d-frames" title={`${text} — ${meaning}`} set:html={svg} />

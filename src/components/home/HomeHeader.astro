@@ -1,0 +1,129 @@
+---
+import BrandSeal from './BrandSeal.astro';
+
+interface Props {
+  current?: string;
+}
+
+const { current = 'index' } = Astro.props;
+
+const navItems = [
+  { id: 'index', href: '/', label: 'index' },
+  { id: 'projects', href: '/projects/', label: 'projects' },
+  { id: 'blog', href: '/blog/', label: 'blog' },
+  { id: 'notes', href: '/notes/', label: 'notes' },
+  { id: 'knowledge', href: '/knowledge/', label: 'knowledge' },
+  { id: 'links', href: '/links', label: 'links' },
+];
+---
+
+<header class="d-head" data-home-header>
+  <a class="d-brand" href="/" aria-label="theor.net home">
+    <BrandSeal project="theor" size={30} />
+    <span>theor</span>
+  </a>
+
+  <nav class="d-nav meta" aria-label="Main navigation">
+    {navItems.map((item) => (
+      <a
+        href={item.href}
+        aria-current={item.id === current ? 'page' : undefined}
+      >
+        {item.label}
+      </a>
+    ))}
+  </nav>
+
+  <div class="d-head-controls">
+    <button
+      type="button"
+      class="d-search-btn meta"
+      aria-label="Search site"
+      title="Search (⌘K)"
+      data-search-open
+    >
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+        <circle cx="11" cy="11" r="7.5" />
+        <path d="m20.5 20.5-4.2-4.2" />
+      </svg>
+      <span class="d-search-label">search</span>
+    </button>
+
+    <button
+      class="d-switch meta"
+      type="button"
+      data-sim
+      aria-pressed="true"
+      title="Pause or resume living simulations"
+    >
+      <span class="d-switch-track" aria-hidden="true">
+        <span class="d-switch-knob"></span>
+      </span>
+      <span>sim</span>
+    </button>
+
+    <button
+      type="button"
+      class="d-mobile-trigger meta"
+      aria-label="Toggle navigation menu"
+      aria-controls="home-mobile-nav"
+      aria-expanded="false"
+      data-home-menu-toggle
+    >
+      menu
+    </button>
+  </div>
+
+  <nav
+    id="home-mobile-nav"
+    class="d-mobile-nav meta"
+    aria-label="Mobile navigation"
+    data-home-menu
+    hidden
+  >
+    {navItems.map((item) => (
+      <a
+        href={item.href}
+        aria-current={item.id === current ? 'page' : undefined}
+      >
+        {item.label}
+      </a>
+    ))}
+  </nav>
+</header>
+
+<script>
+  function initHomeMenu() {
+    const toggle = document.querySelector<HTMLButtonElement>('[data-home-menu-toggle]');
+    const menu = document.querySelector<HTMLElement>('[data-home-menu]');
+    if (!toggle || !menu) return;
+
+    const close = () => {
+      toggle.setAttribute('aria-expanded', 'false');
+      menu.hidden = true;
+    };
+
+    toggle.addEventListener('click', () => {
+      const open = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', String(!open));
+      menu.hidden = open;
+    });
+
+    document.addEventListener('click', (event) => {
+      const target = event.target as Node | null;
+      if (!target || menu.hidden) return;
+      if (toggle.contains(target) || menu.contains(target)) return;
+      close();
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') close();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initHomeMenu);
+  } else {
+    initHomeMenu();
+  }
+</script>

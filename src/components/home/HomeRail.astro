@@ -1,0 +1,56 @@
+---
+import { COLORS, FAMILY_IDS, PROJECTS, type ProjectId } from '@theornet/brand';
+import { resolveFamilyHref } from '@/lib/home-data';
+import BrandSeal from './BrandSeal.astro';
+
+interface Props {
+  current?: ProjectId;
+  localSlugs: ReadonlySet<string>;
+}
+
+const { current = 'home', localSlugs } = Astro.props;
+
+const items = FAMILY_IDS.map((id) => {
+  const entry = PROJECTS[id];
+  const { href, external } = resolveFamilyHref(id, localSlugs);
+  const lit = id === current;
+  return {
+    id,
+    name: entry.name,
+    does: entry.does,
+    color: entry.color,
+    href,
+    external,
+    lit,
+  };
+});
+---
+
+<footer class="d-rail">
+  <a class="d-rail-home meta" href="/">
+    <BrandSeal project="theor" size={18} />
+    <span>theor.net</span>
+  </a>
+
+  <nav class="d-rail-family" aria-label="theor.net family of projects">
+    {items.map((item) => (
+      <a
+        href={item.href}
+        title={`${item.name} — ${item.does}`}
+        aria-label={`${item.name}: ${item.does}`}
+        aria-current={item.lit ? 'page' : undefined}
+        style={item.lit ? `--lit:${item.color}` : undefined}
+        target={item.external ? '_blank' : undefined}
+        rel={item.external ? 'noopener noreferrer' : undefined}
+      >
+        <BrandSeal
+          project={item.id}
+          size={18}
+          disc={item.lit ? item.color : COLORS.ink}
+        />
+      </a>
+    ))}
+  </nav>
+
+  <span class="d-rail-note meta">one of {items.length} things grown here</span>
+</footer>
