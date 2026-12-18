@@ -263,91 +263,22 @@ const VINE_PLANS: Record<string, VestaPlan> = {
   stage: {
     px: 3,
     rootEdge: 'left',
-    xMax: 0.68,
-    yMin: 0.52,
-    yMax: 0.92,
+    xMax: 0.62,
+    yMin: 0.56,
+    yMax: 0.91,
     starts: [
       {
         x: 0.0,
-        y: 0.8,
+        y: 0.78,
         a: -0.14,
-        reach: 0.62,
+        reach: 0.56,
         pull: 0.2,
-        splits: 2,
-        via: [
-          [0.08, 0.78],
-          [0.21, 0.75],
-          [0.35, 0.79],
-          [0.48, 0.71],
-          [0.58, 0.57],
-        ],
-      },
-      {
-        x: 0.0,
-        y: 0.66,
-        a: -0.16,
-        reach: 0.28,
-        pull: 0.18,
         splits: 1,
         via: [
-          [0.09, 0.62],
-          [0.19, 0.57],
-        ],
-      },
-    ],
-  },
-  symbiote: {
-    px: 3,
-    rootEdge: 'right',
-    xMin: 0.72,
-    yMin: 0.08,
-    yMax: 0.58,
-    starts: [
-      {
-        x: 1.0,
-        y: 0.2,
-        a: Math.PI - 0.35,
-        reach: 0.24,
-        pull: 0.16,
-        splits: 1,
-        via: [
-          [0.92, 0.24],
-          [0.84, 0.32],
-          [0.79, 0.42],
-        ],
-      },
-    ],
-  },
-  writing: {
-    px: 3,
-    rootEdge: 'right',
-    xMin: 0.76,
-    yMin: 0.08,
-    yMax: 0.9,
-    starts: [
-      {
-        x: 1.0,
-        y: 0.18,
-        a: Math.PI - 0.42,
-        reach: 0.28,
-        pull: 0.15,
-        splits: 2,
-        via: [
-          [0.93, 0.28],
-          [0.86, 0.46],
-          [0.88, 0.66],
-        ],
-      },
-      {
-        x: 1.0,
-        y: 0.56,
-        a: Math.PI + 0.15,
-        reach: 0.16,
-        pull: 0.14,
-        splits: 1,
-        via: [
-          [0.92, 0.54],
-          [0.85, 0.48],
+          [0.09, 0.76],
+          [0.24, 0.74],
+          [0.39, 0.77],
+          [0.52, 0.66],
         ],
       },
     ],
@@ -393,28 +324,6 @@ const VINE_PLANS: Record<string, VestaPlan> = {
           [0.92, 0.78],
           [0.84, 0.71],
           [0.79, 0.63],
-        ],
-      },
-    ],
-  },
-  bio: {
-    px: 3,
-    rootEdge: 'right',
-    xMin: 0.74,
-    yMin: 0.08,
-    yMax: 0.84,
-    starts: [
-      {
-        x: 1.0,
-        y: 0.16,
-        a: Math.PI - 0.5,
-        reach: 0.28,
-        pull: 0.15,
-        splits: 2,
-        via: [
-          [0.92, 0.28],
-          [0.86, 0.45],
-          [0.89, 0.64],
         ],
       },
     ],
@@ -712,12 +621,14 @@ function mountVine({ ctx, w, h, seed }: Env, planName: string): LiveInstance | u
       tip.life--;
 
       if (--tip.next <= 0) {
-        tip.next = 8 + Math.floor(r() * 10);
+        const isStage = planName === 'stage';
+        tip.next = (isStage ? 11 : 8) + Math.floor(r() * 10);
         tip.side = -tip.side;
         const out = tip.a + tip.side * (0.85 + r() * 0.45);
         const roll = r();
-        if (tip.depth < 2 && roll < (tip.depth === 0 ? 0.28 : 0.18)) {
-          const subLife = Math.round(Math.min(tip.life, 36) * (0.42 + r() * 0.48)) + 8;
+        const subChance = isStage ? (tip.depth === 0 ? 0.18 : 0.1) : tip.depth === 0 ? 0.28 : 0.18;
+        if (tip.depth < 2 && roll < subChance) {
+          const subLife = Math.round(Math.min(tip.life, isStage ? 28 : 36) * (0.42 + r() * 0.45)) + 7;
           tips.push({
             x: tip.x,
             y: tip.y,
@@ -731,10 +642,10 @@ function mountVine({ ctx, w, h, seed }: Env, planName: string): LiveInstance | u
             splitsLeft: 0,
             splitCooldown: 999,
             side: -tip.side,
-            next: 6 + Math.floor(r() * 6),
+            next: 7 + Math.floor(r() * 6),
             lane: tip.lane + 5.1 + r(),
           });
-        } else if (tip.depth === 0 && roll < 0.52) {
+        } else if (tip.depth === 0 && roll < 0.46) {
           lanternPod(tip.x, tip.y);
         } else {
           gillPad(tip.x, tip.y, out, 3 + Math.floor(r() * 3));
@@ -804,6 +715,290 @@ function mountVine({ ctx, w, h, seed }: Env, planName: string): LiveInstance | u
       grown += Math.min(0.5, t - (last ?? t));
       last = t;
       paint(total * (0.84 + (grown / 18) * 0.16), t);
+    },
+  };
+}
+
+// ---- 2b. Diverse Quiet Alien Biology (Scavengers Reign–inspired: Bells, Coral-Polyps, Ribbed Vesicles) ----
+
+function mountXeno({ ctx, w, h, seed }: Env, species: string): LiveInstance | undefined {
+  const px = 3;
+  const cols = Math.ceil(w / px);
+  const rows = Math.ceil(h / px);
+  const r = rng(`xeno:${species}:${seed}`);
+  const cobalt = resolveLiveCobalt();
+
+  const PALETTE = [
+    '#0f2e2b', // 0 deep teal
+    '#194b44', // 1 stem teal
+    '#2a7263', // 2 verdigris
+    '#4ea88b', // 3 sea-sage
+    '#8cd6b2', // 4 pale celadon
+    '#c9f03a', // 5 acid lime glow
+    '#f0a01e', // 6 amber
+    '#ffd97a', // 7 bright gold nucleus
+    '#f2621d', // 8 coral polyp
+    cobalt,    // 9 symbiotic cobalt
+  ] as const;
+
+  const buffer = document.createElement('canvas');
+  buffer.width = cols;
+  buffer.height = rows;
+  const bctx = buffer.getContext('2d');
+  if (!bctx) return undefined;
+
+  const put = (x: number, y: number, c: number) => {
+    const ix = Math.round(x);
+    const iy = Math.round(y);
+    if (ix < 1 || iy < 1 || ix >= cols - 1 || iy >= rows - 1) return;
+    bctx.fillStyle = PALETTE[c]!;
+    bctx.fillRect(ix, iy, 1, 1);
+  };
+
+  const motes: SporeMote[] = [];
+
+  if (species === 'bells') {
+    // 3 whisper-delicate floating spore-bells / translucent umbrella fungi emerging from the right lichen
+    const bells = [
+      { rx: 1.0, ry: 0.22, tx: 0.87, ty: 0.16, rad: 6, rim: 5, core: 7 },
+      { rx: 1.0, ry: 0.34, tx: 0.81, ty: 0.28, rad: 5, rim: 6, core: 7 },
+      { rx: 1.0, ry: 0.44, tx: 0.9, ty: 0.39, rad: 4, rim: 5, core: 4 },
+    ];
+
+    for (let i = 0; i < bells.length; i++) {
+      const b = bells[i]!;
+      const x0 = b.rx * (cols - 1);
+      const y0 = b.ry * (rows - 1);
+      const x2 = b.tx * (cols - 1);
+      const y2 = b.ty * (rows - 1);
+      const x1 = (x0 + x2) * 0.52;
+      const y1 = Math.max(y0, y2) + 8 + i * 3;
+      const steps = Math.max(24, Math.round(Math.hypot(x2 - x0, y2 - y0) * 1.4));
+
+      // Hair-thin curved filament rooted at right edge
+      for (let s = 0; s <= steps; s++) {
+        const u = s / steps;
+        const mu = 1 - u;
+        const x = mu * mu * x0 + 2 * mu * u * x1 + u * u * x2;
+        const y = mu * mu * y0 + 2 * mu * u * y1 + u * u * y2;
+        put(x, y, s % 5 === 0 ? 4 : 2);
+      }
+
+      // Translucent domed jellyfish/umbrella bell-cap at (x2, y2)
+      const rad = b.rad;
+      for (let dx = -rad; dx <= rad; dx++) {
+        const nx = dx / rad;
+        const domeY = -Math.round(Math.sqrt(Math.max(0, 1 - nx * nx)) * (rad * 0.72));
+        // Outer translucent dome rim
+        put(x2 + dx, y2 + domeY, Math.abs(dx) === rad ? b.rim : 4);
+        if (Math.abs(dx) < rad) {
+          put(x2 + dx, y2 + domeY + 1, Math.abs(dx) % 2 === 0 ? 3 : 2);
+        }
+        // Scalloped glowing bottom skirt
+        if (Math.abs(dx) === rad - 1 || dx === 0) {
+          put(x2 + dx, y2 + 1, b.rim);
+        }
+      }
+      // Glowing nucleus inside the bell
+      put(x2, y2 - 1, b.core);
+      put(x2 - 1, y2 - 1, b.rim);
+      put(x2 + 1, y2 - 1, b.rim);
+
+      // 2 delicate hanging cilia threads beneath the bell
+      for (const offset of [-Math.max(1, Math.floor(rad * 0.45)), Math.max(1, Math.floor(rad * 0.45))]) {
+        const tailLen = 4 + Math.floor(r() * 4);
+        for (let t = 2; t <= tailLen; t++) {
+          put(x2 + offset + Math.sin(t * 0.7) * 0.7, y2 + t, t === tailLen ? b.rim : 3);
+        }
+      }
+
+      // 1 drifting spore mote rising above/beside the bell
+      motes.push({
+        x: x2 - rad - 3,
+        y: y2 - 2,
+        colorIdx: b.rim,
+        phase: r() * Math.PI * 2,
+        speed: 0.8 + r() * 0.6,
+        ampX: 1.4,
+        ampY: 1.8,
+      });
+    }
+  } else if (species === 'polyp') {
+    // Sparse, architectural segmented bamboo-coral stalks with fanned cilia-crowns (Writing right margin)
+    const drawCrown = (cx: number, cy: number, baseAngle: number, accent: number) => {
+      // Cup calyx
+      put(cx, cy, 1);
+      put(cx - Math.sin(baseAngle), cy + Math.cos(baseAngle), 2);
+      put(cx + Math.sin(baseAngle), cy - Math.cos(baseAngle), 2);
+      // 5 fanned translucent cilia rays tipped with glowing coral/amber/lime spores
+      for (let ray = -2; ray <= 2; ray++) {
+        const ra = baseAngle + ray * 0.34;
+        const len = ray === 0 ? 7 : Math.abs(ray) === 1 ? 6 : 4;
+        for (let s = 1; s <= len; s++) {
+          const rx = cx + Math.cos(ra) * s;
+          const ry = cy + Math.sin(ra) * s;
+          const col = s === len ? accent : s === len - 1 ? 7 : s > 2 ? 4 : 3;
+          put(rx, ry, col);
+        }
+      }
+      motes.push({
+        x: cx + Math.cos(baseAngle) * 10,
+        y: cy + Math.sin(baseAngle) * 10,
+        colorIdx: accent,
+        phase: r() * Math.PI * 2,
+        speed: 0.75 + r() * 0.7,
+        ampX: 1.5,
+        ampY: 1.5,
+      });
+    };
+
+    const drawSegmentedCurve = (
+      x0: number,
+      y0: number,
+      x1: number,
+      y1: number,
+      x2: number,
+      y2: number,
+      accent: number,
+      forkAt?: { u: number; dx: number; dy: number; accent: number },
+    ) => {
+      const steps = Math.max(28, Math.round(Math.hypot(x2 - x0, y2 - y0) * 1.45));
+      let endAngle = Math.PI;
+      for (let s = 0; s <= steps; s++) {
+        const u = s / steps;
+        const mu = 1 - u;
+        const x = mu * mu * x0 + 2 * mu * u * x1 + u * u * x2;
+        const y = mu * mu * y0 + 2 * mu * u * y1 + u * u * y2;
+        const tx = 2 * mu * (x1 - x0) + 2 * u * (x2 - x1);
+        const ty = 2 * mu * (y1 - y0) + 2 * u * (y2 - y1);
+        endAngle = Math.atan2(ty, tx);
+
+        // Distinctive segmented node rings every 6 steps (alien bamboo-coral feel)
+        const isRing = s > 3 && s % 6 === 0;
+        put(x, y, isRing ? 4 : 1);
+        if (isRing) {
+          const nx = -Math.sin(endAngle);
+          const ny = Math.cos(endAngle);
+          put(x + nx, y + ny, 3);
+          put(x - nx, y - ny, 2);
+        } else if (u < 0.55) {
+          put(x, y + 1, 0);
+        }
+
+        if (forkAt && Math.abs(u - forkAt.u) < 0.5 / steps) {
+          put(x, y, 5);
+          const fx2 = x + forkAt.dx;
+          const fy2 = y + forkAt.dy;
+          drawSegmentedCurve(x, y, (x + fx2) * 0.5, y + forkAt.dy * 0.25, fx2, fy2, forkAt.accent);
+        }
+      }
+      drawCrown(x2, y2, endAngle, accent);
+    };
+
+    // Main upper right segmented stalk with one graceful fork
+    drawSegmentedCurve(
+      cols - 1,
+      rows * 0.28,
+      cols * 0.92,
+      rows * 0.24,
+      cols * 0.85,
+      rows * 0.44,
+      8,
+      { u: 0.45, dx: -cols * 0.055, dy: -rows * 0.14, accent: 5 },
+    );
+
+    // Smaller lower segmented polyp stalk
+    drawSegmentedCurve(
+      cols - 1,
+      rows * 0.68,
+      cols * 0.94,
+      rows * 0.72,
+      cols * 0.88,
+      rows * 0.64,
+      6,
+    );
+  } else {
+    // 'pods': Minimalist translucent ribbed seed-vesicles / floating bladders on curved filaments (Bio right margin)
+    const drawVesicle = (cx: number, cy: number, rx: number, ry: number, coreCol: number, rimCol: number) => {
+      // Hollow translucent ribbed oval membrane
+      for (let dy = -ry; dy <= ry; dy++) {
+        for (let dx = -rx; dx <= rx; dx++) {
+          const d = Math.hypot(dx / rx, dy / ry);
+          if (d > 1.05) continue;
+          if (d >= 0.74) {
+            put(cx + dx, cy + dy, dy < 0 ? 4 : 2);
+          } else if (Math.abs(dx) === Math.round(rx * 0.45) && Math.abs(dy) < ry - 1) {
+            // Subtle vertical translucent rib inside the bladder
+            put(cx + dx, cy + dy, 3);
+          }
+        }
+      }
+      // Glowing suspended internal seed nucleus
+      put(cx, cy, 7);
+      put(cx - 1, cy, coreCol);
+      put(cx + 1, cy, coreCol);
+      put(cx, cy - 1, rimCol);
+      put(cx, cy + 1, coreCol);
+
+      // Tiny curled filament whisker trailing beneath the bladder
+      for (let t = 1; t <= 5; t++) {
+        put(cx + Math.sin(t * 0.8) * 1.1, cy + ry + t, t === 5 ? rimCol : 2);
+      }
+
+      motes.push({
+        x: cx - rx - 3,
+        y: cy + 1,
+        colorIdx: rimCol,
+        phase: r() * Math.PI * 2,
+        speed: 0.7 + r() * 0.7,
+        ampX: 1.3,
+        ampY: 1.6,
+      });
+    };
+
+    const clusters = [
+      { y0: 0.18, x1: 0.93, y1: 0.15, x2: 0.86, y2: 0.25, rx: 4, ry: 5, core: 9, rim: 5 },
+      { y0: 0.34, x1: 0.94, y1: 0.36, x2: 0.88, y2: 0.45, rx: 3, ry: 4, core: 6, rim: 7 },
+      { y0: 0.22, x1: 0.96, y1: 0.27, x2: 0.92, y2: 0.33, rx: 3, ry: 4, core: 8, rim: 6 },
+    ];
+
+    for (const c of clusters) {
+      const x0 = cols - 1;
+      const y0 = c.y0 * (rows - 1);
+      const x1 = c.x1 * (cols - 1);
+      const y1 = c.y1 * (rows - 1);
+      const x2 = c.x2 * (cols - 1);
+      const y2 = c.y2 * (rows - 1);
+      const steps = Math.max(24, Math.round(Math.hypot(x2 - x0, y2 - y0) * 1.4));
+      for (let s = 0; s <= steps; s++) {
+        const u = s / steps;
+        const mu = 1 - u;
+        const x = mu * mu * x0 + 2 * mu * u * x1 + u * u * x2;
+        const y = mu * mu * y0 + 2 * mu * u * y1 + u * u * y2;
+        put(x, y, u < 0.35 ? 1 : 2);
+      }
+      drawVesicle(x2, y2 + c.ry, c.rx, c.ry, c.core, c.rim);
+    }
+  }
+
+  const blit = (t: number) => {
+    ctx.clearRect(0, 0, w, h);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(buffer, 0, 0, cols * px, rows * px);
+
+    for (const mote of motes) {
+      const mx = Math.round(mote.x + Math.sin(t * mote.speed + mote.phase) * mote.ampX);
+      const my = Math.round(mote.y + Math.cos(t * mote.speed * 0.85 + mote.phase) * mote.ampY);
+      if (mx < 1 || my < 1 || mx >= cols - 1 || my >= rows - 1) continue;
+      ctx.fillStyle = PALETTE[mote.colorIdx]!;
+      ctx.fillRect(mx * px, my * px, px, px);
+    }
+  };
+
+  blit(0);
+  return {
+    frame(t) {
+      blit(t);
     },
   };
 }
@@ -1527,6 +1722,8 @@ function createInstance(env: Env): LiveInstance | undefined {
       return mountBlob(env, BLOB_FORMS[data.form || 'mass'] ?? BLOB_FORMS.mass!, data.color || resolveLiveCobalt());
     case 'vine':
       return mountVine(env, data.plan || 'stage');
+    case 'xeno':
+      return mountXeno(env, data.species || 'bells');
     case 'riso':
       return mountRiso(env);
     case 'grass':
@@ -1678,7 +1875,9 @@ export function initHomeLife() {
   });
 
   window.addEventListener('theor:theme-change', () => {
-    document.querySelectorAll<HTMLCanvasElement>('canvas[data-life="blob"], canvas[data-life="vine"]').forEach((canvas) => {
+    document
+      .querySelectorAll<HTMLCanvasElement>('canvas[data-life="blob"], canvas[data-life="vine"], canvas[data-life="xeno"]')
+      .forEach((canvas) => {
       try {
         mountOne(canvas);
       } catch (err) {
