@@ -9,7 +9,6 @@ interface Box {
 }
 
 const REST_SIZE = 20;
-const INLINE_SIZE = 16;
 const SCAN_SIZE = 34;
 
 const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
@@ -170,8 +169,7 @@ export function initHomeCursor() {
       }
     }
 
-    const baseSize = mode === 'scan' ? SCAN_SIZE : mode === 'inline' ? INLINE_SIZE : REST_SIZE;
-    const size = baseSize + (pressed ? -4 : 0);
+    const size = (mode === 'scan' ? SCAN_SIZE : REST_SIZE) + (pressed ? -4 : 0);
     target.x = pointerX - size / 2;
     target.y = pointerY - size / 2;
     target.w = size;

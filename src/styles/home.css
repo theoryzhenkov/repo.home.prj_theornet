@@ -858,7 +858,7 @@ button.d-tag:active {
 }
 
 /* Inline prose links keep pure typography at rest and snap to a sharp terminal
-   selection highlight on hover (zero layout shift via matched pad/margin). */
+   selection highlight on hover with zero box-model changes (zero reflow). */
 .d-who-content a {
   transition:
     color 60ms ease-out,
@@ -870,8 +870,6 @@ button.d-tag:active {
 .d-who-content a:hover {
   background: var(--cobalt);
   color: var(--paper);
-  padding: 1px 2px;
-  margin: -1px -2px;
 }
 
 .d-colophon {
@@ -1298,6 +1296,10 @@ button.d-tag:active {
 
 .t-reticle.is-visible {
   visibility: visible;
+}
+
+.t-reticle.is-inline {
+  visibility: hidden;
 }
 
 .t-reticle.is-locked {
