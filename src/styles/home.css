@@ -1284,6 +1284,7 @@ button.d-tag:active {
   z-index: 9999;
   pointer-events: none;
   visibility: hidden;
+  overflow: hidden;
   width: 20px;
   height: 20px;
   color: #f4f0e4;
@@ -1298,7 +1299,7 @@ button.d-tag:active {
   visibility: visible;
 }
 
-.t-reticle.is-inline {
+.t-reticle.is-collapsed {
   visibility: hidden;
 }
 
@@ -1315,8 +1316,8 @@ button.d-tag:active {
 
 .t-corner {
   position: absolute;
-  width: 7px;
-  height: 7px;
+  width: var(--corner, 7px);
+  height: var(--corner, 7px);
   border-color: currentColor;
   border-style: solid;
   border-width: 0;

@@ -169,6 +169,15 @@ export function initHomeCursor() {
       }
     }
 
+    if (mode === 'inline') {
+      // Fold the reticle smoothly into the center crosshair (0x0 shutter close).
+      target.x = pointerX;
+      target.y = pointerY;
+      target.w = 0;
+      target.h = 0;
+      return;
+    }
+
     const size = (mode === 'scan' ? SCAN_SIZE : REST_SIZE) + (pressed ? -4 : 0);
     target.x = pointerX - size / 2;
     target.y = pointerY - size / 2;
@@ -180,7 +189,6 @@ export function initHomeCursor() {
     const tone = activeEl?.dataset.cursorTone || '';
     reticle.classList.toggle('is-locked', mode === 'wrap');
     reticle.classList.toggle('is-scan', mode === 'scan');
-    reticle.classList.toggle('is-inline', mode === 'inline');
     reticle.classList.toggle('is-pressed', pressed);
     reticle.classList.toggle('is-tone-lime', tone === 'lime');
     cross.classList.toggle('is-locked', mode === 'wrap' || mode === 'inline');
@@ -192,15 +200,22 @@ export function initHomeCursor() {
       computeTarget();
       syncClasses();
 
-      const k = reduced ? 1 : mode === 'wrap' ? 0.3 : 0.42;
+      const k = reduced ? 1 : mode === 'wrap' ? 0.3 : mode === 'inline' ? 0.34 : 0.42;
       current.x += (target.x - current.x) * k;
       current.y += (target.y - current.y) * k;
       current.w += (target.w - current.w) * k;
       current.h += (target.h - current.h) * k;
 
+      const collapsed = mode === 'inline' && current.w < 1.5 && current.h < 1.5;
+      reticle.classList.toggle('is-collapsed', collapsed);
+
+      // Keep corners fixed at 7px for all resting/wrapped sizes, folding cleanly
+      // down to 0 only as the shutter closes into the crosshair below 20px.
+      const corner = Math.min(7, Math.max(0, Math.min(current.w, current.h) * 0.35));
+      reticle.style.setProperty('--corner', `${corner.toFixed(2)}px`);
       reticle.style.transform = `translate3d(${current.x.toFixed(2)}px, ${current.y.toFixed(2)}px, 0)`;
-      reticle.style.width = `${current.w.toFixed(2)}px`;
-      reticle.style.height = `${current.h.toFixed(2)}px`;
+      reticle.style.width = `${Math.max(0, current.w).toFixed(2)}px`;
+      reticle.style.height = `${Math.max(0, current.h).toFixed(2)}px`;
       cross.style.transform = `translate3d(${pointerX.toFixed(1)}px, ${pointerY.toFixed(1)}px, 0)`;
     }
     requestAnimationFrame(render);
