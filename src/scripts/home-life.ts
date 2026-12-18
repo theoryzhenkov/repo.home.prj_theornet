@@ -263,22 +263,22 @@ const VINE_PLANS: Record<string, VestaPlan> = {
   stage: {
     px: 3,
     rootEdge: 'left',
-    xMax: 0.62,
-    yMin: 0.56,
+    xMax: 0.52,
+    yMin: 0.54,
     yMax: 0.91,
     starts: [
       {
         x: 0.0,
-        y: 0.78,
-        a: -0.14,
-        reach: 0.56,
-        pull: 0.2,
-        splits: 1,
+        y: 0.74,
+        a: -0.18,
+        reach: 0.46,
+        pull: 0.18,
+        splits: 2,
         via: [
-          [0.09, 0.76],
-          [0.24, 0.74],
-          [0.39, 0.77],
-          [0.52, 0.66],
+          [0.09, 0.71],
+          [0.21, 0.65],
+          [0.34, 0.72],
+          [0.44, 0.82],
         ],
       },
     ],
@@ -621,14 +621,13 @@ function mountVine({ ctx, w, h, seed }: Env, planName: string): LiveInstance | u
       tip.life--;
 
       if (--tip.next <= 0) {
-        const isStage = planName === 'stage';
-        tip.next = (isStage ? 11 : 8) + Math.floor(r() * 10);
+        tip.next = 8 + Math.floor(r() * 10);
         tip.side = -tip.side;
         const out = tip.a + tip.side * (0.85 + r() * 0.45);
         const roll = r();
-        const subChance = isStage ? (tip.depth === 0 ? 0.18 : 0.1) : tip.depth === 0 ? 0.28 : 0.18;
+        const subChance = tip.depth === 0 ? 0.28 : 0.18;
         if (tip.depth < 2 && roll < subChance) {
-          const subLife = Math.round(Math.min(tip.life, isStage ? 28 : 36) * (0.42 + r() * 0.45)) + 7;
+          const subLife = Math.round(Math.min(tip.life, 36) * (0.42 + r() * 0.45)) + 7;
           tips.push({
             x: tip.x,
             y: tip.y,
@@ -719,13 +718,22 @@ function mountVine({ ctx, w, h, seed }: Env, planName: string): LiveInstance | u
   };
 }
 
-// ---- 2b. Diverse Quiet Alien Biology (Scavengers Reign–inspired: Bells, Coral-Polyps, Ribbed Vesicles) ----
+// ---- 2b. Diverse Alien Xenobiology (Scavengers Reign–inspired: Epiphyte, Coral-Polyps, Anastomosing Mycelia) ----
+
+interface PathPulse {
+  pts: [number, number][];
+  colorIdx: number;
+  speed: number;
+  phase: number;
+  reverse?: boolean;
+}
 
 function mountXeno({ ctx, w, h, seed }: Env, species: string): LiveInstance | undefined {
   const px = 3;
   const cols = Math.ceil(w / px);
   const rows = Math.ceil(h / px);
   const r = rng(`xeno:${species}:${seed}`);
+  const n = noise(`xeno:${species}:${seed}`);
   const cobalt = resolveLiveCobalt();
 
   const PALETTE = [
@@ -750,79 +758,164 @@ function mountXeno({ ctx, w, h, seed }: Env, species: string): LiveInstance | un
   const put = (x: number, y: number, c: number) => {
     const ix = Math.round(x);
     const iy = Math.round(y);
-    if (ix < 1 || iy < 1 || ix >= cols - 1 || iy >= rows - 1) return;
+    if (ix < 0 || iy < 1 || ix >= cols || iy >= rows - 1) return;
     bctx.fillStyle = PALETTE[c]!;
     bctx.fillRect(ix, iy, 1, 1);
   };
 
   const motes: SporeMote[] = [];
+  const pulses: PathPulse[] = [];
 
-  if (species === 'bells') {
-    // 3 whisper-delicate floating spore-bells / translucent umbrella fungi emerging from the right lichen
-    const bells = [
-      { rx: 1.0, ry: 0.22, tx: 0.87, ty: 0.16, rad: 6, rim: 5, core: 7 },
-      { rx: 1.0, ry: 0.34, tx: 0.81, ty: 0.28, rad: 5, rim: 6, core: 7 },
-      { rx: 1.0, ry: 0.44, tx: 0.9, ty: 0.39, rad: 4, rim: 5, core: 4 },
-    ];
-
-    for (let i = 0; i < bells.length; i++) {
-      const b = bells[i]!;
-      const x0 = b.rx * (cols - 1);
-      const y0 = b.ry * (rows - 1);
-      const x2 = b.tx * (cols - 1);
-      const y2 = b.ty * (rows - 1);
-      const x1 = (x0 + x2) * 0.52;
-      const y1 = Math.max(y0, y2) + 8 + i * 3;
-      const steps = Math.max(24, Math.round(Math.hypot(x2 - x0, y2 - y0) * 1.4));
-
-      // Hair-thin curved filament rooted at right edge
-      for (let s = 0; s <= steps; s++) {
+  if (species === 'epiphyte') {
+    // Symbiotic calcified bryozoan / radiolarian epiphyte emerging out of the right cobalt lichen:
+    // noise-steered jointed stolons, logarithmic coiled sensory cirri, and perforated spined radiolarian spore-cages.
+    const drawSpiralCirrus = (
+      sx: number,
+      sy: number,
+      startAngle: number,
+      turnDir: number,
+      steps: number,
+      tipCol: number,
+    ) => {
+      let x = sx;
+      let y = sy;
+      let a = startAngle;
+      for (let s = 0; s < steps; s++) {
         const u = s / steps;
-        const mu = 1 - u;
-        const x = mu * mu * x0 + 2 * mu * u * x1 + u * u * x2;
-        const y = mu * mu * y0 + 2 * mu * u * y1 + u * u * y2;
-        put(x, y, s % 5 === 0 ? 4 : 2);
+        // Tightening logarithmic spiral like unfurling crinoid / bryozoan sensory cirri
+        a += turnDir * (0.14 + u * u * 0.42);
+        x += Math.cos(a) * 0.92;
+        y += Math.sin(a) * 0.92;
+        put(x, y, s % 4 === 0 ? 4 : u > 0.72 ? 3 : 1);
       }
+      // Glowing chemoreceptor tip bead
+      put(x, y, tipCol);
+      put(x + Math.cos(a), y + Math.sin(a), 7);
+    };
 
-      // Translucent domed jellyfish/umbrella bell-cap at (x2, y2)
-      const rad = b.rad;
-      for (let dx = -rad; dx <= rad; dx++) {
-        const nx = dx / rad;
-        const domeY = -Math.round(Math.sqrt(Math.max(0, 1 - nx * nx)) * (rad * 0.72));
-        // Outer translucent dome rim
-        put(x2 + dx, y2 + domeY, Math.abs(dx) === rad ? b.rim : 4);
-        if (Math.abs(dx) < rad) {
-          put(x2 + dx, y2 + domeY + 1, Math.abs(dx) % 2 === 0 ? 3 : 2);
-        }
-        // Scalloped glowing bottom skirt
-        if (Math.abs(dx) === rad - 1 || dx === 0) {
-          put(x2 + dx, y2 + 1, b.rim);
-        }
-      }
-      // Glowing nucleus inside the bell
-      put(x2, y2 - 1, b.core);
-      put(x2 - 1, y2 - 1, b.rim);
-      put(x2 + 1, y2 - 1, b.rim);
-
-      // 2 delicate hanging cilia threads beneath the bell
-      for (const offset of [-Math.max(1, Math.floor(rad * 0.45)), Math.max(1, Math.floor(rad * 0.45))]) {
-        const tailLen = 4 + Math.floor(r() * 4);
-        for (let t = 2; t <= tailLen; t++) {
-          put(x2 + offset + Math.sin(t * 0.7) * 0.7, y2 + t, t === tailLen ? b.rim : 3);
+    const drawRadiolaria = (cx: number, cy: number, baseAngle: number, radius: number, coreCol: number, spineCol: number) => {
+      // Perforated hollow diamond/octagonal skeletal test (lattice with open pores showing background through)
+      for (let dy = -radius; dy <= radius; dy++) {
+        for (let dx = -radius; dx <= radius; dx++) {
+          const manh = Math.abs(dx) + Math.abs(dy);
+          const eucl = Math.hypot(dx, dy);
+          if (Math.abs(eucl - radius) <= 0.65 && (dx + dy) % 2 === 0) {
+            // Outer calcified ring struts with pores
+            put(cx + dx, cy + dy, dy < 0 ? 4 : 2);
+          } else if (manh === radius && (dx === 0 || dy === 0 || Math.abs(dx) === Math.abs(dy))) {
+            put(cx + dx, cy + dy, 0);
+          } else if (Math.abs(eucl - radius * 0.55) <= 0.55 && Math.abs(dx) === Math.abs(dy)) {
+            // Inner radial bridge struts
+            put(cx + dx, cy + dy, 3);
+          }
         }
       }
+      // Fine radiating mineral spicules (6 asymmetric spines)
+      for (let k = 0; k < 6; k++) {
+        const sa = baseAngle + (k * Math.PI * 2) / 6 + (r() - 0.5) * 0.16;
+        const len = radius + 2 + (k % 2 === 0 ? 3 : 1);
+        for (let s = radius; s <= len; s++) {
+          const sx = cx + Math.cos(sa) * s;
+          const sy = cy + Math.sin(sa) * s;
+          put(sx, sy, s === len ? spineCol : s === radius ? 1 : 4);
+        }
+      }
+      // Suspended bioluminescent nucleus inside the perforated cage
+      put(cx, cy, 7);
+      put(cx - 1, cy, coreCol);
+      put(cx + 1, cy, coreCol);
+      put(cx, cy - 1, spineCol);
+      put(cx, cy + 1, coreCol);
 
-      // 1 drifting spore mote rising above/beside the bell
       motes.push({
-        x: x2 - rad - 3,
-        y: y2 - 2,
-        colorIdx: b.rim,
+        x: cx + Math.cos(baseAngle) * (radius + 6),
+        y: cy + Math.sin(baseAngle) * (radius + 6),
+        colorIdx: spineCol,
         phase: r() * Math.PI * 2,
-        speed: 0.8 + r() * 0.6,
-        ampX: 1.4,
-        ampY: 1.8,
+        speed: 0.72 + r() * 0.6,
+        ampX: 1.5,
+        ampY: 1.7,
       });
-    }
+    };
+
+    const growStolon = (
+      x0: number,
+      y0: number,
+      a0: number,
+      steps: number,
+      coreCol: number,
+      spineCol: number,
+      forkAt?: number,
+    ) => {
+      const pts: [number, number][] = [];
+      let x = x0;
+      let y = y0;
+      let a = a0;
+      const minX = Math.round(cols * 0.72);
+      const minY = Math.round(rows * 0.08);
+      const maxY = Math.round(rows * 0.56);
+      let cirrusSide = r() < 0.5 ? 1 : -1;
+
+      for (let s = 0; s < steps; s++) {
+        pts.push([x, y]);
+        const isJoint = s > 2 && s % 6 === 0;
+        // Shadowed dark-teal underside so pale celadon reads crisply on BOTH cobalt lichen and cream paper
+        put(x, y + 1, 0);
+        put(x, y, isJoint ? 4 : 1);
+        if (isJoint) {
+          const nx = -Math.sin(a);
+          const ny = Math.cos(a);
+          put(x + nx, y + ny, 4);
+          put(x - nx, y - ny, 0);
+        }
+
+        // Periodic logarithmic spiral sensory cirri along the stolon
+        if (s > 10 && s < steps - 8 && s % 15 === 0) {
+          cirrusSide = -cirrusSide;
+          const ca = a + cirrusSide * (0.72 + r() * 0.28);
+          drawSpiralCirrus(x, y, ca, cirrusSide, 14 + Math.floor(r() * 7), cirrusSide > 0 ? 5 : 6);
+        }
+
+        // Dichotomous fork into a secondary epiphyte arm
+        if (forkAt !== undefined && s === forkAt) {
+          put(x, y, 5);
+          const forkAngle = a + (y < rows * 0.3 ? 0.52 : -0.52);
+          growStolon(x, y, forkAngle, Math.round((steps - s) * 0.78), 6, 5);
+        }
+
+        // Organic noise steering + soft boundary containment
+        a += (n(x * 0.045, y * 0.045) - 0.5) * 0.22;
+        if (y < minY + 10) a += 0.09;
+        if (y > maxY - 10) a -= 0.09;
+        x += Math.cos(a);
+        y += Math.sin(a);
+        if (x < minX || y < minY || y > maxY) break;
+      }
+
+      const end = pts[pts.length - 1];
+      if (end) {
+        drawRadiolaria(end[0], end[1], a, forkAt !== undefined ? 4 : 3, coreCol, spineCol);
+      }
+      if (pts.length > 10) {
+        pulses.push({
+          pts,
+          colorIdx: spineCol,
+          speed: 0.14 + r() * 0.06,
+          phase: r(),
+        });
+      }
+    };
+
+    // Main symbiotic epiphyte emerging from the upper-right cobalt lichen mass with one organic fork
+    growStolon(
+      cols - 1,
+      rows * 0.25,
+      Math.PI + 0.12,
+      Math.round(cols * 0.22),
+      8,
+      5,
+      Math.round(cols * 0.095),
+    );
   } else if (species === 'polyp') {
     // Sparse, architectural segmented bamboo-coral stalks with fanned cilia-crowns (Writing right margin)
     const drawCrown = (cx: number, cy: number, baseAngle: number, accent: number) => {
@@ -918,66 +1011,223 @@ function mountXeno({ ctx, w, h, seed }: Env, species: string): LiveInstance | un
       6,
     );
   } else {
-    // 'pods': Minimalist translucent ribbed seed-vesicles / floating bladders on curved filaments (Bio right margin)
-    const drawVesicle = (cx: number, cy: number, rx: number, ry: number, coreCol: number, rimCol: number) => {
-      // Hollow translucent ribbed oval membrane
-      for (let dy = -ry; dy <= ry; dy++) {
-        for (let dx = -rx; dx <= rx; dx++) {
-          const d = Math.hypot(dx / rx, dy / ry);
-          if (d > 1.05) continue;
-          if (d >= 0.74) {
-            put(cx + dx, cy + dy, dy < 0 ? 4 : 2);
-          } else if (Math.abs(dx) === Math.round(rx * 0.45) && Math.abs(dy) < ry - 1) {
-            // Subtle vertical translucent rib inside the bladder
-            put(cx + dx, cy + dy, 3);
+    // 'mycelia': Anastomosing neural-mycelial stolon web (Bio right margin)
+    // Dichotomous hyphae with fused cross-synapse loops, flared goblet fruiting cupules,
+    // twin micro-sporangia stalks, and live cytoplasmic signal packets streaming along the paths.
+    const minX = Math.round(cols * 0.72);
+    const minY = Math.round(rows * 0.1);
+    const maxY = Math.round(rows * 0.8);
+
+    // Flared alien goblet fruiting cupule at major hyphal terminations
+    const drawCupule = (cx: number, cy: number, angle: number, pearlCol: number, rimCol: number) => {
+      const cos = Math.cos(angle);
+      const sin = Math.sin(angle);
+      const nx = -sin;
+      const ny = cos;
+      // Stem neck -> flaring fluted goblet walls
+      for (let step = 0; step <= 4; step++) {
+        const halfW = step === 0 ? 0 : step === 1 ? 1 : step === 2 ? 2 : 3;
+        const bx = cx + cos * step;
+        const by = cy + sin * step;
+        if (step <= 2) {
+          // Solid calyx base
+          for (let w = -halfW; w <= halfW; w++) {
+            put(bx + nx * w, by + ny * w, Math.abs(w) === halfW ? 1 : 2);
+          }
+        } else {
+          // Hollow open goblet walls + glowing serrated rim cilia
+          put(bx + nx * halfW, by + ny * halfW, step === 4 ? rimCol : 3);
+          put(bx - nx * halfW, by - ny * halfW, step === 4 ? rimCol : 3);
+          if (step === 3) {
+            put(bx + nx * (halfW - 1), by + ny * (halfW - 1), 4);
+            put(bx - nx * (halfW - 1), by - ny * (halfW - 1), 4);
           }
         }
       }
-      // Glowing suspended internal seed nucleus
-      put(cx, cy, 7);
-      put(cx - 1, cy, coreCol);
-      put(cx + 1, cy, coreCol);
-      put(cx, cy - 1, rimCol);
-      put(cx, cy + 1, coreCol);
-
-      // Tiny curled filament whisker trailing beneath the bladder
-      for (let t = 1; t <= 5; t++) {
-        put(cx + Math.sin(t * 0.8) * 1.1, cy + ry + t, t === 5 ? rimCol : 2);
-      }
+      // Nestled luminous spore pearls resting inside the goblet mouth
+      const px0 = cx + cos * 3.1;
+      const py0 = cy + sin * 3.1;
+      put(px0, py0, 7);
+      put(px0 + nx, py0 + ny, pearlCol);
+      put(px0 - nx, py0 - ny, pearlCol);
 
       motes.push({
-        x: cx - rx - 3,
-        y: cy + 1,
-        colorIdx: rimCol,
+        x: cx + cos * 7.5,
+        y: cy + sin * 7.5,
+        colorIdx: pearlCol,
         phase: r() * Math.PI * 2,
-        speed: 0.7 + r() * 0.7,
-        ampX: 1.3,
+        speed: 0.7 + r() * 0.65,
+        ampX: 1.4,
         ampY: 1.6,
       });
     };
 
-    const clusters = [
-      { y0: 0.18, x1: 0.93, y1: 0.15, x2: 0.86, y2: 0.25, rx: 4, ry: 5, core: 9, rim: 5 },
-      { y0: 0.34, x1: 0.94, y1: 0.36, x2: 0.88, y2: 0.45, rx: 3, ry: 4, core: 6, rim: 7 },
-      { y0: 0.22, x1: 0.96, y1: 0.27, x2: 0.92, y2: 0.33, rx: 3, ry: 4, core: 8, rim: 6 },
-    ];
-
-    for (const c of clusters) {
-      const x0 = cols - 1;
-      const y0 = c.y0 * (rows - 1);
-      const x1 = c.x1 * (cols - 1);
-      const y1 = c.y1 * (rows - 1);
-      const x2 = c.x2 * (cols - 1);
-      const y2 = c.y2 * (rows - 1);
-      const steps = Math.max(24, Math.round(Math.hypot(x2 - x0, y2 - y0) * 1.4));
-      for (let s = 0; s <= steps; s++) {
-        const u = s / steps;
-        const mu = 1 - u;
-        const x = mu * mu * x0 + 2 * mu * u * x1 + u * u * x2;
-        const y = mu * mu * y0 + 2 * mu * u * y1 + u * u * y2;
-        put(x, y, u < 0.35 ? 1 : 2);
+    // Twin micro-sporangia (slime-mold pinhead fruiting forks) on minor capillary tips
+    const drawSporangia = (cx: number, cy: number, angle: number, headCol: number) => {
+      for (const side of [-1, 1]) {
+        const fa = angle + side * 0.48;
+        const len = side < 0 ? 4 : 3;
+        for (let s = 1; s < len; s++) {
+          put(cx + Math.cos(fa) * s, cy + Math.sin(fa) * s, 2);
+        }
+        const hx = cx + Math.cos(fa) * len;
+        const hy = cy + Math.sin(fa) * len;
+        put(hx, hy, headCol);
+        put(hx + Math.cos(fa), hy + Math.sin(fa), 7);
       }
-      drawVesicle(x2, y2 + c.ry, c.rx, c.ry, c.core, c.rim);
+    };
+
+    interface HyphaBranch {
+      id: number;
+      pts: [number, number][];
+      depth: number;
+    }
+
+    const branches: HyphaBranch[] = [];
+    let branchSeq = 0;
+
+    const growHypha = (
+      x0: number,
+      y0: number,
+      a0: number,
+      steps: number,
+      depth: number,
+      splitsLeft: number,
+      lane: number,
+    ) => {
+      const id = branchSeq++;
+      const pts: [number, number][] = [];
+      let x = x0;
+      let y = y0;
+      let a = a0;
+      let cooldown = Math.max(12, Math.round(steps * 0.28));
+      let forkSide = id % 2 === 0 ? 1 : -1;
+
+      for (let s = 0; s < steps; s++) {
+        pts.push([x, y]);
+        const isNode = s > 3 && s % 9 === 0;
+        put(x, y, isNode ? 4 : depth === 0 ? 1 : depth === 1 ? 2 : 3);
+        if (depth === 0 && s < steps * 0.55) {
+          put(x, y + 1, 0);
+        }
+
+        // Dichotomous hyphal branching
+        if (splitsLeft > 0 && --cooldown <= 0 && steps - s > 14 && r() < 0.11) {
+          splitsLeft--;
+          cooldown = Math.max(14, Math.round(steps * 0.34));
+          const diverge = 0.42 + r() * 0.28;
+          const childA = a + forkSide * diverge;
+          a -= forkSide * diverge * 0.3;
+          forkSide = -forkSide;
+          put(x, y, 5);
+          growHypha(
+            x,
+            y,
+            childA,
+            Math.round((steps - s) * (0.65 + r() * 0.25)),
+            depth + 1,
+            depth === 0 && r() < 0.65 ? 1 : 0,
+            lane + 9.4 + r() * 3,
+          );
+        }
+
+        a += (n(x * 0.04 + lane, y * 0.04) - 0.5) * 0.28;
+        if (y < minY + 10) a += 0.1;
+        if (y > maxY - 10) a -= 0.1;
+        if (x < minX + 10) {
+          const away = y > (minY + maxY) * 0.5 ? -Math.PI * 0.42 : Math.PI * 0.42;
+          a += Math.atan2(Math.sin(away - a), Math.cos(away - a)) * 0.14;
+        }
+        x += Math.cos(a);
+        y += Math.sin(a);
+        if (x < minX || y < minY || y > maxY) break;
+      }
+
+      branches.push({ id, pts, depth });
+      const end = pts[pts.length - 1];
+      if (end) {
+        if (depth <= 1 && pts.length > 14) {
+          const pearl = id % 3 === 0 ? 9 : id % 3 === 1 ? 8 : 6;
+          const rim = pearl === 9 ? 5 : 4;
+          drawCupule(end[0], end[1], a, pearl, rim);
+        } else {
+          drawSporangia(end[0], end[1], a, id % 2 === 0 ? 5 : 6);
+        }
+      }
+      if (pts.length > 12 && (depth === 0 || pulses.length < 5)) {
+        pulses.push({
+          pts,
+          colorIdx: depth === 0 ? 7 : id % 2 === 0 ? 5 : 9,
+          speed: 0.16 + r() * 0.08,
+          phase: r(),
+          reverse: depth > 0 && id % 2 === 1,
+        });
+      }
+    };
+
+    // Two calm root stolons entering the right margin beside Bio (accounting for the 48px edge-bleed buffer)
+    growHypha(cols - 1, rows * 0.28, Math.PI + 0.1, Math.round(cols * 0.25), 0, 2, 1.3);
+    growHypha(cols - 1, rows * 0.54, Math.PI - 0.16, Math.round(cols * 0.22), 0, 2, 14.7);
+
+    // True biological anastomosis: weave delicate curved cross-fusion filaments between nearby distinct hyphae
+    const fusedPairs = new Set<string>();
+    let bridgeCount = 0;
+    for (let i = 0; i < branches.length && bridgeCount < 7; i++) {
+      const b1 = branches[i]!;
+      for (let j = i + 1; j < branches.length && bridgeCount < 7; j++) {
+        const b2 = branches[j]!;
+        const pairKey = `${b1.id}:${b2.id}`;
+        if (fusedPairs.has(pairKey)) continue;
+
+        let best: { p1: [number, number]; p2: [number, number]; d: number } | null = null;
+        for (let a = 6; a < b1.pts.length - 4; a += 5) {
+          const p1 = b1.pts[a]!;
+          for (let b = 6; b < b2.pts.length - 4; b += 5) {
+            const p2 = b2.pts[b]!;
+            const d = Math.hypot(p1[0] - p2[0], p1[1] - p2[1]);
+            if (d >= 8 && d <= 20 && (!best || d < best.d)) {
+              best = { p1, p2, d };
+            }
+          }
+        }
+
+        if (best) {
+          fusedPairs.add(pairKey);
+          bridgeCount++;
+          const [x0, y0] = best.p1;
+          const [x2, y2] = best.p2;
+          const mx = (x0 + x2) * 0.5;
+          const my = (y0 + y2) * 0.5;
+          const sag = (bridgeCount % 2 === 0 ? 1 : -1) * Math.min(4, best.d * 0.22);
+          const nx = -(y2 - y0) / (best.d || 1);
+          const ny = (x2 - x0) / (best.d || 1);
+          const x1 = mx + nx * sag;
+          const y1 = my + ny * sag;
+          const bridgePts: [number, number][] = [];
+          const steps = Math.max(8, Math.round(best.d * 1.3));
+          for (let s = 0; s <= steps; s++) {
+            const u = s / steps;
+            const mu = 1 - u;
+            const bx = mu * mu * x0 + 2 * mu * u * x1 + u * u * x2;
+            const by = mu * mu * y0 + 2 * mu * u * y1 + u * u * y2;
+            bridgePts.push([bx, by]);
+            if (s === 0 || s === steps) {
+              // Synaptic fusion node bead
+              put(bx, by, 4);
+            } else if (s % 2 === 0 || best.d < 14) {
+              put(bx, by, 3);
+            }
+          }
+          if (bridgeCount <= 2) {
+            pulses.push({
+              pts: bridgePts,
+              colorIdx: 5,
+              speed: 0.28 + r() * 0.1,
+              phase: r(),
+            });
+          }
+        }
+      }
     }
   }
 
@@ -985,6 +1235,22 @@ function mountXeno({ ctx, w, h, seed }: Env, species: string): LiveInstance | un
     ctx.clearRect(0, 0, w, h);
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(buffer, 0, 0, cols * px, rows * px);
+
+    // Live cytoplasmic / neural signal packets streaming along grown stolon/hyphal paths
+    for (const pulse of pulses) {
+      const len = pulse.pts.length;
+      if (len < 2) continue;
+      let u = (t * pulse.speed + pulse.phase) % 1;
+      if (pulse.reverse) u = 1 - u;
+      const idx = Math.min(len - 1, Math.floor(u * len));
+      const [gx, gy] = pulse.pts[idx]!;
+      const ix = Math.round(gx);
+      const iy = Math.round(gy);
+      if (ix >= 0 && iy >= 1 && ix < cols && iy < rows - 1) {
+        ctx.fillStyle = PALETTE[pulse.colorIdx]!;
+        ctx.fillRect(ix * px, iy * px, px, px);
+      }
+    }
 
     for (const mote of motes) {
       const mx = Math.round(mote.x + Math.sin(t * mote.speed + mote.phase) * mote.ampX);
