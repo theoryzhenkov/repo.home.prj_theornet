@@ -190,10 +190,13 @@ export function initHomeCursor() {
           bottom = Math.max(bottom, c.bottom);
         }
       }
-      // Account for hard drop shadow on engraved piece.
+      // Account for hard drop shadow on engraved & special pieces.
       if (el.classList.contains('p-engrave')) {
         right += 10;
         bottom += 10;
+      } else if (el.classList.contains('p-special')) {
+        right += 8;
+        bottom += 8;
       }
       const w = right - left;
       const h = bottom - top;

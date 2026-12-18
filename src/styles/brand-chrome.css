@@ -191,7 +191,8 @@ a.key.key-quiet:hover {
   padding: 22px 4vw;
 }
 
-.d-head .d-brand {
+.d-head .d-brand,
+.d-rail .d-brand {
   display: inline-flex;
   align-items: center;
   gap: 11px;
@@ -206,7 +207,8 @@ a.key.key-quiet:hover {
   transition: color 80ms ease-out;
 }
 
-.d-head .d-brand:hover {
+.d-head .d-brand:hover,
+.d-rail .d-brand:hover {
   color: var(--cobalt);
   text-decoration: none;
 }
@@ -219,7 +221,8 @@ a.key.key-quiet:hover {
   margin-left: auto;
 }
 
-.d-head .d-nav a {
+.d-head .d-nav a,
+.d-rail .d-nav a {
   padding: 2px 0;
   color: var(--ink);
   text-decoration: none;
@@ -227,7 +230,9 @@ a.key.key-quiet:hover {
 }
 
 .d-head .d-nav a:hover,
-.d-head .d-nav a[aria-current="page"] {
+.d-head .d-nav a[aria-current="page"],
+.d-rail .d-nav a:hover,
+.d-rail .d-nav a[aria-current="page"] {
   color: var(--cobalt);
   text-decoration: none;
 }
@@ -378,63 +383,16 @@ a.key.key-quiet:hover {
   text-decoration: none;
 }
 
-/* ---- Canonical Shared Rail Footer (.d-rail) ---- */
+/* ---- Shared Site Footer (.d-rail — doubles the header) ---- */
 .d-rail {
   position: relative;
   z-index: 3;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 16px 26px;
-  padding: 16px 4vw;
-  border-top: 2px solid var(--ink);
+  gap: 16px 28px;
+  padding: 24px 4vw 32px;
   background: var(--paper);
-}
-
-.d-rail .d-rail-home {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.d-rail .d-rail-home:hover {
-  color: var(--cobalt);
-  text-decoration: none;
-}
-
-.d-rail-family {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.d-rail-family a {
-  display: inline-flex;
-  padding: 5px;
-  color: var(--ink);
-  text-decoration: none;
-  transition: opacity 80ms ease-out;
-}
-
-.d-rail-family a:not([aria-current]) {
-  opacity: 0.5;
-}
-
-.d-rail-family a:not([aria-current]):hover {
-  opacity: 1;
-}
-
-.d-rail-family a[aria-current] .d-glyph {
-  border-radius: 999px;
-  outline: 1.5px solid var(--lit, var(--cobalt));
-  outline-offset: 2px;
-}
-
-.d-rail-note {
-  margin-left: auto;
 }
 
 /* ---- Search Modal (Overgrown Signal Tactile Chrome) ---- */

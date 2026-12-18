@@ -1269,218 +1269,377 @@ function mountXeno({ ctx, w, h, seed }: Env, species: string): LiveInstance | un
   };
 }
 
-// ---- 3. Riso print drawing with pixel leak (for SPECial piece) ----
+// ---- 3. Architectural Spec-Verification Plate (for SPECial piece) ----
 
-function mountRiso({ ctx, canvas, w, h, dpr, seed }: Env): undefined {
-  const r = rng(`a:${seed}`);
-  const n = noise(`a:${seed}`);
-  const s = clamp(h / 300, 0.16, 1.5);
+function mountSpecial({ ctx, w, h, seed }: Env): LiveInstance | undefined {
+  const r = rng(`special:${seed}`);
+  const RED = '#df3524';
+  const RED_DARK = '#9b1f14';
+  const VELLUM = '#f5f1e4';
+  const RULE = 'rgba(20, 20, 20, 0.085)';
 
-  ctx.fillStyle = RISO_PAPER;
-  ctx.fillRect(0, 0, w, h);
+  // Pre-render the static architectural blueprint / riso-dithered verification sheet once
+  const bg = document.createElement('canvas');
+  bg.width = Math.ceil(w);
+  bg.height = Math.ceil(h);
+  const g = bg.getContext('2d');
+  if (!g) return undefined;
 
-  const lineCount = clamp(Math.round(w / 200) + 2, 3, 7);
-  const lines: [number, number][][] = [];
-  for (let i = 0; i < lineCount; i++) {
-    let x = -12;
-    let y = h * (0.14 + 0.72 * r());
-    let a = (r() - 0.5) * 0.8;
-    const wander = 0.6 + r() * 0.9;
-    const loops = r() < 0.4;
-    const bend = (r() < 0.5 ? 1 : -1) * (0.02 + r() * 0.03);
-    const loopStart = 40 + Math.floor(r() * (w / 5));
-    const loopEnd = loopStart + (Math.PI * 2) / Math.abs(bend);
-    const pts: [number, number][] = [];
-    for (let step = 0; step < 2400 && x < w + 12 && x > -60; step++) {
-      pts.push([x, y]);
-      if (loops && step > loopStart && step < loopEnd) {
-        a += bend;
-      } else {
-        a += (n(x * 0.006 + i * 7.1, y * 0.006) - 0.5) * 0.24 * wander;
-        a *= 0.985;
-        if (y < h * 0.1) a += 0.06;
-        if (y > h * 0.9) a -= 0.06;
-      }
-      x += Math.cos(a) * 3;
-      y += Math.sin(a) * 3;
-    }
-    lines.push(pts);
+  // 1. Archival vellum paper ground
+  g.fillStyle = VELLUM;
+  g.fillRect(0, 0, w, h);
+
+  // 2. Subtle architectural drafting grid
+  g.strokeStyle = RULE;
+  g.lineWidth = 1;
+  const step = 18;
+  for (let x = step; x < w; x += step) {
+    g.beginPath();
+    g.moveTo(x + 0.5, 0);
+    g.lineTo(x + 0.5, h);
+    g.stroke();
+  }
+  for (let y = step; y < h; y += step) {
+    g.beginPath();
+    g.moveTo(0, y + 0.5);
+    g.lineTo(w, y + 0.5);
+    g.stroke();
   }
 
-  const pointOn = (lo = 0.1, hi = 0.9): [number, number] => {
-    const pts = lines[Math.floor(r() * lines.length)]!;
-    return pts[Math.floor(pts.length * (lo + r() * (hi - lo)))] ?? [w * 0.5, h * 0.5];
+  // 3. Bayer-dithered vermilion halftone field in the upper-right & lower-left corners
+  const px = 3;
+  const cols = Math.ceil(w / px);
+  const rows = Math.ceil(h / px);
+  const bayer = [
+    [0, 8, 2, 10],
+    [12, 4, 14, 6],
+    [3, 11, 1, 9],
+    [15, 7, 13, 5],
+  ];
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      const nx = col / cols;
+      const ny = row / rows;
+      // Diagonal vermilion print wash concentrated toward top-right corner
+      const dTopRight = Math.hypot((nx - 0.96) * 1.15, (ny - 0.06) * 1.35);
+      const density = clamp(0.68 - dTopRight * 1.15, 0, 1);
+      if (density > 0.04) {
+        const thresh = (bayer[row & 3]![col & 3]! + 0.5) / 16;
+        if (density > thresh) {
+          g.fillStyle = density > 0.45 ? RED : 'rgba(223, 53, 36, 0.52)';
+          g.fillRect(col * px, row * px, px, px);
+        }
+      }
+    }
+  }
+
+  // 4. Outer technical border & corner registration crosshairs
+  const pad = 14;
+  g.strokeStyle = INK;
+  g.lineWidth = 1.5;
+  g.strokeRect(pad + 0.5, pad + 0.5, w - pad * 2 - 1, h - pad * 2 - 1);
+
+  const crossLen = 6;
+  const corners: [number, number][] = [
+    [pad, pad],
+    [w - pad, pad],
+    [pad, h - pad],
+    [w - pad, h - pad],
+  ];
+  g.strokeStyle = RED;
+  g.lineWidth = 1.5;
+  for (const [cx, cy] of corners) {
+    g.beginPath();
+    g.moveTo(cx - crossLen, cy);
+    g.lineTo(cx + crossLen, cy);
+    g.moveTo(cx, cy - crossLen);
+    g.lineTo(cx, cy + crossLen);
+    g.stroke();
+  }
+
+  // 5. Top technical spec header strip
+  const headY = pad + 22;
+  g.fillStyle = INK;
+  g.fillRect(pad, pad, w - pad * 2, 22);
+  g.fillStyle = VELLUM;
+  g.font = '10px "Departure Mono", monospace';
+  g.textBaseline = 'middle';
+  g.fillText('SPEC // V0.2', pad + 10, pad + 11.5);
+  g.fillStyle = LIME;
+  g.textAlign = 'right';
+  g.fillText('@SEEN: VERIFIED', w - pad - 10, pad + 11.5);
+  g.textAlign = 'left';
+
+  // 6. Two-column Spec -> Implementation verification schematic
+  const leftX = pad + 16;
+  const leftW = Math.round((w - pad * 2 - 32) * 0.42);
+  const rightW = Math.round((w - pad * 2 - 32) * 0.4);
+  const rightX = w - pad - 16 - rightW;
+  const bodyTop = headY + 18;
+  const bodyH = h - pad - 16 - bodyTop;
+  const rowCount = 3;
+  const rowGap = 12;
+  const blockH = Math.floor((bodyH - rowGap * (rowCount - 1)) / rowCount);
+
+  const specLabels = ['L0.INTENT', 'L1.SCHEMA', 'ASSERT.03'];
+  const specHashes = ['#9F4A', '#2C8E', '#7B1D'];
+  const implLabels = ['CORE.TS', 'CHECK.RS', 'VERIFY.SH'];
+
+  interface BusTrace {
+    pts: [number, number][];
+    ledX: number;
+    ledY: number;
+    phase: number;
+  }
+  const traces: BusTrace[] = [];
+
+  for (let i = 0; i < rowCount; i++) {
+    const y = bodyTop + i * (blockH + rowGap);
+    const midY = y + Math.round(blockH / 2);
+
+    // Left SPEC clause card (vermilion red accent spine + crisp ink frame)
+    g.fillStyle = VELLUM;
+    g.fillRect(leftX, y, leftW, blockH);
+    g.fillStyle = RED;
+    g.fillRect(leftX, y, 7, blockH);
+    g.strokeStyle = INK;
+    g.lineWidth = 1.5;
+    g.strokeRect(leftX + 0.5, y + 0.5, leftW - 1, blockH - 1);
+
+    // Spec title & hash stamp
+    g.fillStyle = INK;
+    g.font = '10px "Departure Mono", monospace';
+    g.fillText(specLabels[i]!, leftX + 14, y + 14);
+    g.fillStyle = RED_DARK;
+    g.fillText(specHashes[i]!, leftX + 14, y + blockH - 11);
+
+    // Compact red bar-code ticks inside spec card
+    for (let b = 0; b < 5; b++) {
+      const bw = 4 + ((i * 7 + b * 5) % 9);
+      g.fillStyle = b === 0 ? RED : 'rgba(20, 20, 20, 0.25)';
+      g.fillRect(leftX + leftW - 12 - b * 8, y + blockH - 14, Math.min(5, bw), 6);
+    }
+
+    // Right IMPL module card (dark ink header + dithered structural lines + live LED slot)
+    g.fillStyle = INK;
+    g.fillRect(rightX, y, rightW, blockH);
+    g.fillStyle = VELLUM;
+    g.font = '10px "Departure Mono", monospace';
+    g.fillText(implLabels[i]!, rightX + 10, y + 14);
+
+    // Code-bar rhythm inside dark module
+    const barWidths = [0.58, 0.42, 0.68];
+    for (let ln = 0; ln < 2; ln++) {
+      const bw = Math.round((rightW - 28) * barWidths[(i + ln) % barWidths.length]!);
+      g.fillStyle = ln === 0 ? 'rgba(238, 233, 220, 0.34)' : 'rgba(223, 53, 36, 0.72)';
+      g.fillRect(rightX + 10, y + 25 + ln * 8, bw, 3);
+    }
+
+    // Orthogonal verification bus connecting SPEC -> IMPL with slight stepped elbow
+    const startX = leftX + leftW;
+    const endX = rightX;
+    const elbowX = Math.round(startX + (endX - startX) * (i === 1 ? 0.5 : i === 0 ? 0.38 : 0.62));
+    const endY = midY + (i === 0 ? 4 : i === 2 ? -4 : 0);
+    g.strokeStyle = i === 1 ? RED : INK;
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.moveTo(startX, midY + 0.5);
+    g.lineTo(elbowX + 0.5, midY + 0.5);
+    g.lineTo(elbowX + 0.5, endY + 0.5);
+    g.lineTo(endX, endY + 0.5);
+    g.stroke();
+
+    // Terminal connector pins
+    g.fillStyle = RED;
+    g.fillRect(startX - 2, midY - 2, 5, 5);
+    g.fillStyle = LIME;
+    g.fillRect(endX - 2, endY - 2, 5, 5);
+
+    traces.push({
+      pts: [
+        [startX, midY],
+        [elbowX, midY],
+        [elbowX, endY],
+        [endX, endY],
+      ],
+      ledX: rightX + rightW - 14,
+      ledY: y + 10,
+      phase: i * 0.31 + r() * 0.15,
+    });
+  }
+
+  // Subtle printmaker grain speckle across vellum
+  g.fillStyle = 'rgba(20, 20, 20, 0.055)';
+  for (let k = 0; k < 240; k++) {
+    g.fillRect(Math.floor(r() * w), Math.floor(r() * h), 1.5, 1.5);
+  }
+
+  const sampleTrace = (pts: [number, number][], u: number): [number, number] => {
+    const segs: number[] = [];
+    let total = 0;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const len = Math.hypot(pts[i + 1]![0] - pts[i]![0], pts[i + 1]![1] - pts[i]![1]);
+      segs.push(len);
+      total += len;
+    }
+    let dist = clamp(u, 0, 1) * total;
+    for (let i = 0; i < segs.length; i++) {
+      const len = segs[i]!;
+      if (dist <= len || i === segs.length - 1) {
+        const t = len > 0 ? dist / len : 0;
+        return [
+          pts[i]![0] + (pts[i + 1]![0] - pts[i]![0]) * t,
+          pts[i]![1] + (pts[i + 1]![1] - pts[i]![1]) * t,
+        ];
+      }
+      dist -= len;
+    }
+    return pts[pts.length - 1]!;
   };
 
-  const discCount = 4 + Math.floor(r() * 3);
-  ctx.globalCompositeOperation = 'multiply';
-  const grain: [number, number, number][] = [];
-  for (let i = 0; i < discCount; i++) {
-    const pts = lines[Math.floor(r() * lines.length)]!;
-    const along = ((i + 0.2 + r() * 0.6) / discCount) * 0.92;
-    const [cx, cy] = pts[Math.floor(pts.length * along)] ?? [w * 0.5, h * 0.5];
-    const radius = s * (i === 0 ? 40 + r() * 16 : 12 + r() * 30);
-    ctx.fillStyle = RISO_INKS[Math.floor(r() * RISO_INKS.length)]!;
-    ctx.beginPath();
-    if (r() < 0.25) {
-      const tilt = r() * Math.PI * 2;
-      ctx.arc(cx, cy, radius, tilt, tilt + Math.PI);
-    } else {
-      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-    }
-    ctx.fill();
-    grain.push([cx, cy, radius]);
-  }
-  ctx.globalCompositeOperation = 'source-over';
-  ctx.fillStyle = RISO_PAPER;
-  for (const [cx, cy, radius] of grain) {
-    const specks = (radius * radius) / 7;
-    for (let k = 0; k < specks; k++) {
-      const ang = r() * Math.PI * 2;
-      const dist = Math.sqrt(r()) * radius;
-      ctx.globalAlpha = 0.25 + r() * 0.5;
-      ctx.fillRect(cx + Math.cos(ang) * dist, cy + Math.sin(ang) * dist, 1, 1);
-    }
-  }
-  ctx.globalAlpha = 1;
+  const draw = (t: number) => {
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(bg, 0, 0, w, h);
 
-  ctx.strokeStyle = '#1e1b18';
-  ctx.lineWidth = 1.5;
-  ctx.lineJoin = 'round';
-  ctx.lineCap = 'round';
-  for (const pts of lines) {
-    ctx.beginPath();
-    pts.forEach(([px, py], idx) => {
-      if (idx) ctx.lineTo(px, py);
-      else ctx.moveTo(px, py);
-    });
-    ctx.stroke();
-  }
+    // Animated hash-verification pulses gliding across SPEC -> IMPL traces + live status LEDs
+    for (let i = 0; i < traces.length; i++) {
+      const tr = traces[i]!;
+      const u = (t * 0.42 + tr.phase) % 1;
+      const [px0, py0] = sampleTrace(tr.pts, u);
+      ctx.fillStyle = u > 0.72 ? LIME : RED;
+      ctx.fillRect(Math.round(px0) - 2, Math.round(py0) - 2, 5, 5);
 
-  const markCount = 5 + Math.floor(r() * 4);
-  ctx.fillStyle = '#1e1b18';
-  for (let i = 0; i < markCount; i++) {
-    const [cx, cy] = pointOn(0.05, 0.95);
-    const size = s * (3.5 + r() * 4.5);
-    const kind = r();
-    ctx.beginPath();
-    if (kind < 0.45) {
-      ctx.arc(cx, cy, size, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (kind < 0.65) {
-      ctx.arc(cx, cy, size * 1.7, 0, Math.PI * 2);
-      ctx.stroke();
-    } else if (kind < 0.85) {
-      const tilt = r() * Math.PI;
-      ctx.lineWidth = Math.max(2.5, s * 5);
-      ctx.moveTo(cx - Math.cos(tilt) * size * 3, cy - Math.sin(tilt) * size * 3);
-      ctx.lineTo(cx + Math.cos(tilt) * size * 3, cy + Math.sin(tilt) * size * 3);
-      ctx.stroke();
-      ctx.lineWidth = 1.5;
-    } else {
-      for (let k = 0; k < 3; k++) {
-        const tilt = (k * Math.PI) / 3 + 0.3;
-        ctx.moveTo(cx - Math.cos(tilt) * size * 2, cy - Math.sin(tilt) * size * 2);
-        ctx.lineTo(cx + Math.cos(tilt) * size * 2, cy + Math.sin(tilt) * size * 2);
-      }
-      ctx.stroke();
+      // Module verification LED lights bright lime as each check pulse lands
+      const pulseGlow = u > 0.82 || u < 0.16;
+      ctx.fillStyle = pulseGlow ? LIME : 'rgba(201, 240, 58, 0.35)';
+      ctx.fillRect(tr.ledX, tr.ledY, 6, 6);
     }
-  }
+  };
 
-  // Right-edge pixel leak dissolve
-  const W = canvas.width;
-  const H = canvas.height;
-  const image = ctx.getImageData(0, 0, W, H);
-  const d = image.data;
-  const start = Math.round(w * 0.6 * dpr);
-  const end = W;
-  const sizes = [3, 4, 5, 7, 9, 12, 16];
-  let x = start;
-  while (x < end) {
-    const t = (x - start) / Math.max(1, end - start);
-    const b = Math.max(2, Math.round(sizes[Math.min(sizes.length - 1, Math.floor(t * sizes.length))]! * dpr));
-    for (let y = 0; y < H; y += b) {
-      let inked = 0;
-      let total = 0;
-      let R = 0;
-      let G = 0;
-      let B = 0;
-      for (let py = y; py < Math.min(H, y + b); py++) {
-        for (let px = x; px < Math.min(W, x + b); px++) {
-          const i = (py * W + px) * 4;
-          total++;
-          if (
-            Math.abs(d[i]! - RISO_PAPER_RGB[0]) +
-              Math.abs(d[i + 1]! - RISO_PAPER_RGB[1]) +
-              Math.abs(d[i + 2]! - RISO_PAPER_RGB[2]) >
-            60
-          ) {
-            inked++;
-            R += d[i]!;
-            G += d[i + 1]!;
-            B += d[i + 2]!;
-          }
-        }
-      }
-      const coverage = inked / Math.max(1, total);
-      const keep = coverage > 0.08 + r() * 0.2 && r() > t * t * 0.8;
-      const out = keep ? [R / inked, G / inked, B / inked] : RISO_PAPER_RGB;
-      for (let py = y; py < Math.min(H, y + b); py++) {
-        for (let px = x; px < Math.min(W, x + b); px++) {
-          const i = (py * W + px) * 4;
-          d[i] = out[0]!;
-          d[i + 1] = out[1]!;
-          d[i + 2] = out[2]!;
-        }
-      }
-    }
-    x += b;
-  }
-  ctx.putImageData(image, 0, 0);
-  return undefined;
+  draw(0);
+  let tick = 0;
+  return {
+    frame(t) {
+      if (tick++ % 2 === 0) draw(t);
+    },
+  };
 }
 
-// ---- 4. Living ASCII wind-grass patch (for Schedule piece) ----
+// ---- 4. Recessed Living ASCII Wind-Grass Rift (for Schedule piece) ----
 
 function mountGrass({ ctx, canvas, w, h, dpr, seed }: Env): LiveInstance | undefined {
   const cell = 6;
   const fontPx = 11;
-  const cols = Math.ceil(w / cell) + 1;
-  const rows = Math.ceil(h / cell) + 1;
+  // Overscan the living meadow beyond the aperture so deep window-parallax never clips an edge
+  const margin = 8;
+  const visCols = Math.ceil(w / cell) + 1;
+  const visRows = Math.ceil(h / cell) + 1;
+  const cols = visCols + margin * 2;
+  const rows = visRows + margin * 2;
   const hill = noise(`b:${seed}:hill`);
   const wind = noise(`b:${seed}:wind`);
 
   const maskCols = Math.ceil(w / cell);
   const maskRows = Math.ceil(h / cell);
   const maskNoise = noise(`patch:${seed}`);
+  const hole = new Uint8Array(maskCols * maskRows);
+
   const mask = document.createElement('canvas');
   mask.width = maskCols;
   mask.height = maskRows;
   const mctx = mask.getContext('2d');
   if (!mctx) return undefined;
+
   for (let y = 0; y < maskRows; y++) {
     for (let x = 0; x < maskCols; x++) {
       const nx = (x / maskCols - 0.5) / 0.5;
       const ny = (y / maskRows - 0.5) / 0.5;
       const edge = fbm(maskNoise, x * 0.07, y * 0.07, 3);
-      if (Math.hypot(nx, ny) + (0.5 - edge) * 1.1 < 0.86) mctx.fillRect(x, y, 1, 1);
+      if (Math.hypot(nx, ny) + (0.5 - edge) * 1.1 < 0.86) {
+        hole[y * maskCols + x] = 1;
+        mctx.fillRect(x, y, 1, 1);
+      }
+    }
+  }
+
+  // Precompute stationary cavity depth overlay: paper wall thickness + cast inner drop shadow
+  const isHole = (x: number, y: number): boolean =>
+    x >= 0 && y >= 0 && x < maskCols && y < maskRows && hole[y * maskCols + x] === 1;
+
+  const rim = document.createElement('canvas');
+  rim.width = maskCols;
+  rim.height = maskRows;
+  const rctx = rim.getContext('2d');
+  if (!rctx) return undefined;
+
+  const darkMode = document.documentElement.getAttribute('data-theme') === 'dark';
+  const wallTopLeft = darkMode ? '#090908' : '#b7b09d';
+  const wallBottomRight = darkMode ? 'rgba(238, 233, 220, 0.16)' : 'rgba(255, 252, 244, 0.42)';
+
+  for (let y = 0; y < maskRows; y++) {
+    for (let x = 0; x < maskCols; x++) {
+      if (!isHole(x, y)) continue;
+
+      // Immediate top-left cut-paper thickness lip
+      const topLeftWall = !isHole(x - 1, y) || !isHole(x, y - 1);
+      const bottomRightLip = !isHole(x + 1, y) || !isHole(x, y + 1);
+
+      if (topLeftWall) {
+        rctx.fillStyle = wallTopLeft;
+        rctx.fillRect(x, y, 1, 1);
+        rctx.fillStyle = 'rgba(4, 10, 6, 0.58)';
+        rctx.fillRect(x, y, 1, 1);
+        continue;
+      }
+
+      // Stepped inner drop-shadow cast by the overhanging paper page onto the deep grass floor below
+      let shadowAlpha = 0;
+      if (!isHole(x - 1, y - 1) || !isHole(x - 2, y - 1) || !isHole(x - 1, y - 2)) {
+        shadowAlpha = 0.72;
+      } else if (!isHole(x - 2, y - 2) || !isHole(x - 3, y - 2) || !isHole(x - 2, y - 3)) {
+        shadowAlpha = 0.46;
+      } else if (!isHole(x - 3, y - 3) || !isHole(x - 4, y - 3) || !isHole(x - 3, y - 4)) {
+        shadowAlpha = 0.24;
+      } else if (!isHole(x - 4, y - 4) || !isHole(x - 5, y - 4)) {
+        shadowAlpha = 0.11;
+      }
+
+      // Subtle ambient occlusion right along every perimeter edge so the cavity recesses naturally
+      const nearAnyEdge =
+        !isHole(x + 1, y) || !isHole(x, y + 1) || !isHole(x + 2, y) || !isHole(x, y + 2);
+      if (nearAnyEdge) {
+        shadowAlpha = Math.max(shadowAlpha, 0.22);
+      }
+
+      if (shadowAlpha > 0) {
+        rctx.fillStyle = `rgba(3, 10, 5, ${shadowAlpha})`;
+        rctx.fillRect(x, y, 1, 1);
+      }
+
+      if (bottomRightLip) {
+        rctx.fillStyle = wallBottomRight;
+        rctx.fillRect(x, y, 1, 1);
+      }
     }
   }
 
   const height = (x: number, y: number) => fbm(hill, x * 0.0042, y * 0.0085, 4);
   const base = new Float32Array(cols * rows);
   const jitter = new Float32Array(cols * rows * 2);
+  const stratum = new Uint8Array(cols * rows);
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
-      const x = col * cell;
-      const y = row * cell;
+      const x = (col - margin) * cell;
+      const y = (row - margin) * cell;
       const here = height(x, y);
       const slope = here - height(x - 16, y - 20);
       const fine = fbm(hill, x * 0.05 + 40, y * 0.05, 2) - 0.5;
       const i = row * cols + col;
-      base[i] = clamp(0.47 + slope * 4.4 + (here - 0.5) * 0.9 + fine * 0.24);
+      base[i] = clamp(0.45 + slope * 4.4 + (here - 0.5) * 0.9 + fine * 0.24);
       jitter[i * 2] = (hill(x * 1.7, y * 1.3) - 0.5) * cell * 1.5;
       jitter[i * 2 + 1] = (hill(x * 1.1 + 9, y * 1.9) - 0.5) * cell * 1.5;
+      // Split blades into deep undergrowth (0) and sunlit upper tips (1) for real 2-plane parallax depth
+      stratum[i] = base[i]! > 0.52 ? 1 : 0;
     }
   }
 
@@ -1500,25 +1659,66 @@ function mountGrass({ ctx, canvas, w, h, dpr, seed }: Env): LiveInstance | undef
     });
   });
 
+  // Smoothed window-parallax camera looking down through the torn aperture
+  let camX = 0;
+  let camY = 0;
+  const maxShift = (margin - 1.5) * cell;
+
   const draw = (t: number, pointer: Pointer | null) => {
+    // Compute optical parallax shift from viewport scroll + global pointer offset
+    const rect = canvas.getBoundingClientRect();
+    const vh = Math.max(1, window.innerHeight);
+    const vw = Math.max(1, window.innerWidth);
+    const scrollNorm = clamp((rect.top + rect.height * 0.5 - vh * 0.5) / vh, -1, 1);
+    const ptrNormX = pointer && pointer.x > -5000 ? clamp((rect.left + pointer.x) / vw - 0.5, -0.5, 0.5) : 0;
+    const ptrNormY = pointer && pointer.y > -5000 ? clamp((rect.top + pointer.y) / vh - 0.5, -0.5, 0.5) : 0;
+
+    const targetX = clamp(-ptrNormX * 34, -maxShift, maxShift);
+    const targetY = clamp(scrollNorm * 32 - ptrNormY * 26, -maxShift, maxShift);
+    camX += (targetX - camX) * 0.22;
+    camY += (targetY - camY) * 0.22;
+
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = DEEP;
+    // Deep recessed meadow floor
+    ctx.fillStyle = '#091a0e';
     ctx.fillRect(0, 0, w, h);
+
+    // Subtle recessed sunlit valley radial depth gradient moving with the floor
+    const rad = ctx.createRadialGradient(
+      w * 0.52 + camX * 0.85,
+      h * 0.52 + camY * 0.85,
+      18,
+      w * 0.5 + camX * 0.85,
+      h * 0.5 + camY * 0.85,
+      Math.max(w, h) * 0.55,
+    );
+    rad.addColorStop(0, '#16351d');
+    rad.addColorStop(0.65, DEEP);
+    rad.addColorStop(1, '#07140b');
+    ctx.fillStyle = rad;
+    ctx.fillRect(0, 0, w, h);
+
     const reach = 110;
     const stretch = 1.45;
 
     for (let row = 0; row < rows; row++) {
       for (let col = 0; col < cols; col++) {
         const i = row * cols + col;
-        const x = col * cell;
-        const y = row * cell;
-        const gust = wind(x * 0.0038 + t * 0.22, y * 0.007 - t * 0.04);
-        let angle = 0.38 + (gust - 0.5) * 1.5;
-        let light = base[i]! + (gust - 0.5) * 0.24;
+        const worldX = (col - margin) * cell;
+        const worldY = (row - margin) * cell;
+        // Deeper undergrowth shifts further (1.0x), upper sunlit tips sit closer to the page (0.64x)
+        const depthMul = stratum[i] === 1 ? 0.64 : 1.0;
+        const sx = worldX + camX * depthMul + jitter[i * 2]!;
+        const sy = worldY + camY * depthMul + jitter[i * 2 + 1]!;
+        if (sx < -cell * 2 || sy < -cell * 2 || sx > w + cell * 2 || sy > h + cell * 2) continue;
 
-        if (pointer) {
-          const dx = x - pointer.x;
-          const dy = y - pointer.y;
+        const gust = wind(worldX * 0.0038 + t * 0.22, worldY * 0.007 - t * 0.04);
+        let angle = 0.38 + (gust - 0.5) * 1.5;
+        let light = base[i]! + (gust - 0.5) * 0.24 - (stratum[i] === 0 ? 0.06 : 0);
+
+        if (pointer && pointer.x > -5000) {
+          const dx = sx - pointer.x;
+          const dy = sy - pointer.y;
           const d2 = dx * dx + dy * dy;
           if (d2 < reach * reach) {
             const f = 1 - Math.sqrt(d2) / reach;
@@ -1534,8 +1734,8 @@ function mountGrass({ ctx, canvas, w, h, dpr, seed }: Env): LiveInstance | undef
           sin,
           -sin * stretch,
           cos * stretch,
-          (x + jitter[i * 2]!) * dpr,
-          (y + jitter[i * 2 + 1]!) * dpr,
+          sx * dpr,
+          sy * dpr,
         );
         ctx.drawImage(
           atlas,
@@ -1551,10 +1751,14 @@ function mountGrass({ ctx, canvas, w, h, dpr, seed }: Env): LiveInstance | undef
       }
     }
 
+    // Stamp the stationary paper-thickness lip & cast inner cavity shadow over the moving grass
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.globalCompositeOperation = 'destination-in';
     ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(rim, 0, 0, canvas.width, canvas.height);
+
+    // Clip everything cleanly to the torn paper aperture
+    ctx.globalCompositeOperation = 'destination-in';
     ctx.drawImage(mask, 0, 0, canvas.width, canvas.height);
     ctx.restore();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1991,7 +2195,8 @@ function createInstance(env: Env): LiveInstance | undefined {
     case 'xeno':
       return mountXeno(env, data.species || 'bells');
     case 'riso':
-      return mountRiso(env);
+    case 'special':
+      return mountSpecial(env);
     case 'grass':
       return mountGrass(env);
     case 'engrave':
@@ -2014,13 +2219,20 @@ export function initHomeLife() {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let paused = reduced;
 
-  const simButton = document.querySelector<HTMLButtonElement>('[data-sim]');
-  if (simButton) {
-    simButton.setAttribute('aria-pressed', String(!paused));
-    simButton.addEventListener('click', () => {
-      paused = !paused;
-      simButton.setAttribute('aria-pressed', String(!paused));
-    });
+  const simButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-sim]'));
+  if (simButtons.length > 0) {
+    const syncSimButtons = () => {
+      for (const btn of simButtons) {
+        btn.setAttribute('aria-pressed', String(!paused));
+      }
+    };
+    syncSimButtons();
+    for (const btn of simButtons) {
+      btn.addEventListener('click', () => {
+        paused = !paused;
+        syncSimButtons();
+      });
+    }
   }
 
   // Parallax layers driven by scroll and pointer.
@@ -2142,7 +2354,7 @@ export function initHomeLife() {
 
   window.addEventListener('theor:theme-change', () => {
     document
-      .querySelectorAll<HTMLCanvasElement>('canvas[data-life="blob"], canvas[data-life="vine"], canvas[data-life="xeno"]')
+      .querySelectorAll<HTMLCanvasElement>('canvas[data-life="blob"], canvas[data-life="vine"], canvas[data-life="xeno"], canvas[data-life="grass"]')
       .forEach((canvas) => {
       try {
         mountOne(canvas);

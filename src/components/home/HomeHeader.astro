@@ -142,7 +142,7 @@ const navItems = [
 
     const toggle = document.querySelector<HTMLButtonElement>('[data-home-menu-toggle]');
     const menu = document.querySelector<HTMLElement>('[data-home-menu]');
-    const themeToggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+    const themeToggles = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]'));
 
     const cleanups: (() => void)[] = [];
 
@@ -180,17 +180,25 @@ const navItems = [
       });
     }
 
-    if (themeToggle) {
-      syncThemeToggleLabel(themeToggle);
+    if (themeToggles.length > 0) {
+      for (const btn of themeToggles) {
+        syncThemeToggleLabel(btn);
+      }
       const stopThemeSync = subscribeThemeChange((theme) => {
-        syncThemeToggleLabel(themeToggle, theme);
+        for (const btn of themeToggles) {
+          syncThemeToggleLabel(btn, theme);
+        }
       });
       const onThemeClick = () => {
         toggleTheme();
       };
-      themeToggle.addEventListener('click', onThemeClick);
+      for (const btn of themeToggles) {
+        btn.addEventListener('click', onThemeClick);
+      }
       cleanups.push(() => {
-        themeToggle.removeEventListener('click', onThemeClick);
+        for (const btn of themeToggles) {
+          btn.removeEventListener('click', onThemeClick);
+        }
         stopThemeSync();
       });
     }

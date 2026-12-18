@@ -8,7 +8,6 @@ import FramesScript from '@components/home/FramesScript.astro';
 import Search from '@components/Search.astro';
 import { getLocalPages, getSiteRouteEntry } from '@/lib/site-pages';
 import {
-  buildFamilyProjects,
   extractIndexSections,
   resolveFamilyHref,
   selectHomeWriting,
@@ -26,7 +25,6 @@ if (!entry) {
 
 const localSlugs = new Set(allPages.map((page) => page.id));
 const writing = selectHomeWriting(allPages, 6);
-const familyProjects = buildFamilyProjects(localSlugs);
 const indexSections = extractIndexSections(entry.html);
 
 const specialDest = resolveFamilyHref('special', localSlugs);
@@ -203,17 +201,6 @@ const themeBootScript = getThemeBootScript();
         </div>
       )}
 
-      <div class="d-rule-band" role="separator" aria-label="Section divider">
-        <span class="d-rule-line" aria-hidden="true"></span>
-        <FramesScript
-          text={TEXTS.rule}
-          meaning="the garden grows"
-          size={16}
-          color={COLORS.cobalt}
-        />
-        <span class="d-rule-line" aria-hidden="true"></span>
-      </div>
-
       <section class="d-collage" aria-labelledby="home-things-heading">
         <div class="d-section-head">
           <h2 id="home-things-heading" class="meta">things</h2>
@@ -225,37 +212,47 @@ const themeBootScript = getThemeBootScript();
 
         <div class="d-collage-stage">
           <a
-            class="layer piece p-riso"
+            class="layer piece p-special"
             style="--depth:0.15"
             href={specialDest.href}
-            aria-label="SPECial — specification standard"
+            aria-label="SPECial — specification standard for the AI era"
           >
-            <i class="tape" aria-hidden="true"></i>
-            <canvas data-life="riso" data-seed="special" aria-hidden="true"></canvas>
-            <figcaption class="d-tag meta">
-              <BrandSeal project="special" size={16} />
-              <span>special</span>
+            <canvas data-life="special" data-seed="special" aria-hidden="true"></canvas>
+            <figcaption class="piece-meta">
+              <span class="d-tag meta">
+                <BrandSeal project="special" size={16} />
+                <span>special</span>
+              </span>
+              <span class="d-chip meta">spec standard</span>
+              <span class="d-chip meta">ai era</span>
+              <span class="d-chip meta">drift check</span>
+              <span class="d-chip meta">cli</span>
             </figcaption>
           </a>
 
           <a
-            class="layer piece p-grass"
-            style="--depth:0.48"
+            class="piece p-grass"
             href={scheduleDest.href}
             target={scheduleDest.external ? '_blank' : undefined}
             rel={scheduleDest.external ? 'noopener noreferrer' : undefined}
             aria-label="Schedule — book a time to talk"
           >
             <canvas data-life="grass" data-seed="schedule" aria-hidden="true"></canvas>
-            <figcaption class="d-tag meta">
-              <BrandSeal project="schedule" size={16} />
-              <span>schedule</span>
+            <figcaption class="piece-meta">
+              <span class="d-tag meta">
+                <BrandSeal project="schedule" size={16} />
+                <span>schedule</span>
+              </span>
+              <span class="d-chip meta">booking</span>
+              <span class="d-chip meta">calendar</span>
+              <span class="d-chip meta">1-on-1</span>
+              <span class="d-chip meta">availability</span>
             </figcaption>
           </a>
 
           <a
             class="layer piece p-engrave"
-            style="--depth:0.3"
+            style="--depth:0.28"
             href={cueDest.href}
             target={cueDest.external ? '_blank' : undefined}
             rel={cueDest.external ? 'noopener noreferrer' : undefined}
@@ -267,15 +264,21 @@ const themeBootScript = getThemeBootScript();
               data-seed="cue"
               aria-hidden="true"
             ></canvas>
-            <figcaption class="d-tag meta">
-              <BrandSeal project="cue" size={16} />
-              <span>cue</span>
+            <figcaption class="piece-meta">
+              <span class="d-tag meta">
+                <BrandSeal project="cue" size={16} />
+                <span>cue</span>
+              </span>
+              <span class="d-chip meta">generative</span>
+              <span class="d-chip meta">visual art</span>
+              <span class="d-chip meta">simulation</span>
+              <span class="d-chip meta">canvas</span>
             </figcaption>
           </a>
 
           <a
             class="layer piece p-specimen"
-            style="--depth:0.22"
+            style="--depth:0.2"
             href={graphDest.href}
             aria-label="Graph — map of the site's pages"
           >
@@ -289,18 +292,24 @@ const themeBootScript = getThemeBootScript();
               data-scale="20 mm"
               aria-hidden="true"
             ></canvas>
-            <figcaption class="d-tag meta">
-              <BrandSeal project="graph" size={16} />
-              <span>graph</span>
+            <figcaption class="piece-meta">
+              <span class="d-tag meta">
+                <BrandSeal project="graph" size={16} />
+                <span>graph</span>
+              </span>
+              <span class="d-chip meta">site map</span>
+              <span class="d-chip meta">relations</span>
+              <span class="d-chip meta">knowledge</span>
+              <span class="d-chip meta">interactive</span>
             </figcaption>
           </a>
 
           <a
             class="layer piece p-mosaic"
-            style="--depth:0.38"
+            style="--depth:0.34"
             href={posthasteDest.href}
             data-cursor-tone="lime"
-            aria-label="Posthaste — email workstation"
+            aria-label="Posthaste — modern OSS email workstation"
           >
             <canvas
               data-life="mosaic"
@@ -308,9 +317,15 @@ const themeBootScript = getThemeBootScript();
               data-mark="posthaste"
               aria-hidden="true"
             ></canvas>
-            <figcaption class="d-tag meta">
-              <BrandSeal project="posthaste" size={16} />
-              <span>posthaste</span>
+            <figcaption class="piece-meta">
+              <span class="d-tag meta">
+                <BrandSeal project="posthaste" size={16} />
+                <span>posthaste</span>
+              </span>
+              <span class="d-chip meta">email</span>
+              <span class="d-chip meta">workstation</span>
+              <span class="d-chip meta">fast</span>
+              <span class="d-chip meta">open source</span>
             </figcaption>
           </a>
 
@@ -334,38 +349,6 @@ const themeBootScript = getThemeBootScript();
         </div>
       </section>
 
-      <section class="d-family-index" aria-label="theor.net projects">
-        <div class="d-logos">
-          {familyProjects.map((project) => (
-            <a
-              class="d-logo-item"
-              href={project.href}
-              target={project.external ? '_blank' : undefined}
-              rel={project.external ? 'noopener noreferrer' : undefined}
-            >
-              <BrandSeal project={project.id} size={46} />
-              <span class="d-logo-copy">
-                <span class="d-logo-name">{project.name}</span>
-                <span class="d-logo-does">{project.does}</span>
-              </span>
-            </a>
-          ))}
-        </div>
-
-        <div class="d-actions-row">
-          <a class="key" href="/graph">explore page graph</a>
-          <a class="key key-quiet" href="/projects/">all projects</a>
-          <a
-            class="key key-quiet"
-            href={scheduleDest.href}
-            target={scheduleDest.external ? '_blank' : undefined}
-            rel={scheduleDest.external ? 'noopener noreferrer' : undefined}
-          >
-            book a call
-          </a>
-        </div>
-      </section>
-
       <div class="d-who-wrap">
         <canvas
           class="layer b-flora"
@@ -383,27 +366,10 @@ const themeBootScript = getThemeBootScript();
             <div class="d-who-content" set:html={section.html} />
           </section>
         ))}
-
-        <aside class="d-colophon" aria-label="Colophon">
-          <span class="meta">colophon</span>
-          <div class="d-colophon-body">
-            <FramesScript
-              text={TEXTS.cv}
-              meaning="I build. I find out."
-              size={15}
-              color={COLORS.muted}
-            />
-            <div class="d-colophon-links meta">
-              <a href="/metadata">metadata →</a>
-              <a href="/knowledge/">knowledge →</a>
-              <a href="/links">links →</a>
-            </div>
-          </div>
-        </aside>
       </div>
     </main>
 
-    <HomeRail current="home" localSlugs={localSlugs} />
+    <HomeRail current="index" localSlugs={localSlugs} />
 
     <Search />
 
