@@ -159,6 +159,17 @@ const BLOB_FORMS: Record<string, BlobForm> = {
     veins: 0.75,
     wobble: 1.2,
   },
+  article: {
+    px: 3,
+    cx: 0.94,
+    cy: 0.44,
+    rx: 0.54,
+    ry: 0.44,
+    grain: 0.0064,
+    veins: 0.78,
+    wobble: 1.3,
+    contrast: 2.35,
+  },
 };
 
 function mountBlob({ ctx, w, h, seed }: Env, form: BlobForm, color: string): LiveInstance | undefined {
@@ -282,6 +293,23 @@ const VINE_PLANS: Record<string, { px: number; starts: VineStart[] }> = {
           [0.44, 0.22],
           [0.63, 0.5],
           [0.78, 0.78],
+        ],
+      },
+    ],
+  },
+  article: {
+    px: 3,
+    starts: [
+      {
+        x: 0.0,
+        y: 0.68,
+        a: -0.45,
+        reach: 0.58,
+        pull: 0.2,
+        via: [
+          [0.26, 0.58],
+          [0.48, 0.44],
+          [0.64, 0.28],
         ],
       },
     ],
@@ -1143,11 +1171,16 @@ function fitCanvas(canvas: HTMLCanvasElement): {
   return { ctx, w, h, dpr };
 }
 
+function resolveLiveCobalt(): string {
+  const value = getComputedStyle(document.documentElement).getPropertyValue('--cobalt').trim();
+  return value.startsWith('#') && value.length === 7 ? value : COBALT;
+}
+
 function createInstance(env: Env): LiveInstance | undefined {
   const data = env.canvas.dataset;
   switch (env.kind) {
     case 'blob':
-      return mountBlob(env, BLOB_FORMS[data.form || 'mass'] ?? BLOB_FORMS.mass!, data.color || COBALT);
+      return mountBlob(env, BLOB_FORMS[data.form || 'mass'] ?? BLOB_FORMS.mass!, data.color || resolveLiveCobalt());
     case 'vine':
       return mountVine(env, data.plan || 'stage');
     case 'riso':
@@ -1165,7 +1198,12 @@ function createInstance(env: Env): LiveInstance | undefined {
   }
 }
 
+let homeLifeBooted = false;
+
 export function initHomeLife() {
+  if (homeLifeBooted) return;
+  homeLifeBooted = true;
+
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let paused = reduced;
 
@@ -1293,6 +1331,16 @@ export function initHomeLife() {
     lastDpr = window.devicePixelRatio;
     window.clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(mountAll, 160);
+  });
+
+  window.addEventListener('theor:theme-change', () => {
+    document.querySelectorAll<HTMLCanvasElement>('canvas[data-life="blob"]').forEach((canvas) => {
+      try {
+        mountOne(canvas);
+      } catch (err) {
+        console.error('home-life: theme remount failed', canvas, err);
+      }
+    });
   });
 
   // Click-to-regrow interactive lichen

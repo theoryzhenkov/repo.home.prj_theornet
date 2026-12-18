@@ -1,97 +1,98 @@
 @layer base {
   html {
-    font-family: var(--font-serif);
+    font-family: var(--font-sans);
     font-size: 18px;
     line-height: 1.6;
-    color: var(--color-text);
-    background-color: var(--color-bg);
-    /* Shared "lit from top" cue: a smooth, viewport-fixed sheen that lights the
-       top of the page and faintly grounds the bottom. Ties the textured header
-       into the body so it doesn't read as an object on a flat plane. Smooth
-       gradient only — no grain — so prose contrast is untouched. */
-    background-image: var(--page-sheen);
-    background-attachment: fixed;
+    color: var(--ink);
+    background-color: var(--paper);
+    overflow-x: clip;
     scroll-padding-top: var(--scroll-padding-top);
-    transition: scroll-padding-top var(--transition-duration-medium) var(--ease-out);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    /* Serif prose uses old-style proportional figures + common ligatures for
-       an editorial, less mechanical texture. Mono chrome resets below. */
-    font-variant-ligatures: common-ligatures contextual;
-    font-variant-numeric: oldstyle-nums proportional-nums;
     font-kerning: normal;
   }
 
   body {
+    margin: 0;
     min-height: 100vh;
-  }
-
-  body.has-site-header {
-    padding-top: var(--height-header);
+    overflow-x: clip;
+    background-color: var(--paper);
+    color: var(--ink);
   }
 
   /* ─── Headings ─── */
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-serif);
-    font-weight: 650;
-    color: var(--color-text);
+    font-family: var(--font-pixel);
+    font-weight: 400;
+    color: var(--ink);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    -webkit-font-smoothing: none;
     text-wrap: balance;
   }
 
   h1 {
-    font-size: 1.875rem;
-    line-height: 1.2;
+    font-size: clamp(28px, 4.2vw, 48px);
+    line-height: 1.06;
     letter-spacing: -0.01em;
-    margin-bottom: theme(spacing.3);
+    margin-bottom: 14px;
   }
 
   h2 {
-    font-size: 1.3125rem;
+    font-size: 1.3rem;
     line-height: 1.25;
-    letter-spacing: -0.008em;
-    margin-top: 1.5rem;
-    margin-bottom: 0.5rem;
+    margin-top: 2rem;
+    margin-bottom: 0.65rem;
   }
 
   h3 {
-    font-size: 1.125rem;
+    font-size: 1.05rem;
     line-height: 1.3;
-    margin-top: 1rem;
-    margin-bottom: 0.25rem;
+    margin-top: 1.4rem;
+    margin-bottom: 0.4rem;
   }
 
   h4 {
-    font-size: 1rem;
+    font-size: 0.9rem;
     line-height: 1.35;
-    margin-top: 0.75rem;
-    margin-bottom: 0.25rem;
+    margin-top: 1.1rem;
+    margin-bottom: 0.3rem;
   }
 
   /* ─── Block Elements ─── */
 
   p {
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.9rem;
     text-wrap: pretty;
   }
 
   ul, ol {
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.9rem;
     padding-left: 1.25rem;
   }
 
   li {
-    margin-bottom: 0.25rem;
+    margin-bottom: 0.35rem;
   }
 
-  ul { list-style-type: disc; }
-  ol { list-style-type: decimal; }
+  ul {
+    list-style-type: square;
+  }
+
+  ol {
+    list-style-type: decimal;
+  }
+
+  li::marker {
+    color: var(--cobalt);
+  }
 
   blockquote {
-    margin: 0.75rem 0;
+    margin: 1rem 0;
     padding-left: 1rem;
-    border-left: 2px solid var(--color-border);
-    color: var(--color-text-muted);
+    border-left: 2px solid var(--ink);
+    color: var(--muted);
   }
 
   blockquote p:last-child {
@@ -99,28 +100,26 @@
   }
 
   hr {
-    margin: 1.5rem 0;
+    margin: 1.75rem 0;
     border: none;
-    border-top: 1px solid var(--color-separator);
+    border-top: 1px solid var(--theor-rule);
   }
 
-  /* ─── Links ─── */
+  /* ─── Links (color-only, zero underlines) ─── */
 
   a {
-    color: var(--color-link);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 2px;
+    color: var(--cobalt);
+    text-decoration: none;
+    transition: color 80ms ease-out;
   }
 
   a:hover {
-    color: var(--color-link-hover);
+    color: var(--ink);
+    text-decoration: none;
   }
 
   /* ─── Code ─── */
 
-  /* Monospace and tabular chrome opts out of old-style figures: code,
-     listing tables, and metadata read better with aligned lining numerals. */
   code,
   pre,
   table,
@@ -133,24 +132,28 @@
 
   code {
     font-family: var(--font-mono);
-    font-size: var(--text-sm);
-    padding: 1px 4px;
-    background-color: var(--color-bg-muted);
-    border-radius: var(--radius-sm);
+    font-size: 0.84em;
+    padding: 1px 5px;
+    background-color: var(--paper-light);
+    border: 1px solid var(--theor-rule);
+    border-radius: 0;
   }
 
   pre {
-    margin: 0.75rem 0;
-    padding: 0.75rem;
+    margin: 1rem 0;
+    padding: 0.9rem 1rem;
     font-size: var(--text-sm);
-    background-color: var(--color-bg-muted);
-    border-radius: var(--radius-md);
+    background-color: var(--paper-light);
+    border: 1px solid var(--theor-rule);
+    border-left: 3px solid var(--ink);
+    border-radius: 0;
     overflow-x: auto;
   }
 
   pre code {
     padding: 0;
     background: none;
+    border: none;
     border-radius: 0;
   }
 
@@ -158,22 +161,25 @@
 
   table {
     width: 100%;
-    margin: 0.75rem 0;
+    margin: 1rem 0;
     border-collapse: collapse;
   }
 
   th, td {
-    padding: 0.25rem 0.5rem;
+    padding: 0.45rem 0.65rem;
     text-align: left;
-    border: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--theor-rule);
   }
 
   th {
-    font-weight: 700;
-    font-size: var(--text-3xs);
+    font-family: var(--font-pixel);
+    font-weight: 400;
+    font-size: 11px;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    background-color: var(--color-bg-subtle);
+    background-color: var(--paper-light);
+    border-bottom: 2px solid var(--ink);
+    -webkit-font-smoothing: none;
   }
 
   /* ─── Media ─── */
@@ -184,25 +190,39 @@
   }
 
   figure {
-    margin: 0.75rem 0;
+    margin: 1rem 0;
   }
 
   figcaption {
-    margin-top: 0.25rem;
-    font-size: var(--text-xs);
-    color: var(--color-text-subtle);
+    margin-top: 0.35rem;
+    font-family: var(--font-pixel);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    -webkit-font-smoothing: none;
   }
 
   /* ─── Inline ─── */
 
-  strong, b { font-weight: 700; }
-  em, i { font-style: italic; }
+  strong, b {
+    font-weight: 600;
+  }
+
+  em, i {
+    font-style: italic;
+  }
 
   /* ─── Selection ─── */
 
   ::selection {
-    background-color: var(--color-highlight);
-    color: var(--color-text);
+    background-color: var(--cobalt);
+    color: var(--paper);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--cobalt);
+    outline-offset: 3px;
   }
 
   /* ─── Article ─── */

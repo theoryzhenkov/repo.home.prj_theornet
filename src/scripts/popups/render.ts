@@ -61,10 +61,10 @@ export function createPopup(
     <div class="popup-titlebar">
       <a class="popup-titlebar-link" href="${escapeAttr(content.href)}">${escapeHtml(content.title)}</a>
       <div class="popup-controls">
-        <button class="popup-btn popup-btn-pin" title="Pin">\u2299</button>
-        <button class="popup-btn popup-btn-minimize" title="Minimize">\u2212</button>
-        <button class="popup-btn popup-btn-zoom" title="Expand">\u26F6</button>
-        <button class="popup-btn popup-btn-close" title="Close (Alt: all)">\u00D7</button>
+        <button class="popup-btn popup-btn-pin" aria-label="Pin preview">\u2299</button>
+        <button class="popup-btn popup-btn-minimize" aria-label="Minimize preview">\u2212</button>
+        <button class="popup-btn popup-btn-zoom" aria-label="Expand preview">\u26F6</button>
+        <button class="popup-btn popup-btn-close" aria-label="Close preview">\u00D7</button>
       </div>
     </div>
     <div class="popup-body">${renderPreviewDocument(content, 'popup')}</div>
@@ -91,7 +91,7 @@ export function createLoadingPopup(
     <div class="popup-titlebar">
       <span class="popup-titlebar-link">Loading\u2026</span>
       <div class="popup-controls">
-        <button class="popup-btn popup-btn-close" title="Close">\u00D7</button>
+        <button class="popup-btn popup-btn-close" aria-label="Close preview">\u00D7</button>
       </div>
     </div>
     <div class="popup-body">
@@ -118,10 +118,10 @@ export function upgradeLoadingPopup(popup: HTMLElement, content: PopupContent): 
   const controls = popup.querySelector('.popup-controls');
   if (controls && !controls.querySelector('.popup-btn-pin')) {
     controls.innerHTML = `
-      <button class="popup-btn popup-btn-pin" title="Pin">\u2299</button>
-      <button class="popup-btn popup-btn-minimize" title="Minimize">\u2212</button>
-      <button class="popup-btn popup-btn-zoom" title="Expand">\u26F6</button>
-      <button class="popup-btn popup-btn-close" title="Close (Alt: all)">\u00D7</button>
+      <button class="popup-btn popup-btn-pin" aria-label="Pin preview">\u2299</button>
+      <button class="popup-btn popup-btn-minimize" aria-label="Minimize preview">\u2212</button>
+      <button class="popup-btn popup-btn-zoom" aria-label="Expand preview">\u26F6</button>
+      <button class="popup-btn popup-btn-close" aria-label="Close preview">\u00D7</button>
     `;
     bindTitlebarButtons(popup);
   }

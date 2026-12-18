@@ -1,7 +1,8 @@
 ---
 import { marked } from 'marked';
 import Head from '@components/Head.astro';
-import Header from '@components/Header.astro';
+import HomeHeader from '@components/home/HomeHeader.astro';
+import HomeRail from '@components/home/HomeRail.astro';
 import MetadataStrip from '@components/MetadataStrip.astro';
 import TOC from '@components/TOC.astro';
 import Footnotes from '@components/Footnotes.astro';
@@ -9,6 +10,7 @@ import Backlinks from '@components/Backlinks.astro';
 import Search from '@components/Search.astro';
 import type { PageInfo, PageRelations, PageInfoMap } from '@/lib/relations';
 import { resolveBanner } from '@/lib/banners';
+import { slugToHref } from '@/lib/slugs';
 
 interface BacklinkEntry {
   title: string;
@@ -61,69 +63,131 @@ const bannerUrl = resolvedBanner
 const descriptionHtml = description ? marked.parseInline(description) : undefined;
 const descriptionPlain = description?.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
 
-// Count backlinks from refi (pages that reference this one)
 const backlinksCount = backlinks.length || (relations?.refi?.length ?? 0);
 const metadataHref = currentSlug === 'index' ? '/metadata' : `/${currentSlug}/metadata`;
+const localSlugs = new Set(pageInfoMap?.keys() ?? []);
+
+// Build clean eyebrow breadcrumb trail (e.g. BLOG / AI-AWARE-SOFTWARE-DESIGN)
+const slugParts = currentSlug.split('/').filter(Boolean);
+const eyebrowCrumbs =
+  breadcrumbs.length > 1
+    ? breadcrumbs
+        .filter((crumb) => crumb.slug !== 'index')
+        .map((crumb, idx, arr) => ({
+          label: crumb.title,
+          href: idx < arr.length - 1 ? slugToHref(crumb.slug) : undefined,
+        }))
+    : slugParts.length > 0
+      ? slugParts.map((part, idx) => {
+          const partialSlug = slugParts.slice(0, idx + 1).join('/');
+          const info = pageInfoMap?.get(partialSlug);
+          return {
+            label: info?.title ?? part.replace(/-/g, ' '),
+            href: idx < slugParts.length - 1 && info ? slugToHref(partialSlug) : undefined,
+          };
+        })
+      : [];
+
+const seed = currentSlug || title || 'page';
 ---
 
 <!DOCTYPE html>
 <html lang="en">
   <Head title={title} description={descriptionPlain} image={bannerUrl} />
 
-  <body class="has-site-header">
-    <Header />
+  <body class="site-body">
+    <HomeHeader showSim={true} showTheme={true} />
 
-    <div class="page-grid">
-      <aside class="aside-margin">
-        <TOC headings={headings} />
-      </aside>
+    <div class="d-article-shell">
+      <div class="d-article-atmosphere" aria-hidden="true">
+        <canvas
+          class="layer d-article-mass"
+          style="--depth:0.32"
+          data-life="blob"
+          data-form="article"
+          data-seed={seed}
+          data-regrow
+          data-cursor="scan"
+        ></canvas>
+        <canvas
+          class="layer d-article-vine"
+          style="--depth:0.6"
+          data-life="vine"
+          data-plan="article"
+          data-seed={seed}
+        ></canvas>
+      </div>
 
-      <main class="reading-surface min-w-0">
-        <article>
-          {resolvedBanner && (
-            <figure class="page-banner">
-              <img
-                src={resolvedBanner.src}
-                width={resolvedBanner.width}
-                height={resolvedBanner.height}
-                alt={bannerAlt ?? ''}
-                loading="eager"
-                decoding="async"
+      <div class="page-grid">
+        <aside class="aside-margin">
+          <TOC headings={headings} />
+        </aside>
+
+        <main class="reading-surface min-w-0">
+          <article>
+            {resolvedBanner && (
+              <figure class="page-banner">
+                <img
+                  src={resolvedBanner.src}
+                  width={resolvedBanner.width}
+                  height={resolvedBanner.height}
+                  alt={bannerAlt ?? ''}
+                  loading="eager"
+                  decoding="async"
+                />
+                {bannerCaption && <figcaption>{bannerCaption}</figcaption>}
+              </figure>
+            )}
+            <header class="article-header">
+              {eyebrowCrumbs.length > 1 && (
+                <nav class="article-eyebrow meta" aria-label="Breadcrumb">
+                  {eyebrowCrumbs.map((crumb, idx) => (
+                    <>
+                      {idx > 0 && <span class="article-eyebrow-sep" aria-hidden="true">/</span>}
+                      {crumb.href ? (
+                        <a href={crumb.href}>{crumb.label}</a>
+                      ) : (
+                        <span aria-current="page">{crumb.label}</span>
+                      )}
+                    </>
+                  ))}
+                </nav>
+              )}
+
+              <h1 class="article-title"><span>{title}</span></h1>
+              {descriptionHtml && <p class="article-lede" set:html={descriptionHtml} />}
+              <MetadataStrip
+                created={created}
+                modified={modified}
+                maturity={maturity}
+                readTimeMinutes={readTimeMinutes}
+                backlinksCount={backlinksCount}
+                currentSlug={currentSlug}
+                breadcrumbs={breadcrumbs}
+                relations={relations}
+                pageInfoMap={pageInfoMap}
+                variant="inline"
+                metadataHref={metadataHref}
               />
-              {bannerCaption && <figcaption>{bannerCaption}</figcaption>}
-            </figure>
-          )}
-          <header class="mb-4">
-            <h1>{title}</h1>
-            {descriptionHtml && <p class="text-text-muted italic mb-2" set:html={descriptionHtml} />}
-            <MetadataStrip
-              created={created}
-              modified={modified}
-              maturity={maturity}
-              readTimeMinutes={readTimeMinutes}
-              backlinksCount={backlinksCount}
-              currentSlug={currentSlug}
-              breadcrumbs={breadcrumbs}
-              relations={relations}
-              pageInfoMap={pageInfoMap}
-              variant="inline"
-              metadataHref={metadataHref}
-            />
-          </header>
+            </header>
 
-          <div class="prose">
-            <slot />
-          </div>
+            <div class="prose">
+              <slot />
+            </div>
 
-          <Backlinks backlinks={backlinks} />
+            <Backlinks backlinks={backlinks} />
 
-          <Footnotes />
-        </article>
-      </main>
+            <Footnotes />
+          </article>
+        </main>
+      </div>
     </div>
+
+    <HomeRail current="home" localSlugs={localSlugs} />
 
     <Search />
     <script>
+      import '@/scripts/home-life';
       import '@/scripts/popups/index';
       import '@/scripts/footnotes';
       import '@/scripts/panel-collapse';
@@ -141,7 +205,6 @@ const metadataHref = currentSlug === 'index' ? '/metadata' : `/${currentSlug}/me
           icon.innerHTML = svg;
           h.appendChild(icon);
 
-          h.style.cursor = 'pointer';
           h.addEventListener('click', (e) => {
             if (e.target === icon || icon.contains(e.target as Node)) return;
             window.location.hash = h.id;
@@ -153,8 +216,6 @@ const metadataHref = currentSlug === 'index' ? '/metadata' : `/${currentSlug}/me
             e.stopPropagation();
             try {
               await navigator.clipboard.writeText(`${location.origin}${location.pathname}#${h.id}`);
-              // Restart the spin even on rapid re-clicks: drop the class, force a
-              // reflow, then re-add so the animation replays from 0.
               icon.classList.remove('is-copied');
               void icon.offsetWidth;
               icon.classList.add('is-copied');

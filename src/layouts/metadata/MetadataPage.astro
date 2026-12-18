@@ -1,6 +1,7 @@
 ---
 import Head from '@components/Head.astro';
-import Header from '@components/Header.astro';
+import HomeHeader from '@components/home/HomeHeader.astro';
+import HomeRail from '@components/home/HomeRail.astro';
 import MetadataStrip from '@components/MetadataStrip.astro';
 import Backlinks from '@components/Backlinks.astro';
 import Search from '@components/Search.astro';
@@ -42,23 +43,24 @@ const {
 
 const pageHref = currentSlug === 'index' ? '/' : slugToHref(currentSlug);
 const backlinksCount = backlinks.length || (relations?.refi?.length ?? 0);
+const localSlugs = new Set(pageInfoMap?.keys() ?? []);
 ---
 
 <!DOCTYPE html>
 <html lang="en">
   <Head title={`${title} Metadata`} description={`All metadata and relations for ${title}.`} />
 
-  <body class="has-site-header">
-    <Header />
+  <body class="site-body">
+    <HomeHeader showSim={false} showTheme={true} />
 
     <div class="metadata-page">
       <main class="reading-surface min-w-0">
         <article>
-          <header class="mb-4">
-            <p class="metadata-page-back">
+          <header class="article-header">
+            <p class="metadata-page-back meta">
               <a href={pageHref} class="metadata-link">← {title}</a>
             </p>
-            <h1>{title} Metadata</h1>
+            <h1 class="article-title"><span>{title} Metadata</span></h1>
           </header>
 
           <MetadataStrip
@@ -78,6 +80,8 @@ const backlinksCount = backlinks.length || (relations?.refi?.length ?? 0);
         </article>
       </main>
     </div>
+
+    <HomeRail current="home" localSlugs={localSlugs} />
 
     <Search />
   </body>

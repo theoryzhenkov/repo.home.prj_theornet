@@ -26,6 +26,20 @@ const themeBootScript = getThemeBootScript();
   {description && <meta name="description" content={description} />}
 
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link
+    rel="preload"
+    href="/fonts/brand/departure-mono-latin-400-normal.woff2"
+    as="font"
+    type="font/woff2"
+    crossorigin
+  />
+  <link
+    rel="preload"
+    href="/fonts/brand/instrument-sans-latin-400-normal.woff2"
+    as="font"
+    type="font/woff2"
+    crossorigin
+  />
 
   <meta property="og:title" content={fullTitle} />
   {description && <meta property="og:description" content={description} />}
@@ -38,6 +52,7 @@ const themeBootScript = getThemeBootScript();
   <script is:inline set:html={themeBootScript}></script>
   <script>
     import { initializeTheme } from '@/scripts/theme';
+    import '@/scripts/home-cursor';
 
     initializeTheme();
   </script>

@@ -1,6 +1,8 @@
 ---
 import Head from '@components/Head.astro';
-import Header from '@components/Header.astro';
+import HomeHeader from '@components/home/HomeHeader.astro';
+import HomeRail from '@components/home/HomeRail.astro';
+import Search from '@components/Search.astro';
 import { buildRelationsGraph } from '@/lib/relations-graph';
 import { buildGraphData } from '@/lib/graph-data';
 import { EDGE_STYLES } from '@/scripts/graph/styles';
@@ -8,6 +10,7 @@ import type { EdgeType } from '@/lib/graph-data';
 
 const { graph, pages } = await buildRelationsGraph();
 const graphData = buildGraphData(graph, pages);
+const localSlugs = new Set(pages.keys());
 
 const edgeTypes = Object.entries(EDGE_STYLES) as [EdgeType, typeof EDGE_STYLES[EdgeType]][];
 const searchOptions = [...graphData.nodes].sort((a, b) => a.title.localeCompare(b.title));
@@ -26,8 +29,8 @@ const legendItems = edgeTypes.map(([type, style]) => {
 <html lang="en">
   <Head title="Graph" description="Interactive relations graph of all pages" />
 
-  <body class="has-site-header">
-    <Header />
+  <body class="site-body graph-body">
+    <HomeHeader current="" showSim={false} showTheme={true} />
 
     <main class="graph-page">
       <article class="graph-workbench">
@@ -97,6 +100,10 @@ const legendItems = edgeTypes.map(([type, style]) => {
         </section>
       </article>
     </main>
+
+    <HomeRail current="graph" localSlugs={localSlugs} />
+
+    <Search />
 
     <script type="application/json" id="graph-data" set:html={JSON.stringify(graphData)} />
 
@@ -286,9 +293,9 @@ const legendItems = edgeTypes.map(([type, style]) => {
 </html>
 
 <style>
-  body {
+  body.graph-body {
     margin: 0;
-    background-color: var(--color-bg);
+    background-color: var(--paper);
   }
 
   .graph-page {
@@ -302,22 +309,17 @@ const legendItems = edgeTypes.map(([type, style]) => {
 
   .graph-stage-shell {
     position: relative;
-    min-height: calc(100vh - var(--height-header));
-    background:
-      radial-gradient(circle at top, color-mix(in oklch, var(--color-highlight-subtle) 26%, white) 0%, transparent 46%),
-      linear-gradient(to bottom, color-mix(in oklch, var(--color-bg) 94%, white), color-mix(in oklch, var(--color-bg-subtle) 97%, white));
+    min-height: calc(100vh - 82px);
+    border-top: 1px solid var(--theor-rule);
+    background-color: var(--paper);
+    background-image: radial-gradient(color-mix(in srgb, var(--ink) 14%, transparent) 1px, transparent 1px);
+    background-size: 24px 24px;
     overflow: hidden;
-  }
-
-  :root[data-theme='dark'] .graph-stage-shell {
-    background:
-      radial-gradient(circle at top, color-mix(in oklch, var(--color-highlight-subtle) 18%, transparent) 0%, transparent 42%),
-      linear-gradient(to bottom, color-mix(in oklch, var(--color-bg) 96%, black), color-mix(in oklch, var(--color-bg-subtle) 94%, black));
   }
 
   .graph-stage {
     position: relative;
-    min-height: calc(100vh - var(--height-header));
+    min-height: calc(100vh - 82px);
   }
 
   .graph-container {
@@ -327,21 +329,20 @@ const legendItems = edgeTypes.map(([type, style]) => {
 
   .graph-toolbar-rail {
     position: absolute;
-    top: 0.9rem;
-    left: 50%;
-    z-index: 5;
-    width: min(34rem, calc(100vw - 1.6rem));
-    transform: translateX(-50%);
+    top: 16px;
+    left: 4vw;
+    z-index: 15;
+    width: auto;
+    max-width: calc(100vw - 8vw);
     pointer-events: none;
   }
 
   .graph-toolbar {
     pointer-events: auto;
-    display: grid;
-    grid-template-columns: auto auto minmax(0, 1fr);
+    display: flex;
+    flex-wrap: wrap;
     align-items: start;
-    gap: 0.42rem;
-    width: 100%;
+    gap: 10px;
   }
 
   .graph-flyout {
@@ -360,70 +361,120 @@ const legendItems = edgeTypes.map(([type, style]) => {
   .graph-panel-action {
     position: relative;
     z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: 5px 11px 4px;
+    font-family: var(--font-pixel);
+    font-size: 12px;
+    line-height: 1.2;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background-color: var(--paper-light);
+    border: 2px solid var(--ink);
+    border-radius: 0;
+    box-shadow: 3px 3px 0 var(--shadow-color);
+    cursor: pointer;
+    -webkit-font-smoothing: none;
+    transition:
+      transform 60ms ease-out,
+      box-shadow 60ms ease-out,
+      background-color 60ms ease-out,
+      color 60ms ease-out;
+  }
+
+  .graph-launcher:hover,
+  .graph-panel-action:hover {
+    background-color: var(--lime);
+    color: var(--ink-on-lime);
+    transform: translate(1px, 1px);
+    box-shadow: 2px 2px 0 var(--shadow-color);
   }
 
   .graph-flyout[open] > .graph-launcher {
-    color: var(--color-text);
-    background-color: color-mix(in oklch, var(--color-bg) 100%, white);
-    border-color: color-mix(in oklch, var(--color-border) 92%, white);
+    background-color: var(--lime);
+    color: var(--ink-on-lime);
+    transform: translate(1px, 1px);
+    box-shadow: 2px 2px 0 var(--shadow-color);
   }
 
   .graph-panel {
     position: absolute;
-    top: calc(100% + 0.4rem);
+    top: calc(100% + 8px);
     left: 0;
-    min-width: 14rem;
-    padding: 0.4rem;
+    min-width: 15rem;
+    padding: 10px;
+    background-color: var(--paper-light);
+    border: 2px solid var(--ink);
+    border-radius: 0;
+    box-shadow: 4px 4px 0 var(--shadow-color);
   }
 
   .graph-panel-relations {
-    min-width: 18rem;
+    min-width: 19rem;
   }
 
   .graph-search {
     display: flex;
     align-items: center;
-    gap: 0.45rem;
+    gap: 8px;
   }
 
   .graph-search .ui-field {
-    min-width: 12rem;
+    min-width: 13rem;
+    padding: 6px 8px;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    color: var(--ink);
+    background-color: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 0;
   }
 
   .graph-filters {
-    min-width: 14rem;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 15rem;
   }
 
   .legend-chip {
+    display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 0.65rem;
-    font-family: var(--font-mono);
-    font-size: var(--text-2xs);
-    line-height: 1.35;
-    min-height: 31px;
-    padding: 0.34rem 0.5rem;
-    color: var(--color-text);
-    background-color: transparent;
-    border-radius: var(--radius-sm);
-    box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--color-border-subtle) 82%, white);
+    gap: 10px;
+    width: 100%;
+    font-family: var(--font-pixel);
+    font-size: 11px;
+    line-height: 1.3;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    min-height: 30px;
+    padding: 5px 8px;
+    color: var(--ink);
+    background-color: var(--paper);
+    border: 1px solid var(--theor-rule);
+    border-radius: 0;
+    cursor: pointer;
+    -webkit-font-smoothing: none;
   }
 
   .legend-chip.is-inactive {
-    color: var(--color-text-muted);
+    color: var(--muted);
     background-color: transparent;
   }
 
   .legend-chip[aria-pressed='true'] {
-    background-color: color-mix(in oklch, var(--color-bg-subtle) 42%, white);
-    box-shadow:
-      inset 2px 0 0 var(--color-accent),
-      inset 0 0 0 1px color-mix(in oklch, var(--color-border) 82%, white);
+    background-color: var(--paper);
+    border-color: var(--ink);
+    box-shadow: inset 3px 0 0 var(--cobalt);
   }
 
   .legend-chip[aria-pressed='false'] {
     background-color: transparent;
-    box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--color-border-subtle) 78%, white);
+    border-color: var(--theor-rule);
   }
 
   .legend-chip-swatch {
@@ -437,51 +488,43 @@ const legendItems = edgeTypes.map(([type, style]) => {
   }
 
   .legend-chip[aria-pressed='false'] .legend-line {
-    opacity: 0.42;
+    opacity: 0.35;
   }
 
   .legend-chip-name {
     flex: 1;
-    color: var(--color-text);
+    text-align: left;
+    color: inherit;
   }
 
   .legend-chip-state {
     flex-shrink: 0;
     min-width: 2rem;
-    font-family: var(--font-mono);
-    font-size: var(--text-3xs);
-    font-weight: 600;
+    font-family: var(--font-pixel);
+    font-size: 10px;
     letter-spacing: 0.05em;
     text-transform: uppercase;
     text-align: right;
-    color: var(--color-text-subtle);
+    color: var(--muted);
   }
 
   .legend-chip[aria-pressed='true'] .legend-chip-state {
-    color: var(--color-accent);
+    color: var(--cobalt);
   }
 
-  .legend-chip[aria-pressed='false'] .legend-chip-state {
-    color: var(--color-text-subtle);
-  }
-
-  @media (width <= 768px) {
+  @media (width <= 860px) {
     .graph-toolbar-rail {
-      top: 0.7rem;
-      width: calc(100vw - 1.4rem);
+      top: 12px;
+      left: 5vw;
+      max-width: calc(100vw - 10vw);
     }
 
     .graph-panel-relations {
-      min-width: min(18rem, calc(100vw - 1.8rem));
+      min-width: min(18rem, calc(100vw - 10vw));
     }
 
     .graph-panel-focus {
-      min-width: min(16rem, calc(100vw - 1.8rem));
+      min-width: min(17rem, calc(100vw - 10vw));
     }
-
-    .graph-toolbar {
-      grid-template-columns: auto auto;
-    }
-
   }
 </style>

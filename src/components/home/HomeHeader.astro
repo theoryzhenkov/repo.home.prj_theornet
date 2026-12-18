@@ -3,9 +3,27 @@ import BrandSeal from './BrandSeal.astro';
 
 interface Props {
   current?: string;
+  showSim?: boolean;
+  showTheme?: boolean;
 }
 
-const { current = 'index' } = Astro.props;
+const pathname = Astro.url.pathname;
+
+function inferCurrentSection(path: string): string {
+  if (path === '/' || path === '') return 'index';
+  if (path.startsWith('/projects')) return 'projects';
+  if (path.startsWith('/blog')) return 'blog';
+  if (path.startsWith('/notes')) return 'notes';
+  if (path.startsWith('/knowledge')) return 'knowledge';
+  if (path.startsWith('/links')) return 'links';
+  return '';
+}
+
+const {
+  current = inferCurrentSection(pathname),
+  showSim = true,
+  showTheme = true,
+} = Astro.props;
 
 const navItems = [
   { id: 'index', href: '/', label: 'index' },
@@ -48,18 +66,37 @@ const navItems = [
       <span class="d-search-label">search</span>
     </button>
 
-    <button
-      class="d-switch meta"
-      type="button"
-      data-sim
-      aria-pressed="true"
-      aria-label="Pause or resume living simulations"
-    >
-      <span class="d-switch-track" aria-hidden="true">
-        <span class="d-switch-knob"></span>
-      </span>
-      <span>sim</span>
-    </button>
+    {showTheme && (
+      <button
+        type="button"
+        class="d-theme-btn meta"
+        aria-label="Switch to dark theme"
+        data-theme-toggle
+      >
+        <svg class="d-theme-icon-sun" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.5" />
+          <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" />
+        </svg>
+        <svg class="d-theme-icon-moon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+          <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11Z" />
+        </svg>
+      </button>
+    )}
+
+    {showSim && (
+      <button
+        class="d-switch meta"
+        type="button"
+        data-sim
+        aria-pressed="true"
+        aria-label="Pause or resume living simulations"
+      >
+        <span class="d-switch-track" aria-hidden="true">
+          <span class="d-switch-knob"></span>
+        </span>
+        <span>sim</span>
+      </button>
+    )}
 
     <button
       type="button"
@@ -92,37 +129,81 @@ const navItems = [
 </header>
 
 <script>
-  function initHomeMenu() {
+  import {
+    subscribeThemeChange,
+    syncThemeToggleLabel,
+    toggleTheme,
+  } from '@/scripts/theme';
+
+  let cleanupChrome: (() => void) | undefined;
+
+  function initSiteChrome() {
+    cleanupChrome?.();
+
     const toggle = document.querySelector<HTMLButtonElement>('[data-home-menu-toggle]');
     const menu = document.querySelector<HTMLElement>('[data-home-menu]');
-    if (!toggle || !menu) return;
+    const themeToggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
 
-    const close = () => {
-      toggle.setAttribute('aria-expanded', 'false');
-      menu.hidden = true;
+    const cleanups: (() => void)[] = [];
+
+    if (toggle && menu) {
+      const close = () => {
+        toggle.setAttribute('aria-expanded', 'false');
+        menu.hidden = true;
+      };
+
+      const onToggle = () => {
+        const open = toggle.getAttribute('aria-expanded') === 'true';
+        toggle.setAttribute('aria-expanded', String(!open));
+        menu.hidden = open;
+      };
+
+      const onDocClick = (event: Event) => {
+        const target = event.target as Node | null;
+        if (!target || menu.hidden) return;
+        if (toggle.contains(target) || menu.contains(target)) return;
+        close();
+      };
+
+      const onKeyDown = (event: KeyboardEvent) => {
+        if (event.key === 'Escape') close();
+      };
+
+      toggle.addEventListener('click', onToggle);
+      document.addEventListener('click', onDocClick);
+      document.addEventListener('keydown', onKeyDown);
+
+      cleanups.push(() => {
+        toggle.removeEventListener('click', onToggle);
+        document.removeEventListener('click', onDocClick);
+        document.removeEventListener('keydown', onKeyDown);
+      });
+    }
+
+    if (themeToggle) {
+      syncThemeToggleLabel(themeToggle);
+      const stopThemeSync = subscribeThemeChange((theme) => {
+        syncThemeToggleLabel(themeToggle, theme);
+      });
+      const onThemeClick = () => {
+        toggleTheme();
+      };
+      themeToggle.addEventListener('click', onThemeClick);
+      cleanups.push(() => {
+        themeToggle.removeEventListener('click', onThemeClick);
+        stopThemeSync();
+      });
+    }
+
+    cleanupChrome = () => {
+      for (const fn of cleanups) fn();
     };
-
-    toggle.addEventListener('click', () => {
-      const open = toggle.getAttribute('aria-expanded') === 'true';
-      toggle.setAttribute('aria-expanded', String(!open));
-      menu.hidden = open;
-    });
-
-    document.addEventListener('click', (event) => {
-      const target = event.target as Node | null;
-      if (!target || menu.hidden) return;
-      if (toggle.contains(target) || menu.contains(target)) return;
-      close();
-    });
-
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') close();
-    });
   }
 
+  document.addEventListener('astro:page-load', initSiteChrome);
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initHomeMenu);
+    document.addEventListener('DOMContentLoaded', initSiteChrome);
   } else {
-    initHomeMenu();
+    initSiteChrome();
   }
 </script>

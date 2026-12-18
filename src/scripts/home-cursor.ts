@@ -1,5 +1,10 @@
-const ACTIVE_SELECTOR = 'a, button, [role="button"], [data-cursor]';
-const TEXT_INPUT_SELECTOR = 'input, textarea, select, [contenteditable="true"]';
+const ACTIVE_SELECTOR = 'a, button, summary, th[data-sortable="true"], [role="button"], [data-cursor]';
+const NATIVE_CURSOR_SELECTOR =
+  'input, textarea, select, [contenteditable="true"], .graph-stage, .popup-titlebar';
+const INLINE_CONTAINER_SELECTOR =
+  '.d-who-content, .prose, .note-content, .backlinks-snippet, .preview-prose, .article-lede, .sidenote';
+const INLINE_EXCLUDE_SELECTOR =
+  '.external-link-card, .ct-title-link, .ct-external-link, .notes-feed-profile, .notes-feed-tag, .note-date, .note-thread-label, .note-action, .key, .d-tag, .toc-entry, .metadata-link, .backlinks-entry-link, .popup-titlebar-link, .footnote-ref, .footnote-backref';
 
 interface Box {
   x: number;
@@ -13,9 +18,18 @@ const SCAN_SIZE = 34;
 
 const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
 
+const isInlineProseLink = (el: HTMLElement): boolean =>
+  el.tagName === 'A' &&
+  Boolean(el.closest(INLINE_CONTAINER_SELECTOR)) &&
+  !el.matches(INLINE_EXCLUDE_SELECTOR) &&
+  !el.closest('.content-table-wrapper, .external-links, .notes-feed-toolbar, .notes-feed-tags, .note-meta, .note-actions');
+
 export function initHomeCursor() {
   // Only enable on desktop-like fine pointers; keep touch devices completely native.
   if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    return;
+  }
+  if (document.querySelector('.t-reticle')) {
     return;
   }
 
@@ -124,10 +138,11 @@ export function initHomeCursor() {
       return;
     }
 
-    if (el.closest(TEXT_INPUT_SELECTOR)) {
+    if (el.closest(NATIVE_CURSOR_SELECTOR)) {
       activeEl = null;
       overTextInput = true;
       mode = 'rest';
+      setSelectedInline(null);
       applyVisibility();
       return;
     }
@@ -147,7 +162,7 @@ export function initHomeCursor() {
     activeEl = match;
     if (match.dataset.cursor === 'scan') {
       mode = 'scan';
-    } else if (match.tagName === 'A' && match.closest('.d-who-content')) {
+    } else if (isInlineProseLink(match)) {
       mode = 'inline';
     } else {
       mode = 'wrap';
@@ -194,9 +209,15 @@ export function initHomeCursor() {
 
     const padX = clamp(minSide * 0.26, 5, 16);
     const padY = clamp(minSide * 0.22, 4, 14);
-    // Tactile controls carry a 3-4px bottom-right offset shadow; include it cleanly.
+    // Tactile controls carry a 2-4px bottom-right offset shadow; include it cleanly.
     const shadow =
-      el.classList.contains('key') ? 4 : el.classList.contains('d-tag') || el.classList.contains('d-search-btn') ? 3 : 0;
+      el.classList.contains('key')
+        ? 4
+        : el.classList.contains('d-tag') || el.classList.contains('external-link-card')
+          ? 3
+          : el.classList.contains('d-search-btn') || el.classList.contains('d-theme-btn') || el.classList.contains('d-mobile-trigger')
+            ? 2
+            : 0;
 
     return {
       rect: {
@@ -280,10 +301,11 @@ export function initHomeCursor() {
             collapsed = true;
             clearInlineStyle();
           } else {
+            const cobaltRgb = getComputedStyle(root).getPropertyValue('--cobalt-rgb').trim() || '36, 56, 245';
             const fillAlpha = 0.14 + 0.3 * expandP;
             const opacity = inlineT <= 0.72 ? 1 : Math.max(0, 1 - (inlineT - 0.72) / 0.28);
             reticle.classList.add('is-inline');
-            reticle.style.backgroundColor = `rgba(36, 56, 245, ${fillAlpha.toFixed(3)})`;
+            reticle.style.backgroundColor = `rgba(${cobaltRgb}, ${fillAlpha.toFixed(3)})`;
             reticle.style.opacity = opacity.toFixed(3);
           }
         }
@@ -307,9 +329,10 @@ export function initHomeCursor() {
           inlinePhase = 'idle';
           clearInlineStyle();
         } else {
+          const cobaltRgb = getComputedStyle(root).getPropertyValue('--cobalt-rgb').trim() || '36, 56, 245';
           const fillAlpha = 0.42 * (1 - p);
           reticle.classList.add('is-inline');
-          reticle.style.backgroundColor = `rgba(36, 56, 245, ${fillAlpha.toFixed(3)})`;
+          reticle.style.backgroundColor = `rgba(${cobaltRgb}, ${fillAlpha.toFixed(3)})`;
           reticle.style.opacity = '1';
         }
       } else {

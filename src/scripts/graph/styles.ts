@@ -82,12 +82,12 @@ export const EDGE_STYLES: Record<EdgeType, EdgeStyle> = {
 };
 
 export const NODE_COLORS = {
-  fill: 'var(--color-text-muted)',
-  fillHighlight: 'var(--color-accent)',
-  stroke: 'var(--color-border)',
-  strokeHighlight: 'var(--color-accent)',
-  labelFill: 'var(--color-text)',
-  labelStroke: 'var(--color-bg)',
-  labelWeight: 500,
-  fontFamily: 'var(--font-mono)',
+  fill: 'var(--ink)',
+  fillHighlight: 'var(--cobalt)',
+  stroke: 'var(--paper)',
+  strokeHighlight: 'var(--cobalt)',
+  labelFill: 'var(--ink)',
+  labelStroke: 'var(--paper)',
+  labelWeight: 400,
+  fontFamily: 'var(--font-pixel)',
 };

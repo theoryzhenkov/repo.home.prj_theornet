@@ -1,22 +1,5 @@
 @import "tailwindcss";
-
-@font-face {
-  font-family: 'Source Serif 4';
-  font-style: normal;
-  font-weight: 200 900;
-  font-stretch: normal;
-  font-display: swap;
-  src: url('/fonts/source-serif-4/SourceSerif4Variable-Roman.woff2') format('woff2-variations');
-}
-
-@font-face {
-  font-family: 'Source Serif 4';
-  font-style: italic;
-  font-weight: 200 900;
-  font-stretch: normal;
-  font-display: swap;
-  src: url('/fonts/source-serif-4/SourceSerif4Variable-Italic.woff2') format('woff2-variations');
-}
+@import "./brand-chrome.css";
 
 @font-face {
   font-family: 'Commit Mono';
@@ -53,54 +36,55 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 @theme {
-  /* ─── Colors: Light Theme ─── */
-  --color-bg: #F4F4F2;
-  --color-bg-subtle: #ECECE8;
-  --color-bg-muted: #E2E2DC;
+  /* ─── Overgrown Signal: Light Paper Theme ─── */
+  --color-bg: #eee9dc;
+  --color-bg-subtle: #fbf8f0;
+  --color-bg-muted: #e5dfd0;
 
-  --color-text: #1F1F1C;
-  --color-text-muted: #4E4E49;
-  --color-text-subtle: #787871;
+  --color-text: #141414;
+  --color-text-muted: #4b473e;
+  --color-text-subtle: #6b675d;
 
-  --color-border: #CFCFC7;
-  --color-border-subtle: #DDDDD6;
+  --color-border: #141414;
+  --color-border-subtle: rgba(20, 20, 20, 0.16);
 
-  --color-accent: #3A4E68;
-  --color-accent-hover: color-mix(in oklch, #3A4E68 80%, black);
+  --color-accent: #2438f5;
+  --color-accent-hover: #141414;
+  --color-accent-muted: #3d52e8;
 
-  --color-accent-muted: #556B84;
+  --color-link: #2438f5;
+  --color-link-hover: #141414;
 
-  --color-link: #3A4E68;
-  --color-link-hover: color-mix(in oklch, #3A4E68 80%, black);
+  --color-highlight: #c9f03a;
+  --color-highlight-subtle: rgba(201, 240, 58, 0.28);
 
-  --color-highlight: #E1E7EF;
-  --color-highlight-subtle: #EAEEF3;
+  --color-success: #2f6b2a;
+  --color-warning: #c87b12;
+  --color-evergreen: #1f4d22;
+  --color-error: #c73528;
 
-  --color-success: #4D7A4D;
-  --color-warning: #B38A2D;
-  --color-evergreen: #2B6B6B;
-  --color-error: #8B3A3A;
+  --color-status-draft: #c87b12;
+  --color-status-stable: #2f6b2a;
+  --color-status-evergreen: #2438f5;
 
-  --color-status-draft: #B38A2D;
-  --color-status-stable: #4D7A4D;
-  --color-status-evergreen: #2B6B6B;
-
-  --color-separator: #CFCFC7;
+  --color-separator: rgba(20, 20, 20, 0.16);
 
   /* ─── Content Type Tints ─── */
-  --color-type-article: #EAEAE7;
-  --color-type-project: #E5E8E6;
-  --color-type-note: #EBEBE6;
-  --color-type-interactive: #E4E6EB;
+  --color-type-article: #fbf8f0;
+  --color-type-project: #f4f7e4;
+  --color-type-note: #fbf8f0;
+  --color-type-interactive: #edf0fc;
 
-  /* ─── Graph Relation Colors ─── */
-  --color-rel-hierarchy: #46637D;
-  --color-rel-sequence: #5E7850;
-  --color-rel-type: #7A5567;
-  --color-rel-reference: #8A7458;
+  /* ─── Graph Relation Colors (Overgrown Signal palette) ─── */
+  --color-rel-hierarchy: #2438f5;
+  --color-rel-sequence: #2f6b2a;
+  --color-rel-type: #d95216;
+  --color-rel-reference: #6b675d;
 
   /* ─── Font Stacks ─── */
-  --font-serif: 'Source Serif 4', Georgia, serif;
+  --font-serif: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+  --font-pixel: 'Departure Mono', ui-monospace, Menlo, monospace;
   --font-mono: 'Commit Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
   /* ─── Font Sizes (non-heading) ─── */
@@ -117,123 +101,90 @@
 
   /* ─── Layout Dimensions ─── */
   --width-content: 65ch;
-  --width-sidebar: 12rem;
+  --width-sidebar: 13rem;
   --width-page: 85rem;
 
-  /* ─── Radii ─── */
-  --radius-sm: 2px;
-  --radius-md: 3px;
-  --radius-lg: 4px;
+  /* ─── Sharp 0px Radii (Overgrown Signal) ─── */
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
   --radius-full: 9999px;
 
   /* ─── Transitions ─── */
   --ease-out: ease-out;
-  --transition-duration-fast: 50ms;
+  --transition-duration-fast: 60ms;
   --transition-duration-normal: 100ms;
   --transition-duration-medium: 150ms;
 }
 
 :root {
   color-scheme: light;
-  --height-header: 44px;
-  --header-gap: 1rem;
-  --header-scroll-clearance: calc(var(--height-header) + var(--header-gap));
-  --header-offset: var(--height-header);
-  --toc-top: calc(var(--header-offset) + var(--header-gap));
-  --scroll-padding-top: var(--header-scroll-clearance);
-  --color-overlay: rgba(0, 0, 0, 0.3);
-
-  /* Viewport-fixed page sheen (light theme): faint top light, neutral middle,
-     a whisper of shade at the very bottom. Near mean-neutral so overall page
-     brightness is unchanged. */
-  --page-sheen: linear-gradient(to bottom, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 20%, rgba(0, 0, 0, 0) 66%, rgba(0, 0, 0, 0.06) 100%);
-
-  /* Reading surface: the central column sits on "paper" a hair lighter than the
-     page "desk", giving the body presence (and a touch more text contrast)
-     without any texture over the prose. */
-  --color-paper: #FBFBF9;
-  --reading-pad: 1.5rem;
-  /* Symmetric gap between the text edge and the margin furniture (TOC left,
-     metadata/sidenotes right). Measured from the prose edge on both sides so
-     the eye doesn't drift to one margin while reading. */
-  --margin-gap: 5rem;
-  /* Light: near-white paper barely differs from the desk in tone, so the soft
-     drop shadow carries the lift (contact + ambient layer). */
-  --paper-shadow: 0 1px 2px rgba(30, 33, 38, 0.05), 0 10px 28px -10px rgba(30, 33, 38, 0.16);
-
-  /* Header texture: a symmetric vertical sheen (lighten top / darken bottom by
-     equal amounts, so the mean brightness stays on the base header colour) plus
-     fine desaturated grain. Lives only on the header strip — no long-form text
-     there — so it adds material distinction without touching prose readability. */
-  --header-texture:
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.13), rgba(0, 0, 0, 0.13)),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='h'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.0' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23h)' opacity='0.07'/%3E%3C/svg%3E");
+  --font-serif: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Instrument Sans', system-ui, -apple-system, sans-serif;
+  --height-header: 74px;
+  --header-gap: 1.5rem;
+  --header-scroll-clearance: 2rem;
+  --header-offset: 0px;
+  --toc-top: 2rem;
+  --scroll-padding-top: 2rem;
+  --color-overlay: rgba(20, 20, 20, 0.5);
+  --page-sheen: none;
+  --color-paper: transparent;
+  --reading-pad: 1.25rem;
+  --margin-gap: 4.25rem;
+  --paper-shadow: none;
+  --header-texture: none;
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --color-bg: #1A1918;
-  --color-bg-subtle: #242220;
-  --color-bg-muted: #2E2B28;
+  --color-bg: #141412;
+  --color-bg-subtle: #1c1b18;
+  --color-bg-muted: #24231f;
 
-  --color-text: #E0DDD6;
-  --color-text-muted: #A8A39A;
-  --color-text-subtle: #7A756C;
+  --color-text: #eee9dc;
+  --color-text-muted: #bdb7a8;
+  --color-text-subtle: #8f897c;
 
-  --color-border: #3D3A36;
-  --color-border-subtle: #33302D;
+  --color-border: #eee9dc;
+  --color-border-subtle: rgba(238, 233, 220, 0.16);
 
-  --color-accent: #6F88A8;
-  --color-accent-hover: #8FA3BC;
-  --color-accent-muted: #5E7694;
+  --color-accent: #5c73ff;
+  --color-accent-hover: #c9f03a;
+  --color-accent-muted: #7a8eff;
 
-  --color-link: #6F88A8;
-  --color-link-hover: #8FA3BC;
+  --color-link: #5c73ff;
+  --color-link-hover: #c9f03a;
 
-  --color-highlight: #263B38;
-  --color-highlight-subtle: #1F2E2C;
+  --color-highlight: #c9f03a;
+  --color-highlight-subtle: rgba(201, 240, 58, 0.18);
 
-  --color-success: #6B9E6B;
-  --color-warning: #D4A843;
-  --color-evergreen: #4A9E9E;
-  --color-error: #C25A5A;
+  --color-success: #6ec45e;
+  --color-warning: #f0a01e;
+  --color-evergreen: #9bd84e;
+  --color-error: #e86357;
 
-  --color-status-draft: #D4A843;
-  --color-status-stable: #6B9E6B;
-  --color-status-evergreen: #4A9E9E;
+  --color-status-draft: #f0a01e;
+  --color-status-stable: #9bd84e;
+  --color-status-evergreen: #5c73ff;
 
-  --color-separator: #3D3A36;
+  --color-separator: rgba(238, 233, 220, 0.16);
 
-  --color-type-article: #242220;
-  --color-type-project: #202625;
-  --color-type-note: #252320;
-  --color-type-interactive: #202024;
+  --color-type-article: #1c1b18;
+  --color-type-project: #1c2119;
+  --color-type-note: #1c1b18;
+  --color-type-interactive: #191d2b;
 
-  --color-rel-hierarchy: #7A95A2;
-  --color-rel-sequence: #8FA27A;
-  --color-rel-type: #A27A8F;
-  --color-rel-reference: #7A756C;
+  --color-rel-hierarchy: #5c73ff;
+  --color-rel-sequence: #9bd84e;
+  --color-rel-type: #ff7e47;
+  --color-rel-reference: #a6a092;
 
-  --color-overlay: rgba(0, 0, 0, 0.5);
-
-  /* Dark theme: a cooler top lift that reads as ambient light on charcoal,
-     fading to a slightly deeper base at the bottom. */
-  --page-sheen: linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0) 24%, rgba(0, 0, 0, 0) 80%, rgba(0, 0, 0, 0.10) 100%);
-
-  /* Dark paper: a small lift above the charcoal base, kept below bg-subtle so
-     inset surfaces (callouts, code) still read as recessed. */
-  --color-paper: #1F1E1C;
-  --paper-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
-
-  /* Dark: subtler top highlight so the sheen doesn't glow against charcoal;
-     mean stays at or just below the base header colour, never lighter. */
-  --header-texture:
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.14)),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='h'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.0' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23h)' opacity='0.14'/%3E%3C/svg%3E");
-}
-
-:root[data-header-visible='false'] {
-  --header-offset: 0px;
+  --color-overlay: rgba(0, 0, 0, 0.65);
+  --page-sheen: none;
+  --color-paper: transparent;
+  --paper-shadow: none;
+  --header-texture: none;
 }
 
 /* Design system layers */
@@ -241,3 +192,4 @@
 @import "./components.css";
 @import "./prose.css";
 @import "./popups.css";
+@import "./subpages.css";

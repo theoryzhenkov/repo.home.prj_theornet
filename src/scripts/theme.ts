@@ -106,7 +106,7 @@ export function getSystemTheme(): Theme {
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
-export function resolveTheme(preference: ThemePreference = getStoredTheme() ?? 'system'): Theme {
+export function resolveTheme(preference: ThemePreference = getStoredTheme() ?? 'light'): Theme {
   return preference === 'system' ? getSystemTheme() : preference;
 }
 
@@ -193,9 +193,7 @@ export function getThemeBootScript(): string {
       }
     };
 
-    const theme =
-      getStoredTheme() ??
-      (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const theme = getStoredTheme() ?? 'light';
 
     root.setAttribute(themeAttribute, theme);
     root.classList.toggle('dark', theme === 'dark');

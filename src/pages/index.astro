@@ -13,6 +13,7 @@ import {
   resolveFamilyHref,
   selectHomeWriting,
 } from '@/lib/home-data';
+import { getThemeBootScript } from '@/scripts/theme';
 
 const [entry, allPages] = await Promise.all([
   getSiteRouteEntry('index'),
@@ -37,6 +38,7 @@ const posthasteDest = resolveFamilyHref('posthaste', localSlugs);
 const pageTitle = 'theor.net — Theo Ryzhenkov';
 const pageDescription =
   'Theo Ryzhenkov’s digital garden — building and researching to empower good agents of all kinds.';
+const themeBootScript = getThemeBootScript();
 ---
 
 <!DOCTYPE html>
@@ -45,7 +47,7 @@ const pageDescription =
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="light dark" />
 
     <title>{pageTitle}</title>
     <meta name="description" content={pageDescription} />
@@ -71,6 +73,12 @@ const pageDescription =
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="theor.net" />
     <meta name="twitter:card" content="summary" />
+
+    <script is:inline set:html={themeBootScript}></script>
+    <script>
+      import { initializeTheme } from '@/scripts/theme';
+      initializeTheme();
+    </script>
 
     <!-- Medama: cookie-free privacy analytics for home.theor.net -->
     <script defer src="https://stats.theor.net/script.js"></script>

@@ -5,10 +5,10 @@ import BrandSeal from './BrandSeal.astro';
 
 interface Props {
   current?: ProjectId;
-  localSlugs: ReadonlySet<string>;
+  localSlugs?: ReadonlySet<string>;
 }
 
-const { current = 'home', localSlugs } = Astro.props;
+const { current = 'home', localSlugs = new Set<string>() } = Astro.props;
 
 const items = FAMILY_IDS.map((id) => {
   const entry = PROJECTS[id];
@@ -45,7 +45,7 @@ const items = FAMILY_IDS.map((id) => {
         <BrandSeal
           project={item.id}
           size={18}
-          disc={item.lit ? item.color : COLORS.ink}
+          disc={item.lit ? item.color : 'currentColor'}
         />
       </a>
     ))}
