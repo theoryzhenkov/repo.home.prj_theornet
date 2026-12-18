@@ -2,7 +2,7 @@ const ACTIVE_SELECTOR = 'a, button, summary, th[data-sortable="true"], [role="bu
 const NATIVE_CURSOR_SELECTOR =
   'input, textarea, select, [contenteditable="true"], .graph-stage, .popup-titlebar';
 const INLINE_CONTAINER_SELECTOR =
-  '.d-who-content, .prose, .note-content, .backlinks-snippet, .preview-prose, .article-lede, .sidenote';
+  '.d-who-content, .relay-prose, .prose, .note-content, .backlinks-snippet, .preview-prose, .article-lede, .sidenote';
 const INLINE_EXCLUDE_SELECTOR =
   '.external-link-card, .ct-title-link, .ct-external-link, .notes-feed-profile, .notes-feed-tag, .note-date, .note-thread-label, .note-action, .key, .d-tag, .toc-entry, .metadata-link, .backlinks-entry-link, .popup-titlebar-link, .footnote-ref, .footnote-backref';
 
@@ -190,11 +190,11 @@ export function initHomeCursor() {
           bottom = Math.max(bottom, c.bottom);
         }
       }
-      // Account for hard drop shadow on engraved & special pieces.
+      // Account for hard drop shadow on engraved, special & relay pieces.
       if (el.classList.contains('p-engrave')) {
         right += 10;
         bottom += 10;
-      } else if (el.classList.contains('p-special')) {
+      } else if (el.classList.contains('p-special') || el.classList.contains('p-relay')) {
         right += 8;
         bottom += 8;
       }

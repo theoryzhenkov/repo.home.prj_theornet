@@ -32,6 +32,7 @@ const scheduleDest = resolveFamilyHref('schedule', localSlugs);
 const cueDest = resolveFamilyHref('cue', localSlugs);
 const graphDest = resolveFamilyHref('graph', localSlugs);
 const posthasteDest = resolveFamilyHref('posthaste', localSlugs);
+const relayDest = resolveFamilyHref('relay', localSlugs);
 
 const pageTitle = 'theor.net — Theo Ryzhenkov';
 const pageDescription =
@@ -326,6 +327,30 @@ const themeBootScript = getThemeBootScript();
               <span class="d-chip meta">workstation</span>
               <span class="d-chip meta">fast</span>
               <span class="d-chip meta">open source</span>
+            </div>
+          </a>
+
+          <a
+            class="layer piece p-relay"
+            style="--depth:0.24"
+            href={relayDest.href}
+            data-cursor-tone="lime"
+            aria-label="Relay — multi-agent coordination daemon over MCP"
+          >
+            <canvas
+              data-life="relay"
+              data-seed="relay"
+              aria-hidden="true"
+            ></canvas>
+            <figcaption class="d-tag meta">
+              <BrandSeal project="relay" size={16} />
+              <span>relay</span>
+            </figcaption>
+            <div class="piece-tags" aria-hidden="true">
+              <span class="d-chip meta">agent mcp</span>
+              <span class="d-chip meta">rust daemon</span>
+              <span class="d-chip meta">non-blocking</span>
+              <span class="d-chip meta">multi-host</span>
             </div>
           </a>
 

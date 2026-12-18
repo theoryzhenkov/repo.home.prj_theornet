@@ -131,6 +131,9 @@ export function resolveFamilyHref(
   if (id === 'graph') {
     return { href: '/graph', external: false };
   }
+  if (id === 'relay') {
+    return { href: '/relay', external: false };
+  }
   const projectSlug = `projects/${id}`;
   if (localSlugs.has(projectSlug)) {
     return { href: slugToHref(projectSlug), external: false };

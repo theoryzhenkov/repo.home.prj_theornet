@@ -75,6 +75,7 @@ describe('home-data', () => {
     const slugs = new Set(['projects/posthaste', 'projects/special']);
     expect(resolveFamilyHref('home', slugs)).toEqual({ href: '/', external: false });
     expect(resolveFamilyHref('graph', slugs)).toEqual({ href: '/graph', external: false });
+    expect(resolveFamilyHref('relay', slugs)).toEqual({ href: '/relay', external: false });
     expect(resolveFamilyHref('posthaste', slugs)).toEqual({
       href: '/projects/posthaste/',
       external: false,
@@ -90,6 +91,7 @@ describe('home-data', () => {
     expect(items.some((item) => item.id === 'posthaste')).toBe(true);
     expect(items.some((item) => item.id === 'home')).toBe(false);
     expect(items.find((item) => item.id === 'schedule')?.color).toBe('#1d6a35');
+    expect(items.find((item) => item.id === 'relay')?.color).toBe('#c41e68');
   });
 
   test('formatIsoDate handles Date objects and ISO strings safely', () => {

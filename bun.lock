@@ -9,10 +9,10 @@
         "@astrojs/node": "^11.1.4",
         "@r4ai/remark-callout": "^0.6.2",
         "@tailwindcss/vite": "^4.3.1",
+        "@theornet/brand": "github:theoryzhenkov/repo.theornet#v0.3.0",
         "@theoryzhenkov/wit-astro": "^0.1.1",
         "astro": "^7.2.4",
         "d3": "^7.9.0",
-        "@theornet/brand": "github:theoryzhenkov/repo.theornet#v0.2.0",
         "js-yaml": "^4.2.0",
         "marked": "^17.0.1",
         "tailwindcss": "^4.3.1",
@@ -297,7 +297,7 @@
 
     "@tailwindcss/vite": ["@tailwindcss/vite@4.3.1", "", { "dependencies": { "@tailwindcss/node": "4.3.1", "@tailwindcss/oxide": "4.3.1", "tailwindcss": "4.3.1" }, "peerDependencies": { "vite": "^5.2.0 || ^6 || ^7 || ^8" } }, "sha512-hItDHuIIlEV61R+faXu66s1K36aTurO/Qw0e45Vskz57gXl9pWOT6eg3zmcEui6CZXddbN7zd41bwmvag4JGwQ=="],
 
-    "@theornet/brand": ["@theornet/brand@github:theoryzhenkov/repo.theornet#091a5c5", { "dependencies": { "playwright-core": "^1.66.0" } }, "theoryzhenkov-repo.theornet-091a5c5", "sha512-TIren7bRwuUI+W8wWnTpN1p/wsKkFfnM+Iph9qvG8U3SVxMHldL7GonkiZyetlQr4Mh9vQRj8fxyMRM6E7qW8w=="],
+    "@theornet/brand": ["@theornet/brand@github:theoryzhenkov/repo.theornet#4017132", { "dependencies": { "playwright-core": "^1.66.0" } }, "theoryzhenkov-repo.theornet-4017132", "sha512-g05RtiHffYL5hJQYdzp2PQ3cm/Yna3rDEpq0vHMYCJEDkyoT8RGfhWdUuUVpJR0FIDu72foFo7djpj0QtuYrkw=="],
 
     "@theoryzhenkov/wit-astro": ["@theoryzhenkov/wit-astro@0.1.1", "", { "dependencies": { "@theoryzhenkov/wit-client": "^0.1.0" } }, "sha512-M1Sw4KVq4MZOXzTHWJngzg0rGsD+Attu8hfVferJJGaCbStKAdlxxjLkRcvmsPJj9CtNSOq9k/RgplXML3stLQ=="],
 

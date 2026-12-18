@@ -2045,6 +2045,188 @@ function mountMosaic({ ctx, w, h, seed, dpr, canvas }: Env): LiveInstance | unde
   };
 }
 
+// ---- 8. Signal Orbit multi-agent coordination plate (for Relay piece & /relay page) ----
+
+function mountRelay({ ctx, w, h, seed }: Env): LiveInstance | undefined {
+  const r = rng(`relay:${seed}`);
+  const MAGENTA = '#c41e68';
+  const PLUM = '#700f3c';
+  const OBSIDIAN = '#141114';
+  const CREAM = '#eee9dc';
+
+  const bg = document.createElement('canvas');
+  bg.width = Math.ceil(w);
+  bg.height = Math.ceil(h);
+  const g = bg.getContext('2d');
+  if (!g) return undefined;
+
+  // 1. Deep obsidian-ink + Bayer-dithered Signal Magenta orbital field
+  g.fillStyle = OBSIDIAN;
+  g.fillRect(0, 0, w, h);
+
+  const px = 3;
+  const cols = Math.ceil(w / px);
+  const rows = Math.ceil(h / px);
+  const bayer = [
+    [0, 8, 2, 10],
+    [12, 4, 14, 6],
+    [3, 11, 1, 9],
+    [15, 7, 13, 5],
+  ];
+
+  const cx = w * 0.5;
+  const cy = h * 0.5;
+  const rx = Math.min(w * 0.36, 175);
+  const ry = Math.min(h * 0.35, 110);
+
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      const x = col * px + 1.5;
+      const y = row * px + 1.5;
+      const dist = Math.hypot((x - cx) / (rx * 1.3), (y - cy) / (ry * 1.35));
+      const wave = Math.sin(dist * 7.5) * 0.5 + 0.5;
+      const glow = clamp(0.95 - dist * 0.62, 0, 1);
+      const density = clamp(glow * 0.72 + wave * 0.22 - 0.16, 0, 1);
+      const thresh = (bayer[row & 3]![col & 3]! + 0.5) / 16;
+      if (density > thresh) {
+        g.fillStyle = density > 0.54 ? MAGENTA : PLUM;
+        g.fillRect(col * px, row * px, px, px);
+      }
+    }
+  }
+
+  // 2. Subtle coordinate crosshairs & orbital rings
+  g.strokeStyle = 'rgba(238, 233, 220, 0.2)';
+  g.lineWidth = 1;
+  g.beginPath();
+  g.moveTo(14, cy + 0.5);
+  g.lineTo(w - 14, cy + 0.5);
+  g.moveTo(cx + 0.5, 14);
+  g.lineTo(cx + 0.5, h - 14);
+  g.stroke();
+
+  g.strokeStyle = 'rgba(238, 233, 220, 0.38)';
+  g.lineWidth = 1.5;
+  g.beginPath();
+  g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+  g.stroke();
+
+  g.strokeStyle = 'rgba(201, 240, 58, 0.32)';
+  g.setLineDash([4, 6]);
+  g.beginPath();
+  g.ellipse(cx, cy, rx * 0.62, ry * 0.62, 0, 0, Math.PI * 2);
+  g.stroke();
+  g.setLineDash([]);
+
+  // 3. Peer nodes around the orbit connected to the central Signal Orbit hub
+  const peerAngles = [-2.55, -0.58, 0.45, 2.25, -1.57];
+  const peerNames = ['CLAUDE', 'CODEX', 'PI', 'AGY', 'PASEO'];
+  const peers = peerAngles.map((a, i) => ({
+    x: cx + Math.cos(a) * rx,
+    y: cy + Math.sin(a) * ry,
+    a,
+    name: peerNames[i]!,
+    speed: 0.34 + (i % 3) * 0.11,
+    phase: i * 0.23 + r() * 0.1,
+    inbound: i % 2 === 0,
+  }));
+
+  // Draw clean radial bus lines from each peer to the central hub
+  for (const p of peers) {
+    g.strokeStyle = 'rgba(238, 233, 220, 0.48)';
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.moveTo(cx, cy);
+    g.lineTo(p.x, p.y);
+    g.stroke();
+  }
+
+  // Central hub monument (Signal Orbit disc + crisp cream center)
+  g.fillStyle = OBSIDIAN;
+  g.beginPath();
+  g.arc(cx, cy, 24, 0, Math.PI * 2);
+  g.fill();
+  g.strokeStyle = CREAM;
+  g.lineWidth = 2;
+  g.stroke();
+
+  // Draw Signal Orbit arcs inside hub
+  g.strokeStyle = MAGENTA;
+  g.lineWidth = 3;
+  g.beginPath();
+  g.arc(cx, cy, 13, -Math.PI * 0.72, Math.PI * 0.08);
+  g.stroke();
+  g.beginPath();
+  g.arc(cx, cy, 13, Math.PI * 0.28, Math.PI * 1.08);
+  g.stroke();
+  g.fillStyle = LIME;
+  g.fillRect(cx - 3, cy - 3, 6, 6);
+
+  // Peer node plates + pixel labels (only show labels when canvas is wide enough)
+  const showLabels = w >= 340;
+  g.font = '9px "Departure Mono", monospace';
+  g.textBaseline = 'middle';
+  for (const p of peers) {
+    g.fillStyle = OBSIDIAN;
+    g.fillRect(Math.round(p.x) - 6, Math.round(p.y) - 6, 12, 12);
+    g.strokeStyle = CREAM;
+    g.lineWidth = 1.5;
+    g.strokeRect(Math.round(p.x) - 5.5, Math.round(p.y) - 5.5, 11, 11);
+    g.fillStyle = MAGENTA;
+    g.fillRect(Math.round(p.x) - 2, Math.round(p.y) - 2, 4, 4);
+
+    if (showLabels) {
+      const rightSide = p.x >= cx;
+      g.textAlign = rightSide ? 'left' : 'right';
+      const lx = p.x + (rightSide ? 11 : -11);
+      const ly = p.y + (Math.abs(p.y - cy) > ry * 0.8 ? (p.y < cy ? -10 : 10) : 0);
+      g.fillStyle = CREAM;
+      g.fillText(p.name, lx, ly);
+    }
+  }
+  g.textAlign = 'left';
+
+  // Live animated signal packets + subtle wake rings
+  const draw = (t: number) => {
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(bg, 0, 0, w, h);
+
+    // Subtle expanding hub wake pulse
+    const ringU = (t * 0.45) % 1;
+    const ringR = 24 + ringU * 26;
+    ctx.strokeStyle = `rgba(201, 240, 58, ${(1 - ringU) * 0.55})`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Signal packets traveling between peers and hub
+    for (const p of peers) {
+      let u = (t * p.speed + p.phase) % 1;
+      if (p.inbound) u = 1 - u;
+      const sx = cx + (p.x - cx) * u;
+      const sy = cy + (p.y - cy) * u;
+      ctx.fillStyle = p.inbound ? LIME : CREAM;
+      ctx.fillRect(Math.round(sx) - 2.5, Math.round(sy) - 2.5, 5, 5);
+    }
+
+    // One orbital packet circling the outer perimeter
+    const oa = t * 0.65;
+    const ox = cx + Math.cos(oa) * rx;
+    const oy = cy + Math.sin(oa) * ry;
+    ctx.fillStyle = LIME;
+    ctx.fillRect(Math.round(ox) - 3, Math.round(oy) - 3, 6, 6);
+  };
+
+  draw(0);
+  let tick = 0;
+  return {
+    frame(t) {
+      if (tick++ % 2 === 0) draw(t);
+    },
+  };
+}
+
 // ---- Bootstrapping, Parallax, Regrow & SIM Switch ----
 
 function fitCanvas(canvas: HTMLCanvasElement): {
@@ -2090,6 +2272,8 @@ function createInstance(env: Env): LiveInstance | undefined {
       return mountSpecimen(env);
     case 'mosaic':
       return mountMosaic(env);
+    case 'relay':
+      return mountRelay(env);
     default:
       return undefined;
   }

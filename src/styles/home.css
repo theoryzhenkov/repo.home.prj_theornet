@@ -303,7 +303,7 @@ body.home-body {
 /* ---- Mixed-Media Collage ("Things") ---- */
 .d-collage {
   position: relative;
-  height: 1180px;
+  height: 1320px;
   padding-top: 24px;
   margin-bottom: 92px;
 }
@@ -316,7 +316,7 @@ body.home-body {
 
 .d-collage-stage {
   position: relative;
-  height: 1100px;
+  height: 1240px;
   margin-top: 28px;
 }
 
@@ -508,6 +508,28 @@ body.home-body {
   justify-content: flex-end;
 }
 
+.p-relay {
+  top: 938px;
+  right: 11vw;
+  width: 416px;
+  height: 264px;
+  rotate: -1.1deg;
+  border: 2px solid var(--ink);
+  background: #141114;
+  box-shadow: 8px 8px 0 var(--shadow-color);
+}
+
+.p-relay figcaption {
+  top: -14px;
+  left: 18px;
+}
+
+.p-relay .piece-tags {
+  bottom: -24px;
+  right: -20px;
+  justify-content: flex-end;
+}
+
 .c-vine {
   position: absolute;
   inset: 0;
@@ -667,7 +689,8 @@ html.has-custom-cursor .d-who-content a.is-cursor-selected {
   .p-engrave figcaption,
   .p-specimen figcaption,
   .p-mosaic figcaption,
-  .p-special figcaption {
+  .p-special figcaption,
+  .p-relay figcaption {
     top: auto;
     right: auto;
     bottom: -14px;
@@ -679,7 +702,8 @@ html.has-custom-cursor .d-who-content a.is-cursor-selected {
   .p-engrave .piece-tags,
   .p-specimen .piece-tags,
   .p-mosaic .piece-tags,
-  .p-special .piece-tags {
+  .p-special .piece-tags,
+  .p-relay .piece-tags {
     top: -14px;
     right: 8px;
     bottom: auto;
