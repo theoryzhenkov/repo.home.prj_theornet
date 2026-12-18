@@ -857,19 +857,31 @@ button.d-tag:active {
   -webkit-font-smoothing: none;
 }
 
-/* Inline prose links keep pure typography at rest and snap to a sharp terminal
-   selection highlight on hover with zero box-model changes (zero reflow). */
+/* Inline prose links keep pure typography at rest and transform into a sharp
+   terminal selection highlight as the expanding reticle morphs into them. */
 .d-who-content a {
-  transition:
-    color 60ms ease-out,
-    background-color 60ms ease-out;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
 
-.d-who-content a:hover {
+html:not(.has-custom-cursor) .d-who-content a:hover,
+.d-who-content a:focus-visible {
   background: var(--cobalt);
   color: var(--paper);
+}
+
+html.has-custom-cursor .d-who-content a.is-cursor-selected {
+  background: var(--cobalt);
+  color: var(--paper);
+  transition:
+    color 55ms ease-out,
+    background-color 55ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.has-custom-cursor .d-who-content a.is-cursor-selected {
+    transition: none;
+  }
 }
 
 .d-colophon {
@@ -1289,7 +1301,6 @@ button.d-tag:active {
   height: 20px;
   color: #f4f0e4;
   mix-blend-mode: difference;
-  transform-origin: center;
   will-change: transform, width, height;
   transition:
     color 70ms ease-out,
@@ -1302,6 +1313,12 @@ button.d-tag:active {
 
 .t-reticle.is-collapsed {
   visibility: hidden;
+}
+
+.t-reticle.is-inline {
+  mix-blend-mode: normal;
+  color: var(--cobalt);
+  box-shadow: inset 0 0 0 1px rgba(36, 56, 245, 0.45);
 }
 
 .t-reticle.is-locked {

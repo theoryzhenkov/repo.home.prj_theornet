@@ -45,47 +45,63 @@ export function initHomeCursor() {
   let overTextInput = false;
   let activeEl: HTMLElement | null = null;
   let mode: 'rest' | 'wrap' | 'scan' | 'inline' = 'rest';
-  let shutter = 0; // 0 = open reticle, 1 = folded shut into crosshair
-  let shutterDir: 'closing' | 'opening' = 'opening';
+  let inlinePhase: 'idle' | 'entering' | 'leaving' = 'idle';
+  let inlineEl: HTMLElement | null = null;
+  let selectedInlineEl: HTMLElement | null = null;
+  let inlineT = 0;
+  let inlineFrom: Box = { x: -200, y: -200, w: REST_SIZE, h: REST_SIZE };
   let lastFrame = performance.now();
 
   const current: Box = { x: -200, y: -200, w: REST_SIZE, h: REST_SIZE };
   const target: Box = { x: -200, y: -200, w: REST_SIZE, h: REST_SIZE };
 
-  const SHUTTER_CLOSE_MS = 260;
-  const SHUTTER_OPEN_MS = 220;
+  const INLINE_ENTER_MS = 165;
+  const INLINE_LEAVE_MS = 155;
 
-  const easeInOutCubic = (t: number): number =>
-    t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-  const easeOutCubic = (t: number): number => 1 - Math.pow(1 - t, 3);
-
-  const evalShutter = (t: number, dir: 'closing' | 'opening'): { size: number; angle: number } => {
-    if (dir === 'closing') {
-      // Phase 1 (0 -> 0.24): crisp outward unlock kick (20px -> 27px) so the eye
-      // catches the frame before it clamps shut.
-      // Phase 2 (0.24 -> 1): mechanical 45deg quarter-turn aperture collapse into +.
-      if (t <= 0.24) {
-        const p = easeOutCubic(t / 0.24);
-        return {
-          size: REST_SIZE + 7 * p,
-          angle: 10 * p,
-        };
-      }
-      const p = easeInOutCubic((t - 0.24) / 0.76);
-      return {
-        size: (REST_SIZE + 7) * (1 - p),
-        angle: 10 + 35 * p,
-      };
+  const setSelectedInline = (el: HTMLElement | null) => {
+    if (selectedInlineEl === el) return;
+    if (selectedInlineEl) {
+      selectedInlineEl.classList.remove('is-cursor-selected');
     }
+    selectedInlineEl = el;
+    if (selectedInlineEl) {
+      selectedInlineEl.classList.add('is-cursor-selected');
+    }
+  };
 
-    // Opening (t goes 1 -> 0, so openProgress = 1 - t goes 0 -> 1):
-    // Unfold out from the crosshair with a subtle mechanical settle.
-    const open = 1 - t;
-    const overshoot = open < 0.75 ? easeOutCubic(open / 0.75) * 23 : 23 - easeInOutCubic((open - 0.75) / 0.25) * 3;
-    return {
-      size: overshoot,
-      angle: 45 * (1 - easeOutCubic(open)),
-    };
+  const easeOutCubic = (t: number): number => 1 - Math.pow(1 - t, 3);
+  const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
+  const lerpBox = (a: Box, b: Box, t: number): Box => ({
+    x: lerp(a.x, b.x, t),
+    y: lerp(a.y, b.y, t),
+    w: lerp(a.w, b.w, t),
+    h: lerp(a.h, b.h, t),
+  });
+
+  const measureInlineRect = (el: HTMLElement): Box | null => {
+    const rects = Array.from(el.getClientRects()).filter((r) => r.width > 0 && r.height > 0);
+    if (rects.length === 0) {
+      const b = el.getBoundingClientRect();
+      return b.width > 0 && b.height > 0 ? { x: b.left, y: b.top, w: b.width, h: b.height } : null;
+    }
+    let best = rects[0];
+    let bestDist = Infinity;
+    for (const r of rects) {
+      const dx = pointerX < r.left ? r.left - pointerX : pointerX > r.right ? pointerX - r.right : 0;
+      const dy = pointerY < r.top ? r.top - pointerY : pointerY > r.bottom ? pointerY - r.bottom : 0;
+      const dist = dx * dx + dy * dy;
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = r;
+      }
+    }
+    return { x: best.left, y: best.top, w: best.width, h: best.height };
+  };
+
+  const clearInlineStyle = () => {
+    reticle.classList.remove('is-inline');
+    reticle.style.backgroundColor = '';
+    reticle.style.opacity = '';
   };
 
   const applyVisibility = () => {
@@ -208,15 +224,6 @@ export function initHomeCursor() {
       }
     }
 
-    if (mode === 'inline') {
-      // Fold the reticle smoothly into the center crosshair (0x0 shutter close).
-      target.x = pointerX;
-      target.y = pointerY;
-      target.w = 0;
-      target.h = 0;
-      return;
-    }
-
     const size = (mode === 'scan' ? SCAN_SIZE : REST_SIZE) + (pressed ? -4 : 0);
     target.x = pointerX - size / 2;
     target.y = pointerY - size / 2;
@@ -243,42 +250,75 @@ export function initHomeCursor() {
       syncClasses();
 
       const alpha = (rate60: number) => (reduced ? 1 : 1 - Math.pow(1 - rate60, dt / 16.667));
-      let angle = 0;
       let collapsed = false;
 
-      if (mode === 'inline') {
-        shutterDir = 'closing';
-        shutter = reduced ? 1 : Math.min(1, shutter + dt / SHUTTER_CLOSE_MS);
-        const s = evalShutter(shutter, 'closing');
-        angle = s.angle;
-        // Keep the closing shutter symmetrically centered on the crosshair.
-        const cx = current.x + current.w / 2;
-        const cy = current.y + current.h / 2;
-        const kPos = alpha(0.62);
-        const nextCx = cx + (pointerX - cx) * kPos;
-        const nextCy = cy + (pointerY - cy) * kPos;
-        current.w = s.size;
-        current.h = s.size;
-        current.x = nextCx - s.size / 2;
-        current.y = nextCy - s.size / 2;
-        collapsed = shutter >= 0.995 || s.size < 1.2;
-      } else if (mode === 'rest' && shutter > 0) {
-        shutterDir = 'opening';
-        shutter = reduced ? 0 : Math.max(0, shutter - dt / SHUTTER_OPEN_MS);
-        const s = evalShutter(shutter, 'opening');
-        angle = s.angle;
-        const cx = current.x + current.w / 2;
-        const cy = current.y + current.h / 2;
-        const kPos = alpha(0.62);
-        const nextCx = cx + (pointerX - cx) * kPos;
-        const nextCy = cy + (pointerY - cy) * kPos;
-        current.w = s.size;
-        current.h = s.size;
-        current.x = nextCx - s.size / 2;
-        current.y = nextCy - s.size / 2;
-        collapsed = s.size < 1.2;
+      if (mode === 'inline' && activeEl && activeEl.isConnected) {
+        const inlineRect = measureInlineRect(activeEl);
+        if (inlineRect) {
+          if (inlinePhase !== 'entering' || activeEl !== inlineEl) {
+            setSelectedInline(null);
+            inlinePhase = 'entering';
+            inlineEl = activeEl;
+            inlineFrom = { ...current };
+            inlineT = 0;
+          }
+          inlineT = reduced ? 1 : Math.min(1, inlineT + dt / INLINE_ENTER_MS);
+          // Expand swiftly to the exact link bounds over the first 78% of the morph,
+          // then hand off seamlessly to the link's solid cobalt terminal selection.
+          const expandP = easeOutCubic(Math.min(1, inlineT / 0.78));
+          const next = lerpBox(inlineFrom, inlineRect, expandP);
+          current.x = next.x;
+          current.y = next.y;
+          current.w = next.w;
+          current.h = next.h;
+
+          if (inlineT >= 0.72) {
+            setSelectedInline(activeEl);
+          }
+
+          if (inlineT >= 1) {
+            collapsed = true;
+            clearInlineStyle();
+          } else {
+            const fillAlpha = 0.14 + 0.3 * expandP;
+            const opacity = inlineT <= 0.72 ? 1 : Math.max(0, 1 - (inlineT - 0.72) / 0.28);
+            reticle.classList.add('is-inline');
+            reticle.style.backgroundColor = `rgba(36, 56, 245, ${fillAlpha.toFixed(3)})`;
+            reticle.style.opacity = opacity.toFixed(3);
+          }
+        }
+      } else if (mode === 'rest' && inlinePhase !== 'idle') {
+        if (inlinePhase === 'entering') {
+          setSelectedInline(null);
+          inlinePhase = 'leaving';
+          inlineEl = null;
+          inlineFrom = { ...current };
+          inlineT = 0;
+        }
+        inlineT = reduced ? 1 : Math.min(1, inlineT + dt / INLINE_LEAVE_MS);
+        const p = easeOutCubic(inlineT);
+        const next = lerpBox(inlineFrom, target, p);
+        current.x = next.x;
+        current.y = next.y;
+        current.w = next.w;
+        current.h = next.h;
+
+        if (inlineT >= 1) {
+          inlinePhase = 'idle';
+          clearInlineStyle();
+        } else {
+          const fillAlpha = 0.42 * (1 - p);
+          reticle.classList.add('is-inline');
+          reticle.style.backgroundColor = `rgba(36, 56, 245, ${fillAlpha.toFixed(3)})`;
+          reticle.style.opacity = '1';
+        }
       } else {
-        shutter = 0;
+        if (inlinePhase !== 'idle' || selectedInlineEl) {
+          setSelectedInline(null);
+          inlinePhase = 'idle';
+          inlineEl = null;
+          clearInlineStyle();
+        }
         const k = alpha(mode === 'wrap' ? 0.28 : 0.42);
         current.x += (target.x - current.x) * k;
         current.y += (target.y - current.y) * k;
@@ -287,15 +327,7 @@ export function initHomeCursor() {
       }
 
       reticle.classList.toggle('is-collapsed', collapsed);
-
-      // Keep corners fixed at 7px for all resting/wrapped sizes, folding cleanly
-      // down to 0 only as the shutter closes into the crosshair below 17.5px.
-      const corner = Math.min(7, Math.max(0, Math.min(current.w, current.h) * 0.4));
-      reticle.style.setProperty('--corner', `${corner.toFixed(2)}px`);
-      reticle.style.transform =
-        angle > 0.05
-          ? `translate3d(${current.x.toFixed(2)}px, ${current.y.toFixed(2)}px, 0) rotate(${angle.toFixed(2)}deg)`
-          : `translate3d(${current.x.toFixed(2)}px, ${current.y.toFixed(2)}px, 0)`;
+      reticle.style.transform = `translate3d(${current.x.toFixed(2)}px, ${current.y.toFixed(2)}px, 0)`;
       reticle.style.width = `${Math.max(0, current.w).toFixed(2)}px`;
       reticle.style.height = `${Math.max(0, current.h).toFixed(2)}px`;
       cross.style.transform = `translate3d(${pointerX.toFixed(1)}px, ${pointerY.toFixed(1)}px, 0)`;
@@ -310,7 +342,9 @@ export function initHomeCursor() {
       pointerX = e.clientX;
       pointerY = e.clientY;
       if (firstShow) {
-        shutter = 0;
+        inlinePhase = 'idle';
+        inlineEl = null;
+        clearInlineStyle();
         current.x = pointerX - REST_SIZE / 2;
         current.y = pointerY - REST_SIZE / 2;
         current.w = REST_SIZE;
@@ -346,13 +380,19 @@ export function initHomeCursor() {
     setVisible(false);
     activeEl = null;
     mode = 'rest';
-    shutter = 0;
+    setSelectedInline(null);
+    inlinePhase = 'idle';
+    inlineEl = null;
+    clearInlineStyle();
   });
 
   window.addEventListener('blur', () => {
     pressed = false;
     setVisible(false);
-    shutter = 0;
+    setSelectedInline(null);
+    inlinePhase = 'idle';
+    inlineEl = null;
+    clearInlineStyle();
   });
 
   requestAnimationFrame(render);
