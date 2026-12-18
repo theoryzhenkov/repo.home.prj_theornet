@@ -173,16 +173,16 @@ export function initHomeCursor() {
     const base = el.getBoundingClientRect();
     if (base.width <= 0 || base.height <= 0) return null;
 
-    // Collage pieces have protruding rotated tags (figcaption): wrap the union
-    // of the artwork and its tag so the reticle border never cuts across the tag.
+    // Collage pieces have protruding rotated tags (figcaption + tossed .piece-tags):
+    // wrap the union of the artwork and all labels so the reticle never cuts across a tag.
     if (el.classList.contains('piece')) {
       let left = base.left;
       let top = base.top;
       let right = base.right;
       let bottom = base.bottom;
-      const caption = el.querySelector<HTMLElement>('figcaption');
-      if (caption) {
-        const c = caption.getBoundingClientRect();
+      const labels = el.querySelectorAll<HTMLElement>('figcaption, .piece-tags, .piece-tags .d-chip');
+      for (const lbl of labels) {
+        const c = lbl.getBoundingClientRect();
         if (c.width > 0 && c.height > 0) {
           left = Math.min(left, c.left);
           top = Math.min(top, c.top);
