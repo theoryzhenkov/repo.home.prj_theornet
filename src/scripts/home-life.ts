@@ -1178,8 +1178,11 @@ export function initHomeLife() {
     });
   }
 
-  // Parallax layers driven by scroll and pointer
+  // Parallax layers driven by scroll and pointer.
+  // Root --sy drives the hero stage; .d-collage gets a section-centered --sy
+  // so scroll parallax stays gentle and never drags pieces into the section header.
   const root = document.documentElement;
+  const collage = document.querySelector<HTMLElement>('.d-collage');
   let queued = false;
   let mx = 0;
   let my = 0;
@@ -1188,6 +1191,11 @@ export function initHomeLife() {
     root.style.setProperty('--sy', String(window.scrollY));
     root.style.setProperty('--mx', mx.toFixed(3));
     root.style.setProperty('--my', my.toFixed(3));
+    if (collage) {
+      const rect = collage.getBoundingClientRect();
+      const localSy = clamp(120 - rect.top, -220, 220);
+      collage.style.setProperty('--sy', localSy.toFixed(1));
+    }
   };
   const queueParallax = () => {
     if (queued || paused) return;

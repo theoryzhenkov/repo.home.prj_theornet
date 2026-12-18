@@ -93,19 +93,105 @@ export function initHomeCursor() {
     mode = match.dataset.cursor === 'scan' ? 'scan' : 'wrap';
   };
 
+  const measureTarget = (el: HTMLElement): { rect: Box; padX: number; padY: number } | null => {
+    // Inline prose links (which may wrap across multiple lines): lock onto the
+    // specific line fragment under the pointer and stay flush with the link's
+    // static internal horizontal padding so borders never hit adjacent punctuation.
+    if (el.closest('.d-who-content') && el.tagName === 'A') {
+      const rects = Array.from(el.getClientRects()).filter((r) => r.width > 0 && r.height > 0);
+      if (rects.length > 0) {
+        const hit =
+          rects.find(
+            (r) =>
+              pointerX >= r.left - 4 &&
+              pointerX <= r.right + 4 &&
+              pointerY >= r.top - 4 &&
+              pointerY <= r.bottom + 4,
+          ) ??
+          rects.reduce((best, r) => {
+            const dist = Math.hypot(
+              pointerX - clamp(pointerX, r.left, r.right),
+              pointerY - clamp(pointerY, r.top, r.bottom),
+            );
+            const bestDist = Math.hypot(
+              pointerX - clamp(pointerX, best.left, best.right),
+              pointerY - clamp(pointerY, best.top, best.bottom),
+            );
+            return dist < bestDist ? r : best;
+          });
+        return {
+          rect: { x: hit.left, y: hit.top, w: hit.width, h: hit.height },
+          padX: 0,
+          padY: 2,
+        };
+      }
+    }
+
+    const base = el.getBoundingClientRect();
+    if (base.width <= 0 || base.height <= 0) return null;
+
+    // Collage pieces have protruding rotated tags (figcaption): wrap the union
+    // of the artwork and its tag so the reticle border never cuts across the tag.
+    if (el.classList.contains('piece')) {
+      let left = base.left;
+      let top = base.top;
+      let right = base.right;
+      let bottom = base.bottom;
+      const caption = el.querySelector<HTMLElement>('figcaption');
+      if (caption) {
+        const c = caption.getBoundingClientRect();
+        if (c.width > 0 && c.height > 0) {
+          left = Math.min(left, c.left);
+          top = Math.min(top, c.top);
+          right = Math.max(right, c.right);
+          bottom = Math.max(bottom, c.bottom);
+        }
+      }
+      // Account for hard drop shadow on engraved piece.
+      if (el.classList.contains('p-engrave')) {
+        right += 10;
+        bottom += 10;
+      }
+      const w = right - left;
+      const h = bottom - top;
+      const pad = clamp(Math.min(w, h) * 0.045, 10, 16);
+      return { rect: { x: left, y: top, w, h }, padX: pad, padY: pad };
+    }
+
+    // Scale offset by the shortest dimension (minSide) with a clean floor & cap.
+    const minSide = Math.min(base.width, base.height);
+    if (el.closest('.d-rail-family')) {
+      return { rect: { x: base.left, y: base.top, w: base.width, h: base.height }, padX: 3, padY: 3 };
+    }
+
+    const padX = clamp(minSide * 0.26, 5, 16);
+    const padY = clamp(minSide * 0.22, 4, 14);
+    // Tactile controls carry a 3-4px bottom-right offset shadow; include it cleanly.
+    const shadow =
+      el.classList.contains('key') ? 4 : el.classList.contains('d-tag') || el.classList.contains('d-search-btn') ? 3 : 0;
+
+    return {
+      rect: {
+        x: base.left,
+        y: base.top,
+        w: base.width + shadow,
+        h: base.height + shadow,
+      },
+      padX,
+      padY,
+    };
+  };
+
   const computeTarget = () => {
     if (mode === 'wrap' && activeEl && activeEl.isConnected) {
-      const rect = activeEl.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
-        const span = Math.sqrt(rect.width * rect.height);
-        const padX = clamp(span * 0.125, 5, 24);
-        const padY = clamp(span * 0.11, 4, 22);
-
+      const measured = measureTarget(activeEl);
+      if (measured) {
+        const { rect, padX, padY } = measured;
         const squeeze = pressed ? -2 : 0;
-        target.x = rect.left - padX - squeeze;
-        target.y = rect.top - padY - squeeze;
-        target.w = rect.width + (padX + squeeze) * 2;
-        target.h = rect.height + (padY + squeeze) * 2;
+        target.x = rect.x - padX - squeeze;
+        target.y = rect.y - padY - squeeze;
+        target.w = rect.w + (padX + squeeze) * 2;
+        target.h = rect.h + (padY + squeeze) * 2;
         return;
       }
     }
