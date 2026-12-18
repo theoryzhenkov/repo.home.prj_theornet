@@ -88,34 +88,22 @@ body.home-body {
   cursor: pointer;
 }
 
-.l-fern {
+.l-symbiote {
   position: absolute;
-  bottom: 42px;
+  top: 0;
   left: -48px;
-  width: 440px;
-  height: 360px;
+  width: calc(100% + 96px);
+  height: 100%;
   z-index: 3;
-  pointer-events: none;
-}
-
-.l-tuft {
-  position: absolute;
-  bottom: 48px;
-  left: -48px;
-  width: 340px;
-  height: 270px;
-  z-index: 4;
   pointer-events: none;
 }
 
 .l-vine {
   position: absolute;
   top: 0;
-  bottom: -48px;
   left: -48px;
-  right: 0;
-  width: calc(100% + 48px);
-  height: calc(100% + 48px);
+  width: calc(100% + 96px);
+  height: 100%;
   z-index: 5;
   pointer-events: none;
 }
@@ -198,12 +186,12 @@ body.home-body {
   position: relative;
 }
 
-.w-ivy {
+.w-flora {
   position: absolute;
-  top: -12px;
-  right: -48px;
-  width: 280px;
-  height: 440px;
+  top: 0;
+  left: -48px;
+  width: calc(100% + 96px);
+  height: 100%;
   z-index: 4;
   pointer-events: none;
 }
@@ -319,16 +307,6 @@ body.home-body {
   align-items: center;
   gap: 20px;
   padding: 8px 8vw 56px;
-}
-
-.r-moss {
-  position: absolute;
-  right: 11vw;
-  bottom: 64px;
-  width: 150px;
-  height: 44px;
-  z-index: 2;
-  pointer-events: none;
 }
 
 .d-rule-line {
@@ -465,11 +443,21 @@ body.home-body {
 
 .c-vine {
   position: absolute;
-  bottom: 0;
+  inset: 0;
   left: -48px;
+  width: calc(100% + 96px);
+  height: 100%;
   z-index: 4;
-  width: calc(70vw + 48px);
-  height: 540px;
+  pointer-events: none;
+}
+
+.c-flora-right {
+  position: absolute;
+  inset: 0;
+  left: -48px;
+  width: calc(100% + 96px);
+  height: 100%;
+  z-index: 7;
   pointer-events: none;
 }
 
@@ -643,40 +631,20 @@ html.has-custom-cursor .d-who-content a.is-cursor-selected {
   color: var(--cobalt);
 }
 
-.c-fern {
+.b-flora {
   position: absolute;
-  right: -48px;
-  bottom: 24px;
-  width: 360px;
-  height: 330px;
-  z-index: 7;
-  pointer-events: none;
-}
-
-.b-ivy {
-  position: absolute;
-  top: 28px;
-  right: -48px;
-  width: 280px;
-  height: 460px;
-  z-index: 4;
-  pointer-events: none;
-}
-
-.b-moss {
-  position: absolute;
+  top: 0;
   left: -48px;
-  bottom: 0;
-  width: 380px;
-  height: 64px;
+  width: calc(100% + 96px);
+  height: 100%;
   z-index: 4;
   pointer-events: none;
 }
 
 /* ---- Responsive Breakpoints ---- */
 @media (max-width: 1240px) {
-  .home-body canvas.w-ivy,
-  .home-body canvas.b-ivy {
+  .home-body canvas.w-flora,
+  .home-body canvas.b-flora {
     display: none;
   }
 }
@@ -728,21 +696,14 @@ html.has-custom-cursor .d-who-content a.is-cursor-selected {
   }
 
   .home-body canvas.c-vine,
-  .home-body canvas.c-fern {
+  .home-body canvas.c-flora-right {
     display: none;
   }
 }
 
 @media (max-width: 860px) {
-  .home-body canvas.l-fern,
-  .home-body canvas.l-tuft,
-  .home-body canvas.r-moss {
+  .home-body canvas.l-symbiote {
     display: none;
-  }
-
-  .b-moss {
-    width: 240px;
-    height: 48px;
   }
   .d-head {
     padding: 16px 5vw;

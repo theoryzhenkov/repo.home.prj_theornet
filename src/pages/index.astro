@@ -91,7 +91,7 @@ const themeBootScript = getThemeBootScript();
       <section class="d-stage" aria-label="Introduction">
         <canvas
           class="layer l-mass"
-          style="--depth:0.08"
+          style="--depth:-0.28"
           data-life="blob"
           data-form="mass"
           data-seed="home"
@@ -100,7 +100,16 @@ const themeBootScript = getThemeBootScript();
           aria-label="Simulated cobalt lichen mass — click to regrow"
         ></canvas>
 
-        <div class="layer d-hello" style="--depth:0.28">
+        <canvas
+          class="layer l-symbiote"
+          style="--depth:0.26"
+          data-life="vine"
+          data-plan="symbiote"
+          data-seed="vesta-symbiote"
+          aria-hidden="true"
+        ></canvas>
+
+        <div class="d-hello">
           <h1><span>Hello! I’m Theo Ryzhenkov.</span></h1>
           <p class="d-lede">
             <span class="d-lede-paper">
@@ -110,35 +119,15 @@ const themeBootScript = getThemeBootScript();
         </div>
 
         <canvas
-          class="layer l-fern"
-          style="--depth:0.44"
-          data-life="flora"
-          data-species="fern"
-          data-edge="left"
-          data-seed="stage-fern"
-          aria-hidden="true"
-        ></canvas>
-
-        <canvas
-          class="layer l-tuft"
-          style="--depth:0.56"
-          data-life="flora"
-          data-species="tuft"
-          data-edge="left"
-          data-seed="stage-tuft"
-          aria-hidden="true"
-        ></canvas>
-
-        <canvas
           class="layer l-vine"
-          style="--depth:0.75"
+          style="--depth:0.52"
           data-life="vine"
           data-plan="stage"
-          data-seed="home-3"
+          data-seed="vesta-stage"
           aria-hidden="true"
         ></canvas>
 
-        <div class="layer d-specimen-cluster" style="--depth:0.48">
+        <div class="layer d-specimen-cluster" style="--depth:0.22">
           <button
             type="button"
             class="d-tag meta"
@@ -164,12 +153,11 @@ const themeBootScript = getThemeBootScript();
       {writing.length > 0 && (
         <div class="d-writing-band">
           <canvas
-            class="layer w-ivy"
-            style="--depth:0.5"
-            data-life="flora"
-            data-species="ivy"
-            data-edge="right"
-            data-seed="writing-ivy"
+            class="layer w-flora"
+            style="--depth:0.34"
+            data-life="vine"
+            data-plan="writing"
+            data-seed="vesta-writing"
             aria-hidden="true"
           ></canvas>
           <section class="d-writing" aria-labelledby="home-writing-heading">
@@ -224,14 +212,6 @@ const themeBootScript = getThemeBootScript();
           color={COLORS.cobalt}
         />
         <span class="d-rule-line" aria-hidden="true"></span>
-        <canvas
-          class="r-moss"
-          data-life="flora"
-          data-species="moss"
-          data-edge="center"
-          data-seed="rule-moss"
-          aria-hidden="true"
-        ></canvas>
       </div>
 
       <section class="d-collage" aria-labelledby="home-things-heading">
@@ -335,21 +315,20 @@ const themeBootScript = getThemeBootScript();
           </a>
 
           <canvas
-            class="layer c-fern"
-            style="--depth:0.52"
-            data-life="flora"
-            data-species="fern"
-            data-edge="right"
-            data-seed="collage-fern"
+            class="layer c-flora-right"
+            style="--depth:0.38"
+            data-life="vine"
+            data-plan="collageRight"
+            data-seed="vesta-collage-r"
             aria-hidden="true"
           ></canvas>
 
           <canvas
             class="layer c-vine"
-            style="--depth:0.78"
+            style="--depth:0.46"
             data-life="vine"
-            data-plan="sprig"
-            data-seed="collage"
+            data-plan="collageLeft"
+            data-seed="vesta-collage-l"
             aria-hidden="true"
           ></canvas>
         </div>
@@ -389,20 +368,11 @@ const themeBootScript = getThemeBootScript();
 
       <div class="d-who-wrap">
         <canvas
-          class="layer b-ivy"
-          style="--depth:0.45"
-          data-life="flora"
-          data-species="ivy"
-          data-edge="right"
-          data-seed="bio-ivy"
-          aria-hidden="true"
-        ></canvas>
-        <canvas
-          class="b-moss"
-          data-life="flora"
-          data-species="moss"
-          data-edge="left"
-          data-seed="rail-moss"
+          class="layer b-flora"
+          style="--depth:0.34"
+          data-life="vine"
+          data-plan="bio"
+          data-seed="vesta-bio"
           aria-hidden="true"
         ></canvas>
         {indexSections.map((section) => (

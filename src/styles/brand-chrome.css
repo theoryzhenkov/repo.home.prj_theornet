@@ -79,11 +79,11 @@
   height: auto;
 }
 
-/* Parallax layers driven by scroll and pointer */
+/* Subtle, calm focal-plane parallax driven by scroll and pointer */
 .layer {
   transform: translate3d(
-    calc(var(--mx, 0) * var(--depth, 0) * -36px),
-    calc(var(--sy, 0) * var(--depth, 0) * -0.14px + var(--my, 0) * var(--depth, 0) * -22px),
+    calc(var(--mx, 0) * var(--depth, 0) * -10px),
+    calc(var(--sy, 0) * var(--depth, 0) * -0.06px + var(--my, 0) * var(--depth, 0) * -6px),
     0
   );
   will-change: transform;
