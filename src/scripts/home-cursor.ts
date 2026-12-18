@@ -11,6 +11,8 @@ interface Box {
 const REST_SIZE = 20;
 const SCAN_SIZE = 34;
 
+const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
+
 export function initHomeCursor() {
   // Only enable on desktop-like fine pointers; keep touch devices completely native.
   if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
@@ -95,21 +97,9 @@ export function initHomeCursor() {
     if (mode === 'wrap' && activeEl && activeEl.isConnected) {
       const rect = activeEl.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
-        let padX = 6;
-        let padY = 4;
-        if (activeEl.classList.contains('piece')) {
-          padX = 8;
-          padY = 8;
-        } else if (activeEl.classList.contains('d-rail-family-link') || activeEl.closest('.d-rail-family')) {
-          padX = 3;
-          padY = 3;
-        } else if (activeEl.classList.contains('key') || activeEl.classList.contains('d-tag')) {
-          padX = 6;
-          padY = 6;
-        } else if (activeEl.classList.contains('d-logo-item')) {
-          padX = 8;
-          padY = 6;
-        }
+        const span = Math.sqrt(rect.width * rect.height);
+        const padX = clamp(span * 0.125, 5, 24);
+        const padY = clamp(span * 0.11, 4, 22);
 
         const squeeze = pressed ? -2 : 0;
         target.x = rect.left - padX - squeeze;
