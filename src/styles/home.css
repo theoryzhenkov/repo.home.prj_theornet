@@ -1289,6 +1289,7 @@ button.d-tag:active {
   height: 20px;
   color: #f4f0e4;
   mix-blend-mode: difference;
+  transform-origin: center;
   will-change: transform, width, height;
   transition:
     color 70ms ease-out,

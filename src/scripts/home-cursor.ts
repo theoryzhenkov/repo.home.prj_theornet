@@ -45,9 +45,48 @@ export function initHomeCursor() {
   let overTextInput = false;
   let activeEl: HTMLElement | null = null;
   let mode: 'rest' | 'wrap' | 'scan' | 'inline' = 'rest';
+  let shutter = 0; // 0 = open reticle, 1 = folded shut into crosshair
+  let shutterDir: 'closing' | 'opening' = 'opening';
+  let lastFrame = performance.now();
 
   const current: Box = { x: -200, y: -200, w: REST_SIZE, h: REST_SIZE };
   const target: Box = { x: -200, y: -200, w: REST_SIZE, h: REST_SIZE };
+
+  const SHUTTER_CLOSE_MS = 260;
+  const SHUTTER_OPEN_MS = 220;
+
+  const easeInOutCubic = (t: number): number =>
+    t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const easeOutCubic = (t: number): number => 1 - Math.pow(1 - t, 3);
+
+  const evalShutter = (t: number, dir: 'closing' | 'opening'): { size: number; angle: number } => {
+    if (dir === 'closing') {
+      // Phase 1 (0 -> 0.24): crisp outward unlock kick (20px -> 27px) so the eye
+      // catches the frame before it clamps shut.
+      // Phase 2 (0.24 -> 1): mechanical 45deg quarter-turn aperture collapse into +.
+      if (t <= 0.24) {
+        const p = easeOutCubic(t / 0.24);
+        return {
+          size: REST_SIZE + 7 * p,
+          angle: 10 * p,
+        };
+      }
+      const p = easeInOutCubic((t - 0.24) / 0.76);
+      return {
+        size: (REST_SIZE + 7) * (1 - p),
+        angle: 10 + 35 * p,
+      };
+    }
+
+    // Opening (t goes 1 -> 0, so openProgress = 1 - t goes 0 -> 1):
+    // Unfold out from the crosshair with a subtle mechanical settle.
+    const open = 1 - t;
+    const overshoot = open < 0.75 ? easeOutCubic(open / 0.75) * 23 : 23 - easeInOutCubic((open - 0.75) / 0.25) * 3;
+    return {
+      size: overshoot,
+      angle: 45 * (1 - easeOutCubic(open)),
+    };
+  };
 
   const applyVisibility = () => {
     const show = visible && !overTextInput;
@@ -195,25 +234,68 @@ export function initHomeCursor() {
     cross.classList.toggle('is-pressed', pressed);
   };
 
-  const render = () => {
+  const render = (now: number) => {
+    const dt = Math.min(40, Math.max(1, now - lastFrame));
+    lastFrame = now;
+
     if (visible && !overTextInput) {
       computeTarget();
       syncClasses();
 
-      const k = reduced ? 1 : mode === 'wrap' ? 0.3 : mode === 'inline' ? 0.34 : 0.42;
-      current.x += (target.x - current.x) * k;
-      current.y += (target.y - current.y) * k;
-      current.w += (target.w - current.w) * k;
-      current.h += (target.h - current.h) * k;
+      const alpha = (rate60: number) => (reduced ? 1 : 1 - Math.pow(1 - rate60, dt / 16.667));
+      let angle = 0;
+      let collapsed = false;
 
-      const collapsed = mode === 'inline' && current.w < 1.5 && current.h < 1.5;
+      if (mode === 'inline') {
+        shutterDir = 'closing';
+        shutter = reduced ? 1 : Math.min(1, shutter + dt / SHUTTER_CLOSE_MS);
+        const s = evalShutter(shutter, 'closing');
+        angle = s.angle;
+        // Keep the closing shutter symmetrically centered on the crosshair.
+        const cx = current.x + current.w / 2;
+        const cy = current.y + current.h / 2;
+        const kPos = alpha(0.62);
+        const nextCx = cx + (pointerX - cx) * kPos;
+        const nextCy = cy + (pointerY - cy) * kPos;
+        current.w = s.size;
+        current.h = s.size;
+        current.x = nextCx - s.size / 2;
+        current.y = nextCy - s.size / 2;
+        collapsed = shutter >= 0.995 || s.size < 1.2;
+      } else if (mode === 'rest' && shutter > 0) {
+        shutterDir = 'opening';
+        shutter = reduced ? 0 : Math.max(0, shutter - dt / SHUTTER_OPEN_MS);
+        const s = evalShutter(shutter, 'opening');
+        angle = s.angle;
+        const cx = current.x + current.w / 2;
+        const cy = current.y + current.h / 2;
+        const kPos = alpha(0.62);
+        const nextCx = cx + (pointerX - cx) * kPos;
+        const nextCy = cy + (pointerY - cy) * kPos;
+        current.w = s.size;
+        current.h = s.size;
+        current.x = nextCx - s.size / 2;
+        current.y = nextCy - s.size / 2;
+        collapsed = s.size < 1.2;
+      } else {
+        shutter = 0;
+        const k = alpha(mode === 'wrap' ? 0.28 : 0.42);
+        current.x += (target.x - current.x) * k;
+        current.y += (target.y - current.y) * k;
+        current.w += (target.w - current.w) * k;
+        current.h += (target.h - current.h) * k;
+      }
+
       reticle.classList.toggle('is-collapsed', collapsed);
 
       // Keep corners fixed at 7px for all resting/wrapped sizes, folding cleanly
-      // down to 0 only as the shutter closes into the crosshair below 20px.
-      const corner = Math.min(7, Math.max(0, Math.min(current.w, current.h) * 0.35));
+      // down to 0 only as the shutter closes into the crosshair below 17.5px.
+      const corner = Math.min(7, Math.max(0, Math.min(current.w, current.h) * 0.4));
       reticle.style.setProperty('--corner', `${corner.toFixed(2)}px`);
-      reticle.style.transform = `translate3d(${current.x.toFixed(2)}px, ${current.y.toFixed(2)}px, 0)`;
+      reticle.style.transform =
+        angle > 0.05
+          ? `translate3d(${current.x.toFixed(2)}px, ${current.y.toFixed(2)}px, 0) rotate(${angle.toFixed(2)}deg)`
+          : `translate3d(${current.x.toFixed(2)}px, ${current.y.toFixed(2)}px, 0)`;
       reticle.style.width = `${Math.max(0, current.w).toFixed(2)}px`;
       reticle.style.height = `${Math.max(0, current.h).toFixed(2)}px`;
       cross.style.transform = `translate3d(${pointerX.toFixed(1)}px, ${pointerY.toFixed(1)}px, 0)`;
@@ -228,6 +310,7 @@ export function initHomeCursor() {
       pointerX = e.clientX;
       pointerY = e.clientY;
       if (firstShow) {
+        shutter = 0;
         current.x = pointerX - REST_SIZE / 2;
         current.y = pointerY - REST_SIZE / 2;
         current.w = REST_SIZE;
@@ -263,11 +346,13 @@ export function initHomeCursor() {
     setVisible(false);
     activeEl = null;
     mode = 'rest';
+    shutter = 0;
   });
 
   window.addEventListener('blur', () => {
     pressed = false;
     setVisible(false);
+    shutter = 0;
   });
 
   requestAnimationFrame(render);
