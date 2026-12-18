@@ -443,7 +443,7 @@ button.d-tag:active {
 }
 
 .d-hello h1 {
-  margin: 18px 0 24px -0.18em;
+  margin: 0 0 24px -0.18em;
   font-family: var(--font-pixel);
   font-size: clamp(36px, 4.4vw, 66px);
   line-height: 1.14;
@@ -1154,7 +1154,7 @@ button.d-tag:active {
 
   .d-hello h1 {
     font-size: clamp(32px, 10vw, 48px);
-    margin: 14px 0 18px -0.14em;
+    margin: 0 0 18px -0.14em;
   }
 
   .d-lede {
@@ -1258,3 +1258,159 @@ button.d-tag:active {
     left: 18px;
   }
 }
+
+/* ---- Custom Sci-Fi Reticle Cursor ---- */
+@media (hover: hover) and (pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
+    cursor: none !important;
+  }
+
+  html.has-custom-cursor input,
+  html.has-custom-cursor textarea,
+  html.has-custom-cursor select {
+    cursor: text !important;
+  }
+}
+
+.t-reticle {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  pointer-events: none;
+  visibility: hidden;
+  width: 20px;
+  height: 20px;
+  color: #f4f0e4;
+  mix-blend-mode: difference;
+  will-change: transform, width, height;
+  transition:
+    color 70ms ease-out,
+    box-shadow 70ms ease-out;
+}
+
+.t-reticle.is-visible {
+  visibility: visible;
+}
+
+.t-reticle.is-locked {
+  mix-blend-mode: normal;
+  color: var(--cobalt);
+  box-shadow: inset 0 0 0 1px rgba(36, 56, 245, 0.16);
+}
+
+.t-reticle.is-locked.is-tone-lime {
+  color: var(--lime);
+  box-shadow: inset 0 0 0 1px rgba(201, 240, 58, 0.38);
+}
+
+.t-corner {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-color: currentColor;
+  border-style: solid;
+  border-width: 0;
+  transition:
+    width 80ms ease-out,
+    height 80ms ease-out;
+}
+
+.t-reticle.is-locked .t-corner,
+.t-reticle.is-scan .t-corner {
+  width: 8px;
+  height: 8px;
+}
+
+.t-tl {
+  top: 0;
+  left: 0;
+  border-top-width: 2px;
+  border-left-width: 2px;
+}
+
+.t-tr {
+  top: 0;
+  right: 0;
+  border-top-width: 2px;
+  border-right-width: 2px;
+}
+
+.t-bl {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 2px;
+  border-left-width: 2px;
+}
+
+.t-br {
+  bottom: 0;
+  right: 0;
+  border-bottom-width: 2px;
+  border-right-width: 2px;
+}
+
+.t-cross {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10000;
+  pointer-events: none;
+  visibility: hidden;
+  width: 0;
+  height: 0;
+  color: #f4f0e4;
+  mix-blend-mode: difference;
+  will-change: transform;
+}
+
+.t-cross.is-visible {
+  visibility: visible;
+}
+
+.t-cross::before,
+.t-cross::after {
+  content: "";
+  position: absolute;
+  background: currentColor;
+  transition:
+    width 70ms ease-out,
+    height 70ms ease-out,
+    margin 70ms ease-out;
+}
+
+.t-cross::before {
+  width: 9px;
+  height: 1.5px;
+  margin-left: -4.5px;
+  margin-top: -0.75px;
+}
+
+.t-cross::after {
+  width: 1.5px;
+  height: 9px;
+  margin-left: -0.75px;
+  margin-top: -4.5px;
+}
+
+.t-cross.is-locked::before {
+  width: 7px;
+  margin-left: -3.5px;
+}
+
+.t-cross.is-locked::after {
+  height: 7px;
+  margin-top: -3.5px;
+}
+
+.t-cross.is-pressed::before {
+  width: 5px;
+  margin-left: -2.5px;
+}
+
+.t-cross.is-pressed::after {
+  height: 5px;
+  margin-top: -2.5px;
+}
+

@@ -10,7 +10,6 @@ import { getLocalPages, getSiteRouteEntry } from '@/lib/site-pages';
 import {
   buildFamilyProjects,
   extractIndexSections,
-  formatIsoDate,
   resolveFamilyHref,
   selectHomeWriting,
 } from '@/lib/home-data';
@@ -28,17 +27,6 @@ const localSlugs = new Set(allPages.map((page) => page.id));
 const writing = selectHomeWriting(allPages, 6);
 const familyProjects = buildFamilyProjects(localSlugs);
 const indexSections = extractIndexSections(entry.html);
-
-const maturity =
-  typeof entry.data.maturity === 'string' ? entry.data.maturity : 'rough';
-const updatedIso = formatIsoDate(entry.data.modified ?? entry.data.created);
-const heroMeta = [
-  'digital garden',
-  maturity,
-  updatedIso ? `updated ${updatedIso}` : '',
-]
-  .filter(Boolean)
-  .join(' · ');
 
 const specialDest = resolveFamilyHref('special', localSlugs);
 const scheduleDest = resolveFamilyHref('schedule', localSlugs);
@@ -100,12 +88,11 @@ const pageDescription =
           data-form="mass"
           data-seed="home"
           data-regrow
+          data-cursor="scan"
           aria-label="Simulated cobalt lichen mass — click to regrow"
-          title="Click to grow a new lichen specimen"
         ></canvas>
 
         <div class="layer d-hello" style="--depth:0.1">
-          <p class="meta"><span class="d-paper-strip">{heroMeta}</span></p>
           <h1><span>Hello! I’m Theo Ryzhenkov.</span></h1>
           <p class="d-lede">
             <span class="d-lede-paper">
@@ -128,7 +115,8 @@ const pageDescription =
             type="button"
             class="d-tag meta"
             data-regrow-trigger
-            title="Click to grow a new lichen seed"
+            data-cursor-tone="lime"
+            aria-label="Regrow simulated lichen specimen"
           >
             <b>fig. 0</b> lichen, simulated
             <span class="d-specimen-seed" data-lichen-seed></span>
@@ -284,6 +272,7 @@ const pageDescription =
             class="layer piece p-mosaic"
             style="--depth:0.38"
             href={posthasteDest.href}
+            data-cursor-tone="lime"
             aria-label="Posthaste — email workstation"
           >
             <canvas
@@ -376,6 +365,7 @@ const pageDescription =
 
     <script>
       import '@/scripts/home-life';
+      import '@/scripts/home-cursor';
     </script>
   </body>
 </html>

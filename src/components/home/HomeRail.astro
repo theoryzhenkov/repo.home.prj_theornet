@@ -36,7 +36,6 @@ const items = FAMILY_IDS.map((id) => {
     {items.map((item) => (
       <a
         href={item.href}
-        title={`${item.name} — ${item.does}`}
         aria-label={`${item.name}: ${item.does}`}
         aria-current={item.lit ? 'page' : undefined}
         style={item.lit ? `--lit:${item.color}` : undefined}
