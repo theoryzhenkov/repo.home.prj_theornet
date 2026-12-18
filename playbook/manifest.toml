@@ -1,0 +1,7 @@
+schema = 1
+id = "theornet_home"
+description = "home.theor.net concrete Overgrown Signal web design, living canvases, reticle cursor, and Wit SSR integration"
+
+[[triggers]]
+doc = "L0-home-design"
+when = "Designing, updating, or reviewing home.theor.net or referencing home's concrete Overgrown Signal web implementation"
