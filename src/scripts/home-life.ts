@@ -2118,16 +2118,16 @@ function mountRelay({ ctx, w, h, seed }: Env): LiveInstance | undefined {
   g.stroke();
   g.setLineDash([]);
 
-  // 3. Peer nodes around the orbit connected to the central Signal Orbit hub
-  const peerAngles = [-2.55, -0.58, 0.45, 2.25, -1.57];
-  const peerNames = ['CLAUDE', 'CODEX', 'PI', 'AGY', 'PASEO'];
+  // 3. Six peer harnesses around the orbit connected to the central Signal Orbit hub
+  const peerAngles = [-2.55, -1.57, -0.58, 0.42, 1.57, 2.52];
+  const peerNames = ['CLAUDE', 'PASEO', 'CODEX', 'T3 CODE', 'PI', 'AGY'];
   const peers = peerAngles.map((a, i) => ({
     x: cx + Math.cos(a) * rx,
     y: cy + Math.sin(a) * ry,
     a,
     name: peerNames[i]!,
-    speed: 0.34 + (i % 3) * 0.11,
-    phase: i * 0.23 + r() * 0.1,
+    speed: 0.34 + (i % 3) * 0.1,
+    phase: i * 0.19 + r() * 0.08,
     inbound: i % 2 === 0,
   }));
 
@@ -2172,16 +2172,22 @@ function mountRelay({ ctx, w, h, seed }: Env): LiveInstance | undefined {
     g.strokeStyle = CREAM;
     g.lineWidth = 1.5;
     g.strokeRect(Math.round(p.x) - 5.5, Math.round(p.y) - 5.5, 11, 11);
-    g.fillStyle = MAGENTA;
+    g.fillStyle = p.name === 'T3 CODE' ? LIME : MAGENTA;
     g.fillRect(Math.round(p.x) - 2, Math.round(p.y) - 2, 4, 4);
 
     if (showLabels) {
-      const rightSide = p.x >= cx;
-      g.textAlign = rightSide ? 'left' : 'right';
-      const lx = p.x + (rightSide ? 11 : -11);
-      const ly = p.y + (Math.abs(p.y - cy) > ry * 0.8 ? (p.y < cy ? -10 : 10) : 0);
-      g.fillStyle = CREAM;
-      g.fillText(p.name, lx, ly);
+      const nearVertical = Math.abs(p.x - cx) < 18;
+      if (nearVertical) {
+        g.textAlign = 'center';
+        g.fillStyle = CREAM;
+        g.fillText(p.name, p.x, p.y + (p.y < cy ? -14 : 15));
+      } else {
+        const rightSide = p.x > cx;
+        g.textAlign = rightSide ? 'left' : 'right';
+        const lx = p.x + (rightSide ? 11 : -11);
+        g.fillStyle = p.name === 'T3 CODE' ? LIME : CREAM;
+        g.fillText(p.name, lx, p.y);
+      }
     }
   }
   g.textAlign = 'left';
@@ -2216,6 +2222,491 @@ function mountRelay({ ctx, w, h, seed }: Env): LiveInstance | undefined {
     const oy = cy + Math.sin(oa) * ry;
     ctx.fillStyle = LIME;
     ctx.fillRect(Math.round(ox) - 3, Math.round(oy) - 3, 6, 6);
+  };
+
+  draw(0);
+  let tick = 0;
+  return {
+    frame(t) {
+      if (tick++ % 2 === 0) draw(t);
+    },
+  };
+}
+
+// ---- 8b. Live Multi-Agent Workflow Plate ("I'm sorry, Dave — let me ask Nora.") ----
+
+function mountRelayWorkflow({ ctx, w, h }: Env): LiveInstance | undefined {
+  const MAGENTA = '#c41e68';
+  const CRIMSON = '#df3524';
+  const PLUM = '#5d0d33';
+  const OBSIDIAN = '#141114';
+  const CREAM = '#eee9dc';
+  const AMBER = '#f0a01e';
+
+  const bg = document.createElement('canvas');
+  bg.width = Math.ceil(w);
+  bg.height = Math.ceil(h);
+  const g = bg.getContext('2d');
+  if (!g) return undefined;
+
+  g.fillStyle = OBSIDIAN;
+  g.fillRect(0, 0, w, h);
+
+  // Subtle Bayer-dithered crimson/magenta glow around the left HAL optical eye
+  const px = 3;
+  const cols = Math.ceil(w / px);
+  const rows = Math.ceil(h / px);
+  const bayer = [
+    [0, 8, 2, 10],
+    [12, 4, 14, 6],
+    [3, 11, 1, 9],
+    [15, 7, 13, 5],
+  ];
+
+  const compact = w < 440;
+  const eyeX = compact ? w * 0.22 : Math.min(w * 0.22, 128);
+  const eyeY = h * 0.45;
+  const eyeR = compact ? 36 : Math.min(48, h * 0.2);
+
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      const x = col * px + 1.5;
+      const y = row * px + 1.5;
+      const d = Math.hypot(x - eyeX, y - eyeY) / (eyeR * 2.5);
+      const density = clamp(0.88 - d * 0.92, 0, 1);
+      if (density > 0.04) {
+        const thresh = (bayer[row & 3]![col & 3]! + 0.5) / 16;
+        if (density > thresh) {
+          g.fillStyle = density > 0.56 ? CRIMSON : density > 0.3 ? MAGENTA : PLUM;
+          g.fillRect(col * px, row * px, px, px);
+        }
+      }
+    }
+  }
+
+  // Outer HAL bezel housing + concentric glass rings
+  g.fillStyle = '#0d0b0d';
+  g.beginPath();
+  g.arc(eyeX, eyeY, eyeR + 6, 0, Math.PI * 2);
+  g.fill();
+  g.strokeStyle = 'rgba(238, 233, 220, 0.55)';
+  g.lineWidth = 2;
+  g.stroke();
+
+  g.strokeStyle = CRIMSON;
+  g.lineWidth = 2;
+  g.beginPath();
+  g.arc(eyeX, eyeY, eyeR * 0.72, 0, Math.PI * 2);
+  g.stroke();
+
+  g.strokeStyle = 'rgba(238, 233, 220, 0.28)';
+  g.lineWidth = 1;
+  g.beginPath();
+  g.arc(eyeX, eyeY, eyeR * 0.42, 0, Math.PI * 2);
+  g.stroke();
+
+  // Top & bottom subtle quote frame
+  g.font = '10px "Departure Mono", monospace';
+  g.textBaseline = 'middle';
+  g.fillStyle = CREAM;
+  g.fillText('"I\'M SORRY, DAVE — LET ME ASK NORA."', 16, 20);
+
+  // Right-side 4 horizontal orchestration lanes
+  const laneX0 = compact ? w * 0.44 : Math.max(eyeX + eyeR + 36, w * 0.41);
+  const laneX1 = w - 22;
+  const laneSpan = Math.max(120, laneX1 - laneX0);
+  const laneTop = 58;
+  const laneGap = Math.min(54, (h - 110) / 3);
+  const lanes = [
+    { name: 'MILO', role: 'COORD', y: laneTop, col: LIME },
+    { name: 'NORA', role: 'PEER', y: laneTop + laneGap, col: MAGENTA },
+    { name: 'SOREN', role: 'HANDS', y: laneTop + laneGap * 2, col: '#5c73ff' },
+    { name: 'JOB', role: 'BUILD', y: laneTop + laneGap * 3, col: AMBER },
+  ];
+
+  // Connect HAL optical eye straight into MILO's lane
+  g.strokeStyle = 'rgba(223, 53, 36, 0.65)';
+  g.setLineDash([3, 4]);
+  g.lineWidth = 1.5;
+  g.beginPath();
+  g.moveTo(eyeX + eyeR + 6, eyeY);
+  g.lineTo(laneX0 - 16, eyeY);
+  g.lineTo(laneX0 - 16, lanes[0]!.y);
+  g.lineTo(laneX0, lanes[0]!.y);
+  g.stroke();
+  g.setLineDash([]);
+
+  for (const lane of lanes) {
+    // Lane label pill
+    g.fillStyle = '#1b161b';
+    g.fillRect(laneX0, lane.y - 10, 48, 20);
+    g.strokeStyle = lane.col;
+    g.lineWidth = 1.5;
+    g.strokeRect(laneX0 + 0.5, lane.y - 9.5, 47, 19);
+    g.fillStyle = CREAM;
+    g.font = '9px "Departure Mono", monospace';
+    g.fillText(lane.name, laneX0 + 7, lane.y + 0.5);
+
+    // Track rail
+    g.strokeStyle = 'rgba(238, 233, 220, 0.22)';
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.moveTo(laneX0 + 54, lane.y + 0.5);
+    g.lineTo(laneX1, lane.y + 0.5);
+    g.stroke();
+  }
+
+  const trackX0 = laneX0 + 58;
+  const trackW = Math.max(60, laneX1 - trackX0 - 4);
+  const steps = ['01 BUILD', '02 ASK NORA', '03 GROUP CHAT', '04 WAKE'];
+
+  const draw = (t: number) => {
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(bg, 0, 0, w, h);
+
+    // 10-second loop across 4 crisp orchestration beats
+    const cycle = (t * 0.1) % 1;
+    const beat = Math.min(3, Math.floor(cycle * 4));
+    const local = (cycle * 4) % 1;
+
+    // Breathing HAL optical core — flares bright during beat 1 ("ASK NORA")
+    const pulse = 0.55 + 0.45 * Math.sin(t * 3.1) + (beat === 1 ? 0.45 : 0);
+    const coreR = clamp(7 + pulse * 5, 6, 15);
+    ctx.fillStyle = beat === 1 ? '#ff4d2e' : CRIMSON;
+    ctx.beginPath();
+    ctx.arc(eyeX, eyeY, coreR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffd97a';
+    ctx.fillRect(Math.round(eyeX) - 2, Math.round(eyeY) - 2, 4, 4);
+
+    // Background JOB build bar grows steadily across beats 0..2 and completes in beat 3!
+    const buildProgress = beat < 3 ? clamp(cycle / 0.76, 0.04, 1) : 1;
+    const jobY = lanes[3]!.y;
+    ctx.fillStyle = beat === 3 ? LIME : AMBER;
+    ctx.fillRect(trackX0, jobY - 4, Math.round(trackW * buildProgress), 8);
+    ctx.font = '9px "Departure Mono", monospace';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = beat === 3 ? LIME : 'rgba(238, 233, 220, 0.75)';
+    ctx.fillText(beat === 3 ? 'EXIT 0 ✓' : 'CARGO TEST...', trackX0, jobY + 15);
+
+    const xBuild = trackX0 + trackW * 0.14;
+    const xAsk = trackX0 + trackW * 0.42;
+    const xGroup = trackX0 + trackW * 0.68;
+    const xWake = trackX0 + trackW * 0.92;
+
+    const miloY = lanes[0]!.y;
+    const noraY = lanes[1]!.y;
+    const sorenY = lanes[2]!.y;
+
+    // Beat 0: MILO kicks off non-blocking job_act -> drops down to JOB track
+    const p0 = beat === 0 ? local : 1;
+    ctx.strokeStyle = AMBER;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(xBuild, miloY);
+    ctx.lineTo(xBuild, miloY + (jobY - miloY) * p0);
+    ctx.stroke();
+    ctx.fillStyle = AMBER;
+    ctx.fillRect(Math.round(xBuild) - 3, Math.round(miloY + (jobY - miloY) * p0) - 3, 6, 6);
+
+    // Beat 1: Mid-build DM — MILO asks NORA, NORA replies while build keeps running!
+    if (beat >= 1) {
+      const p1 = beat === 1 ? local : 1;
+      const askOut = clamp(p1 * 2, 0, 1);
+      const askBack = clamp((p1 - 0.5) * 2, 0, 1);
+      ctx.strokeStyle = CRIMSON;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(xAsk - 6, miloY);
+      ctx.lineTo(xAsk - 6, miloY + (noraY - miloY) * askOut);
+      ctx.stroke();
+      ctx.fillStyle = CRIMSON;
+      ctx.fillRect(Math.round(xAsk - 6) - 3, Math.round(miloY + (noraY - miloY) * askOut) - 3, 6, 6);
+
+      if (askBack > 0) {
+        ctx.strokeStyle = LIME;
+        ctx.beginPath();
+        ctx.moveTo(xAsk + 6, noraY);
+        ctx.lineTo(xAsk + 6, noraY + (miloY - noraY) * askBack);
+        ctx.stroke();
+        ctx.fillStyle = LIME;
+        ctx.fillRect(Math.round(xAsk + 6) - 3, Math.round(noraY + (miloY - noraY) * askBack) - 3, 6, 6);
+      }
+    }
+
+    // Beat 2: 3-way group thread (to: "nora,soren") fans across all three named peers!
+    if (beat >= 2) {
+      const p2 = beat === 2 ? local : 1;
+      ctx.strokeStyle = MAGENTA;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(xGroup, miloY);
+      ctx.lineTo(xGroup, miloY + (sorenY - miloY) * p2);
+      ctx.stroke();
+      for (const py of [miloY, noraY, sorenY]) {
+        if (miloY + (sorenY - miloY) * p2 >= py - 2) {
+          ctx.fillStyle = MAGENTA;
+          ctx.fillRect(Math.round(xGroup) - 3.5, Math.round(py) - 3.5, 7, 7);
+          ctx.fillStyle = CREAM;
+          ctx.fillRect(Math.round(xGroup) - 1.5, Math.round(py) - 1.5, 3, 3);
+        }
+      }
+    }
+
+    // Beat 3: Build exits -> bright lime wake signal shoots up to MILO!
+    if (beat === 3) {
+      const wy = jobY + (miloY - jobY) * local;
+      ctx.strokeStyle = LIME;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(xWake, jobY);
+      ctx.lineTo(xWake, wy);
+      ctx.stroke();
+      ctx.fillStyle = LIME;
+      ctx.fillRect(Math.round(xWake) - 3.5, Math.round(wy) - 3.5, 7, 7);
+    }
+
+    // Bottom step status strip
+    const footY = h - 18;
+    const stepW = (w - 32) / steps.length;
+    ctx.font = '9px "Departure Mono", monospace';
+    for (let i = 0; i < steps.length; i++) {
+      const sx = 16 + i * stepW;
+      const active = i === beat;
+      ctx.fillStyle = active ? LIME : 'rgba(238, 233, 220, 0.36)';
+      ctx.fillText(steps[i]!, sx, footY);
+    }
+  };
+
+  draw(0);
+  let tick = 0;
+  return {
+    frame(t) {
+      if (tick++ % 2 === 0) draw(t);
+    },
+  };
+}
+
+// ---- 8c. Brain + Hands Cross-Repo Mesh Plate ("Ground control to Major Tom.") ----
+
+function mountRelayMesh({ ctx, w, h }: Env): LiveInstance | undefined {
+  const MAGENTA = '#c41e68';
+  const PLUM = '#560d30';
+  const OBSIDIAN = '#141114';
+  const CREAM = '#eee9dc';
+  const BLUE = '#5c73ff';
+
+  const bg = document.createElement('canvas');
+  bg.width = Math.ceil(w);
+  bg.height = Math.ceil(h);
+  const g = bg.getContext('2d');
+  if (!g) return undefined;
+
+  g.fillStyle = OBSIDIAN;
+  g.fillRect(0, 0, w, h);
+
+  // Subtle Bayer-dithered orbital telemetry band across the top-right & lower-left
+  const px = 3;
+  const cols = Math.ceil(w / px);
+  const rows = Math.ceil(h / px);
+  const bayer = [
+    [0, 8, 2, 10],
+    [12, 4, 14, 6],
+    [3, 11, 1, 9],
+    [15, 7, 13, 5],
+  ];
+
+  const hubX = w * 0.44;
+  const hubY = h * 0.53;
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      const x = col * px + 1.5;
+      const y = row * px + 1.5;
+      const d = Math.hypot((x - hubX) * 0.75, y - hubY) / Math.max(w, h);
+      const density = clamp(0.45 - d * 0.85, 0, 1);
+      if (density > 0.04) {
+        const thresh = (bayer[row & 3]![col & 3]! + 0.5) / 16;
+        if (density > thresh) {
+          g.fillStyle = density > 0.25 ? MAGENTA : PLUM;
+          g.fillRect(col * px, row * px, px, px);
+        }
+      }
+    }
+  }
+
+  // Header callout
+  g.font = '10px "Departure Mono", monospace';
+  g.textBaseline = 'middle';
+  g.fillStyle = CREAM;
+  g.fillText('"GROUND CONTROL TO MAJOR TOM."', 16, 20);
+  g.fillStyle = LIME;
+  g.textAlign = 'right';
+  g.fillText('JJ / GIT GUARD: ON', w - 16, 20);
+  g.textAlign = 'left';
+
+  // Left: GROUND-CTRL (System-2 Coordinator Brain)
+  const brainX = 18;
+  const brainW = Math.min(122, w * 0.24);
+  const brainH = 74;
+  const brainY = Math.round(hubY - brainH / 2);
+
+  g.fillStyle = '#1b161b';
+  g.fillRect(brainX, brainY, brainW, brainH);
+  g.strokeStyle = LIME;
+  g.lineWidth = 2;
+  g.strokeRect(brainX + 1, brainY + 1, brainW - 2, brainH - 2);
+  g.fillStyle = LIME;
+  g.font = '9px "Departure Mono", monospace';
+  g.fillText('SYSTEM-2', brainX + 10, brainY + 18);
+  g.fillStyle = CREAM;
+  g.font = '10px "Departure Mono", monospace';
+  g.fillText('GROUND-CTRL', brainX + 10, brainY + 37);
+  g.fillStyle = 'rgba(238, 233, 220, 0.62)';
+  g.font = '9px "Departure Mono", monospace';
+  g.fillText('ARCH · REVIEW', brainX + 10, brainY + 56);
+
+  // Center: Shared Tasks + Context Relay Hub
+  const midW = Math.min(92, w * 0.19);
+  const midH = 54;
+  const midX = Math.round(hubX - midW / 2);
+  const midY = Math.round(hubY - midH / 2);
+
+  g.fillStyle = '#1d1018';
+  g.fillRect(midX, midY, midW, midH);
+  g.strokeStyle = MAGENTA;
+  g.lineWidth = 2;
+  g.strokeRect(midX + 1, midY + 1, midW - 2, midH - 2);
+  g.fillStyle = CREAM;
+  g.font = '9px "Departure Mono", monospace';
+  g.fillText('TASKS + CTX', midX + 9, midY + 20);
+  g.fillStyle = MAGENTA;
+  g.fillText('RELAY HUB', midX + 9, midY + 37);
+
+  // Right: 3 isolated cross-repo / multi-host Hands worktrees
+  const rightW = Math.min(168, w * 0.34);
+  const rightX = w - rightW - 18;
+  const cardH = 56;
+  const gap = 16;
+  const totalH = cardH * 3 + gap * 2;
+  const startY = Math.round(hubY - totalH / 2 + 8);
+
+  const workers = [
+    { name: 'MAJOR-TOM', sub: 'REPO.API · BUILD', col: LIME, y: startY },
+    { name: 'NORA', sub: 'REPO.WEB · UI', col: MAGENTA, y: startY + cardH + gap },
+    { name: 'CLIO', sub: 'TARS · CI GUARD', col: BLUE, y: startY + (cardH + gap) * 2 },
+  ];
+
+  // Orthogonal bus: Brain -> Hub
+  g.strokeStyle = 'rgba(238, 233, 220, 0.55)';
+  g.lineWidth = 1.5;
+  g.beginPath();
+  g.moveTo(brainX + brainW, hubY + 0.5);
+  g.lineTo(midX, hubY + 0.5);
+  g.stroke();
+
+  interface BusPath {
+    pts: [number, number][];
+    col: string;
+    phase: number;
+    speed: number;
+    reverse?: boolean;
+  }
+  const paths: BusPath[] = [
+    {
+      pts: [
+        [brainX + brainW, hubY],
+        [midX, hubY],
+      ],
+      col: LIME,
+      phase: 0,
+      speed: 0.55,
+    },
+  ];
+
+  for (let i = 0; i < workers.length; i++) {
+    const wk = workers[i]!;
+    const wy = wk.y + Math.round(cardH / 2);
+    const elbowX = Math.round(midX + midW + (rightX - (midX + midW)) * 0.45);
+
+    // Bus: Hub -> Worker
+    g.strokeStyle = 'rgba(238, 233, 220, 0.42)';
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.moveTo(midX + midW, hubY + 0.5);
+    g.lineTo(elbowX + 0.5, hubY + 0.5);
+    g.lineTo(elbowX + 0.5, wy + 0.5);
+    g.lineTo(rightX, wy + 0.5);
+    g.stroke();
+
+    // Isolated worktree card
+    g.fillStyle = '#1b161b';
+    g.fillRect(rightX, wk.y, rightW, cardH);
+    g.strokeStyle = 'rgba(238, 233, 220, 0.48)';
+    g.lineWidth = 1.5;
+    g.strokeRect(rightX + 0.5, wk.y + 0.5, rightW - 1, cardH - 1);
+    g.fillStyle = wk.col;
+    g.fillRect(rightX, wk.y, 4, cardH);
+
+    g.fillStyle = CREAM;
+    g.font = '10px "Departure Mono", monospace';
+    g.fillText(wk.name, rightX + 12, wk.y + 20);
+    g.fillStyle = 'rgba(238, 233, 220, 0.62)';
+    g.font = '9px "Departure Mono", monospace';
+    g.fillText(wk.sub, rightX + 12, wk.y + 38);
+
+    const pts: [number, number][] = [
+      [midX + midW, hubY],
+      [elbowX, hubY],
+      [elbowX, wy],
+      [rightX, wy],
+    ];
+    paths.push({ pts, col: wk.col, phase: i * 0.31, speed: 0.38 + i * 0.05 });
+    paths.push({ pts, col: CREAM, phase: i * 0.31 + 0.52, speed: 0.34, reverse: true });
+  }
+
+  const samplePath = (pts: [number, number][], u: number): [number, number] => {
+    const segs: number[] = [];
+    let total = 0;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const len = Math.hypot(pts[i + 1]![0] - pts[i]![0], pts[i + 1]![1] - pts[i]![1]);
+      segs.push(len);
+      total += len;
+    }
+    let dist = clamp(u, 0, 1) * total;
+    for (let i = 0; i < segs.length; i++) {
+      const len = segs[i]!;
+      if (dist <= len || i === segs.length - 1) {
+        const f = len > 0 ? dist / len : 0;
+        return [
+          pts[i]![0] + (pts[i + 1]![0] - pts[i]![0]) * f,
+          pts[i]![1] + (pts[i + 1]![1] - pts[i]![1]) * f,
+        ];
+      }
+      dist -= len;
+    }
+    return pts[pts.length - 1]!;
+  };
+
+  const draw = (t: number) => {
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(bg, 0, 0, w, h);
+
+    // Live tasks & results flowing along the mesh
+    for (const p of paths) {
+      let u = (t * p.speed + p.phase) % 1;
+      if (p.reverse) u = 1 - u;
+      const [px0, py0] = samplePath(p.pts, u);
+      ctx.fillStyle = p.col;
+      ctx.fillRect(Math.round(px0) - 2.5, Math.round(py0) - 2.5, 5, 5);
+    }
+
+    // Isolated worktree health LEDs + occasional WORKSPACE_BUSY guard pulse on CLIO
+    for (let i = 0; i < workers.length; i++) {
+      const wk = workers[i]!;
+      const blink = Math.sin(t * 2.6 + i * 1.7) > -0.2;
+      ctx.fillStyle = blink ? wk.col : 'rgba(238, 233, 220, 0.25)';
+      ctx.fillRect(rightX + rightW - 14, wk.y + 12, 6, 6);
+    }
   };
 
   draw(0);
@@ -2274,6 +2765,10 @@ function createInstance(env: Env): LiveInstance | undefined {
       return mountMosaic(env);
     case 'relay':
       return mountRelay(env);
+    case 'relay-workflow':
+      return mountRelayWorkflow(env);
+    case 'relay-mesh':
+      return mountRelayMesh(env);
     default:
       return undefined;
   }

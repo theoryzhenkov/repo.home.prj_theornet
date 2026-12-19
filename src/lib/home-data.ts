@@ -132,7 +132,7 @@ export function resolveFamilyHref(
     return { href: '/graph', external: false };
   }
   if (id === 'relay') {
-    return { href: '/relay', external: false };
+    return { href: '/projects/relay', external: false };
   }
   const projectSlug = `projects/${id}`;
   if (localSlugs.has(projectSlug)) {

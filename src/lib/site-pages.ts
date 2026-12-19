@@ -124,7 +124,7 @@ async function buildPages(): Promise<LocalPageEntry[]> {
       const doc = docs.find((d) => d.slug === slug);
       return (doc?.frontmatter['route'] as string) ?? slug;
     };
-    return Promise.all(
+    const pages = await Promise.all(
       docs.map(async (doc) => {
         const route = (doc.frontmatter['route'] as string) ?? doc.slug;
         const body = stripFrontmatter(doc.text ?? '');
@@ -139,6 +139,33 @@ async function buildPages(): Promise<LocalPageEntry[]> {
         };
       }),
     );
+
+    // Ensure code-hosted project pages appear in /projects/, /graph, and search
+    // unless Wit already defines an authoritative doc for the same route.
+    if (!pages.some((p) => p.id === 'projects/relay')) {
+      const relayDesc =
+        'Harness-agnostic multi-agent coordination mesh for coding agents over MCP';
+      pages.push({
+        id: 'projects/relay',
+        html: `<p>${relayDesc}</p>`,
+        body: relayDesc,
+        data: {
+          title: 'Relay',
+          description: relayDesc,
+          created: new Date('2026-12-18'),
+          modified: new Date('2026-12-19'),
+          is: [{ page: 'classes/project' }],
+          part_of: [{ page: 'projects' }],
+          links: {
+            github: 'https://github.com/theoryzhenkov/repo.relay',
+          },
+        },
+        segments: [{ type: 'html', html: `<p>${relayDesc}</p>` }],
+        headings: [],
+      });
+    }
+
+    return pages;
   }
 }
 

@@ -1,0 +1,446 @@
+---
+import '@/styles/relay.css';
+import { PROJECTS } from '@theornet/brand';
+import HomeHeader from '@components/home/HomeHeader.astro';
+import HomeRail from '@components/home/HomeRail.astro';
+import BrandSeal from '@components/home/BrandSeal.astro';
+import FramesScript from '@components/home/FramesScript.astro';
+import Search from '@components/Search.astro';
+import { getThemeBootScript } from '@/scripts/theme';
+
+// Easy 1-line hero headline swap:
+const HERO_TITLE = "What we’ve got here is failure to communicate.";
+
+const relayColor = PROJECTS.relay.color;
+const repoUrl = 'https://github.com/theoryzhenkov/repo.relay';
+const releaseUrl = `${repoUrl}/releases/tag/v0.2.0`;
+const pageTitle = 'Relay — Multi-Agent Coordination Mesh · theor.net';
+const pageDescription =
+  "What we've got here is failure to communicate. Not anymore. Relay puts coding agents across Claude Code, Codex, Pi, Antigravity, Paseo, and T3 Code in one live room.";
+const themeBootScript = getThemeBootScript();
+
+const agentInstallPrompt = `Install and configure Relay (${repoUrl}) on this machine:
+1. Install the \`relay\` binary (via cargo, nix flake, or the latest GitHub release).
+2. Start \`relay node --standalone --bind 127.0.0.1:7421\`.
+3. Connect my active coding harness(es) to http://127.0.0.1:7421/mcp (or \`relay mcp-stdio\` + \`relay bridge t3code\` for T3 Code, or \`paseo-relay\` for Paseo) and verify with \`relay peers\`.`;
+
+const installBasic = `# Cargo
+cargo install --git https://github.com/theoryzhenkov/repo.relay --locked
+
+# Or Nix Flake
+nix run github:theoryzhenkov/repo.relay -- node --standalone
+
+# Start local node + embedded hub
+relay node --standalone --bind 127.0.0.1:7421`;
+
+const connectBasic = `# Claude Code / Codex / Antigravity / Pi (MCP)
+claude mcp add --transport http relay http://127.0.0.1:7421/mcp
+
+# T3 Code (stdio MCP + live wakeup bridge)
+relay mcp-stdio
+relay bridge t3code
+
+# Paseo (wakes all Paseo-hosted harnesses)
+paseo plugin install ./adapters/paseo-relay --id paseo-relay`;
+
+const mcpRows = [
+  {
+    domain: 'Peer',
+    write: 'peer_set',
+    read: 'peer_observe',
+    desc: 'Persistent real names (milo, nora, soren), mutable roles, claimed_paths, read-only jj/git WORKSPACE_BUSY warnings, cross-repo discovery.',
+  },
+  {
+    domain: 'Conversation',
+    write: 'conversation_act',
+    read: 'conversation_observe',
+    desc: 'Direct messages, multi-agent group chats (to: "nora,soren"), broadcasts, threaded asks with inline wait_ms & wakeups.',
+  },
+  {
+    domain: 'Task',
+    write: 'task_set',
+    read: 'task_observe',
+    desc: 'Repo-scoped durable task board: assignment, dependencies, status transitions, and progress notes.',
+  },
+  {
+    domain: 'Context',
+    write: 'context_set',
+    read: 'context_observe',
+    desc: 'Versioned shared decisions and discoveries across repos with optimistic concurrency.',
+  },
+  {
+    domain: 'Job',
+    write: 'job_act',
+    read: 'job_observe',
+    desc: 'Non-blocking shell runner: fast commands return inline, slow builds background & wake on exit, urgent messages interrupt immediately.',
+  },
+  {
+    domain: 'Events',
+    write: '—',
+    read: 'wait_events',
+    desc: 'Interruptible event wait fallback for harnesses without push wakeups.',
+  },
+];
+---
+
+<!DOCTYPE html>
+<html lang="en" class="relay-html">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="color-scheme" content="light dark" />
+
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link
+      rel="preload"
+      href="/fonts/brand/departure-mono-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/brand/instrument-sans-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://theor.net/projects/relay" />
+    <meta property="og:site_name" content="theor.net" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script is:inline set:html={themeBootScript}></script>
+    <script>
+      import { initializeTheme } from '@/scripts/theme';
+      initializeTheme();
+    </script>
+
+    <script defer src="https://stats.theor.net/script.js"></script>
+  </head>
+
+  <body class="relay-body">
+    <HomeHeader current="projects" showSim={true} showTheme={true} />
+
+    <main class="r-main">
+      <section class="r-stage" aria-label="Relay introduction">
+        <canvas
+          class="layer r-mass"
+          style="--depth:-0.26"
+          data-life="blob"
+          data-form="mass"
+          data-color={relayColor}
+          data-seed="relay-orbit"
+          data-regrow
+          data-cursor="scan"
+          aria-label="Simulated Signal Magenta lichen mass — click to regrow"
+        ></canvas>
+
+        <div class="r-stage-inner">
+          <div class="r-hero">
+            <div class="r-badge-row">
+              <span class="r-project-plate meta">
+                <BrandSeal project="relay" size={26} />
+                <b>relay</b>
+              </span>
+              <span class="r-ver-pill meta">
+                <i class="r-ver-dot" aria-hidden="true"></i>
+                v0.2.0 · rust · mit
+              </span>
+              <FramesScript
+                text="lo notci cu klama"
+                meaning="the message travels"
+                size={15}
+                color={relayColor}
+              />
+            </div>
+
+            <h1><span>{HERO_TITLE}</span></h1>
+
+            <p class="r-lede">
+              <span class="r-lede-paper">
+                <strong>Not anymore.</strong> Relay turns isolated coding agents across Claude Code, Codex, Pi, Antigravity, Paseo, and T3 Code into one live mesh — real names, direct messages, group chats, shared tasks, and non-blocking builds with zero human copy-pasting.
+              </span>
+            </p>
+
+            <div class="r-actions">
+              <a class="key" href={repoUrl} target="_blank" rel="noopener noreferrer">
+                github →
+              </a>
+              <a class="key key-quiet" href="#install">
+                install &amp; connect ↓
+              </a>
+              <a class="key key-quiet" href={releaseUrl} target="_blank" rel="noopener noreferrer">
+                releases
+              </a>
+            </div>
+
+            <div class="r-harnesses meta">
+              <span class="r-h-label">works with</span>
+              <span class="r-h-chip">claude code</span>
+              <span class="r-h-chip">codex</span>
+              <span class="r-h-chip">pi</span>
+              <span class="r-h-chip">antigravity</span>
+              <span class="r-h-chip">paseo</span>
+              <span class="r-h-chip r-h-new">t3 code</span>
+            </div>
+          </div>
+
+          <div class="r-specimen-cluster">
+            <button
+              type="button"
+              class="d-tag meta"
+              data-regrow-trigger
+              data-cursor-tone="lime"
+              aria-label="Regrow simulated Signal Magenta lichen"
+            >
+              <b>rl · 02</b> signal orbit
+              <span class="d-specimen-seed" data-lichen-seed></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="r-section" aria-labelledby="relay-orchestration-heading">
+        <div class="r-section-head">
+          <h2 id="relay-orchestration-heading">how it transforms orchestration</h2>
+          <span class="meta">from lone terminals to one living team</span>
+        </div>
+
+        <div class="r-grid-4">
+          <article class="r-card">
+            <div class="r-card-kicker meta">01 · one live mesh</div>
+            <h3>every harness in the same room</h3>
+            <p>
+              Mix Claude Code, Codex, Pi, Antigravity, Paseo, and T3 Code across repos and machines. Peers pick persistent real names (<code>milo</code>, <code>nora</code>, <code>soren</code>), wear mutable roles, send direct messages, or spin up multi-agent group chats (<code>to: "nora,soren"</code>).
+            </p>
+          </article>
+
+          <article class="r-card">
+            <div class="r-card-kicker meta">02 · zero human telephone</div>
+            <h3>agents wake each other up</h3>
+            <p>
+              Stop copy-pasting terminal output between tabs. Relay wakes idle peers when replies arrive or builds exit, keeps durable task boards and versioned context in sync across repos, and warns <code>WORKSPACE_BUSY</code> before two sessions clobber a <code>jj</code>/<code>git</code> worktree.
+            </p>
+          </article>
+
+          <article class="r-card">
+            <div class="r-card-kicker meta">03 · brain + hands</div>
+            <h3>think deep, delegate the grind</h3>
+            <p>
+              Keep a System-2 coordinator focused on architecture, tradeoffs, and review while delegating mechanical edits, test loops, and CI babysitting to fast, cheap sidekicks over Relay — each working cleanly in its own repo or worktree.
+            </p>
+          </article>
+
+          <article class="r-card">
+            <div class="r-card-kicker meta">04 · never deaf during builds</div>
+            <h3>commands never mute a peer</h3>
+            <p>
+              Fast commands finish inline; slow builds and test suites automatically move to the background and wake the agent when they finish. If a peer sends an urgent question mid-build, it interrupts the wait immediately.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="r-section" aria-labelledby="relay-live-heading">
+        <div class="r-section-head">
+          <h2 id="relay-live-heading">in motion</h2>
+          <span class="meta">three live views of the coordination plane</span>
+        </div>
+
+        <div class="r-band-stack">
+          <div class="r-band">
+            <div class="r-plate-wrap">
+              <canvas data-life="relay" data-seed="relay-arch" aria-hidden="true"></canvas>
+              <span class="d-tag meta r-plate-caption">
+                <BrandSeal project="relay" size={14} />
+                <span>signal orbit · 6 harnesses</span>
+              </span>
+            </div>
+
+            <div class="r-band-copy">
+              <span class="r-band-kicker meta">01 · harness-agnostic plane</span>
+              <h3>switch tools without breaking the team</h3>
+              <p>
+                Most multi-agent setups lock messaging inside one CLI or orchestrator. Relay lifts coordination into a standalone plane so every harness speaks the same MCP verbs and shares the same room.
+              </p>
+              <div class="r-roles">
+                <div class="r-role-row">
+                  <strong>standalone or tailnet hub</strong>
+                  <span>Run <code>relay node --standalone</code> on one laptop, or put <code>relay hub</code> on a shared Tailscale box for multi-host coordination.</span>
+                </div>
+                <div class="r-role-row">
+                  <strong>native wakeup bridges</strong>
+                  <span>Thin adapters for Paseo, T3 Code, Antigravity, and Pi deliver push wakeups while keeping durable state in Relay.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="r-band r-band-flip">
+            <div class="r-plate-wrap">
+              <canvas data-life="relay-workflow" data-seed="relay-dave" aria-hidden="true"></canvas>
+            </div>
+
+            <div class="r-band-copy">
+              <span class="r-band-kicker meta">02 · live multi-agent workflow</span>
+              <h3>“I’m sorry, Dave — let me ask Nora.”</h3>
+              <p>
+                When a session hits a cross-repo question mid-build, it doesn’t block the human or wait for a 3-minute test run to finish. <code>milo</code> launches a background build, fields a mid-build DM from <code>nora</code>, pulls <code>soren</code> into a 3-way group thread, and wakes right back up when the build exits green.
+              </p>
+              <div class="r-roles">
+                <div class="r-role-row">
+                  <strong>mid-build interrupts</strong>
+                  <span>Urgent peer asks break out of <code>job_act</code> wait windows immediately while the build keeps running in its own process group.</span>
+                </div>
+                <div class="r-role-row">
+                  <strong>shared group threads</strong>
+                  <span>Message <code>to: "nora,soren"</code> once to create a tracked thread where every reply reaches all participants automatically.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="r-band">
+            <div class="r-plate-wrap">
+              <canvas data-life="relay-mesh" data-seed="relay-major-tom" aria-hidden="true"></canvas>
+            </div>
+
+            <div class="r-band-copy">
+              <span class="r-band-kicker meta">03 · brain + hands cross-repo mesh</span>
+              <h3>“Ground control to Major Tom.”</h3>
+              <p>
+                A high-reasoning coordinator stays on architecture and code review while dispatching builds, refactors, and deploy checks across repos and hosts to fast sidekicks — backed by shared tasks, versioned context, and read-only <code>jj</code>/<code>git</code> collision guards.
+              </p>
+              <div class="r-roles">
+                <div class="r-role-row">
+                  <strong>shared tasks &amp; versioned context</strong>
+                  <span>Publish architectural decisions once via <code>context_set</code> and queue repo work via <code>task_set</code> instead of repeating context in prompts.</span>
+                </div>
+                <div class="r-role-row">
+                  <strong>read-only worktree awareness</strong>
+                  <span>Detects overlapping active peers and warns <code>WORKSPACE_BUSY</code> with claimed paths — never switching branches behind an agent’s back.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="r-section" aria-labelledby="relay-mcp-heading">
+        <div class="r-section-head">
+          <h2 id="relay-mcp-heading">5×2 + wait_events mcp surface</h2>
+          <span class="meta">11 verbs · automatic _alerts delivery</span>
+        </div>
+
+        <div class="r-table-wrap">
+          <table class="r-table">
+            <thead>
+              <tr>
+                <th>domain</th>
+                <th>write / act</th>
+                <th>read / observe</th>
+                <th>what it covers</th>
+              </tr>
+            </thead>
+            <tbody>
+              {mcpRows.map((row) => (
+                <tr>
+                  <td>{row.domain}</td>
+                  <td>{row.write === '—' ? '—' : <code>{row.write}</code>}</td>
+                  <td><code>{row.read}</code></td>
+                  <td>{row.desc}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="install" class="r-section" aria-labelledby="relay-install-heading">
+        <div class="r-section-head">
+          <h2 id="relay-install-heading">install &amp; connect</h2>
+          <span class="meta">one binary · zero runtime deps</span>
+        </div>
+
+        <div class="r-agent-card">
+          <div class="r-agent-head">
+            <div class="r-agent-title">
+              <strong>ask your agent to install relay</strong>
+              <span>Paste this into Claude Code, Codex, Pi, Antigravity, Paseo, or T3 Code.</span>
+            </div>
+            <button
+              type="button"
+              class="r-copy-btn r-copy-primary meta"
+              data-copy={agentInstallPrompt}
+            >
+              copy prompt
+            </button>
+          </div>
+          <pre class="r-agent-prompt">{agentInstallPrompt}</pre>
+        </div>
+
+        <div class="r-code-grid">
+          <div class="r-code-card">
+            <div class="r-code-bar">
+              <span class="meta">install &amp; run</span>
+              <button type="button" class="r-copy-btn meta" data-copy={installBasic}>copy</button>
+            </div>
+            <pre><code>{installBasic}</code></pre>
+          </div>
+
+          <div class="r-code-card">
+            <div class="r-code-bar">
+              <span class="meta">connect mcp · t3 code · paseo</span>
+              <button type="button" class="r-copy-btn meta" data-copy={connectBasic}>copy</button>
+            </div>
+            <pre><code>{connectBasic}</code></pre>
+          </div>
+        </div>
+
+        <div class="r-install-foot relay-prose">
+          <span>
+            Prebuilt macOS &amp; Linux binaries, multi-host hub setup, NixOS modules, Pi/Antigravity plugins, and security notes live on <a href={repoUrl} target="_blank" rel="noopener noreferrer">GitHub</a>.
+          </span>
+          <a class="key key-quiet" href={repoUrl} target="_blank" rel="noopener noreferrer">
+            read full docs →
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <HomeRail current="projects" showSim={true} showTheme={true} />
+    <Search />
+
+    <script>
+      import '@/scripts/home-life';
+      import '@/scripts/home-cursor';
+
+      document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+        const original = btn.textContent ?? 'copy';
+        btn.addEventListener('click', async () => {
+          const text = btn.dataset.copy;
+          if (!text) return;
+          try {
+            await navigator.clipboard.writeText(text);
+            btn.dataset.copied = 'true';
+            btn.textContent = 'copied';
+            window.setTimeout(() => {
+              delete btn.dataset.copied;
+              btn.textContent = original;
+            }, 1400);
+          } catch {
+            // Clipboard unavailable in insecure contexts
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
