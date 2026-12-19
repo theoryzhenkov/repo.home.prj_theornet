@@ -19,11 +19,14 @@ const pageDescription =
 const themeBootScript = getThemeBootScript();
 
 const agentInstallPrompt = `Install and configure Relay (${repoUrl}) on this machine:
-1. Install the \`relay\` binary (via cargo, nix flake, or the latest GitHub release).
+1. Install the \`relay\` binary (via Homebrew \`brew install theoryzhenkov/tap/relay\`, cargo, nix flake, or the latest GitHub release).
 2. Start \`relay node --standalone --bind 127.0.0.1:7421\`.
 3. Connect my active coding harness(es) to http://127.0.0.1:7421/mcp (or \`relay mcp-stdio\` + \`relay bridge t3code\` for T3 Code, or \`paseo-relay\` for Paseo) and verify with \`relay peers\`.`;
 
-const installBasic = `# Cargo
+const installBasic = `# Homebrew (macOS, Linux)
+brew install theoryzhenkov/tap/relay
+
+# Or Cargo
 cargo install --git https://github.com/theoryzhenkov/repo.relay --locked
 
 # Or Nix Flake
