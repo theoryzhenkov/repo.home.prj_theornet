@@ -27,14 +27,14 @@ body.home-body {
   /* Semantic token bridge for shared components like Search.astro */
   --color-bg: var(--paper-light);
   --color-bg-subtle: var(--paper);
-  --color-bg-muted: var(--lime);
+  --color-bg-muted: var(--accent-fill);
   --color-border: var(--ink);
   --color-border-subtle: var(--theor-rule);
   --color-text: var(--ink);
   --color-text-muted: var(--muted);
   --color-text-subtle: var(--muted);
   --color-overlay: rgba(20, 20, 20, 0.45);
-  --color-highlight: var(--lime);
+  --color-highlight: var(--accent-fill);
   --transition-duration-fast: 60ms;
   --ease-out: ease-out;
 }
@@ -47,6 +47,19 @@ body.home-body {
 
 .home-body a:hover {
   color: var(--ink);
+}
+
+.home-body a.key,
+.home-body a.key:hover {
+  color: var(--accent-ink);
+}
+
+.home-body a.key.key-quiet {
+  color: var(--ink);
+}
+
+.home-body a.key.key-quiet:hover {
+  color: var(--accent-ink);
 }
 
 .home-body ::selection {
@@ -343,8 +356,8 @@ body.home-body {
 }
 
 .piece:hover figcaption {
-  background: var(--lime);
-  color: var(--ink-on-lime);
+  background: var(--accent-fill);
+  color: var(--accent-ink);
   transform: translate(2px, 2px);
   box-shadow: 1px 1px 0 var(--shadow-color);
 }

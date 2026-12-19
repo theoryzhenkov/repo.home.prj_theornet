@@ -267,13 +267,13 @@
       transition: opacity var(--transition-duration-fast) var(--ease-out);
 
       &:hover {
-        background: var(--lime);
-        color: var(--ink-on-lime);
+        background: var(--accent-fill);
+        color: var(--accent-ink);
       }
 
       &[data-copied] {
-        background: var(--lime);
-        color: var(--ink-on-lime);
+        background: var(--accent-fill);
+        color: var(--accent-ink);
       }
     }
 

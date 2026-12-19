@@ -28,14 +28,14 @@ body.relay-body {
   --relay-accent-soft: rgba(196, 30, 104, 0.12);
   --color-bg: var(--paper-light);
   --color-bg-subtle: var(--paper);
-  --color-bg-muted: var(--lime);
+  --color-bg-muted: var(--accent-fill);
   --color-border: var(--ink);
   --color-border-subtle: var(--theor-rule);
   --color-text: var(--ink);
   --color-text-muted: var(--muted);
   --color-text-subtle: var(--muted);
   --color-overlay: rgba(20, 20, 20, 0.45);
-  --color-highlight: var(--lime);
+  --color-highlight: var(--accent-fill);
 }
 
 :root[data-theme="dark"] body.relay-body {
@@ -51,6 +51,19 @@ body.relay-body {
 
 .relay-body a:hover {
   color: var(--ink);
+}
+
+.relay-body a.key,
+.relay-body a.key:hover {
+  color: var(--accent-ink);
+}
+
+.relay-body a.key.key-quiet {
+  color: var(--ink);
+}
+
+.relay-body a.key.key-quiet:hover {
+  color: var(--accent-ink);
 }
 
 .relay-body ::selection {
@@ -586,15 +599,15 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
 .r-copy-btn.r-copy-primary {
   padding: 7px 13px 6px;
   border-width: 2px;
-  background: var(--lime);
-  color: var(--ink-on-lime);
+  background: var(--accent-fill);
+  color: var(--accent-ink);
   box-shadow: var(--shadow-tactile-sm);
 }
 
 .r-copy-btn:hover,
 .r-copy-btn[data-copied="true"] {
-  background: var(--lime);
-  color: var(--ink-on-lime);
+  background: var(--accent-fill-hover);
+  color: var(--accent-ink);
   transform: translate(1px, 1px);
   box-shadow: 1px 1px 0 var(--shadow-color);
 }

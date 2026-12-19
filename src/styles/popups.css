@@ -95,8 +95,8 @@
     background-color var(--transition-duration-fast) var(--ease-out);
 
   &:hover {
-    color: var(--ink-on-lime);
-    background-color: var(--lime);
+    color: var(--accent-ink);
+    background-color: var(--accent-fill);
   }
 }
 
@@ -361,8 +361,8 @@
   -webkit-font-smoothing: none;
 
   &:hover {
-    color: var(--ink-on-lime);
-    background-color: var(--lime);
+    color: var(--accent-ink);
+    background-color: var(--accent-fill);
   }
 }
 
@@ -444,8 +444,8 @@
   cursor: pointer;
 
   &:hover {
-    color: var(--ink-on-lime);
-    background-color: var(--lime);
+    color: var(--accent-ink);
+    background-color: var(--accent-fill);
   }
 }
 

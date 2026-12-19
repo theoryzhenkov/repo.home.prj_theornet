@@ -26,6 +26,10 @@
 
 :root {
   --ink-on-lime: #141414;
+  --accent-fill: var(--lime);
+  --accent-fill-hover: #d4f552;
+  --accent-fill-rgb: 201, 240, 58;
+  --accent-ink: #141414;
   --cobalt-rgb: 36, 56, 245;
   --lime-rgb: 201, 240, 58;
   --shadow-color: var(--ink);
@@ -33,18 +37,23 @@
 }
 
 :root[data-theme="dark"] {
-  --paper: #141412;
-  --paper-light: #1c1b18;
+  --paper: #141414;
+  --paper-light: #1e1d1a;
   --ink: #eee9dc;
   --muted: #a6a092;
-  --cobalt: #5c73ff;
-  --cobalt-rgb: 92, 115, 255;
+  --cobalt: #6c82ff;
+  --cobalt-rgb: 108, 130, 255;
+  --amber: #d9883b;
   --lime: #c9f03a;
+  --accent-fill: #d9883b;
+  --accent-fill-hover: #e5994f;
+  --accent-fill-rgb: 217, 136, 59;
+  --accent-ink: #141414;
   --deep: #132c19;
   --theor-rule: rgba(238, 233, 220, 0.16);
-  --shadow-color: #000000;
-  --shadow-tactile-sm: 3px 3px 0 #000000;
-  --shadow-tactile-md: 4px 4px 0 #000000;
+  --shadow-color: #4a463d;
+  --shadow-tactile-sm: 3px 3px 0 #4a463d;
+  --shadow-tactile-md: 4px 4px 0 #4a463d;
   --reticle-blend-color: #f4f0e4;
 }
 
@@ -120,14 +129,14 @@ button.d-tag {
 }
 
 button.d-tag:hover {
-  background: var(--lime);
-  color: var(--ink-on-lime);
+  background: var(--accent-fill);
+  color: var(--accent-ink);
   transform: translate(1px, 1px);
   box-shadow: 2px 2px 0 var(--shadow-color);
 }
 
 button.d-tag:hover b {
-  color: var(--ink-on-lime);
+  color: var(--accent-ink);
 }
 
 button.d-tag:active {
@@ -143,8 +152,8 @@ button.d-tag:active {
   padding: 10px 15px 9px;
   border: 2px solid var(--ink);
   border-radius: 0;
-  background: var(--lime);
-  color: var(--ink-on-lime);
+  background: var(--accent-fill);
+  color: var(--accent-ink);
   font-family: var(--font-pixel);
   font-size: 13px;
   line-height: 1.2;
@@ -154,17 +163,21 @@ button.d-tag:active {
   box-shadow: var(--shadow-tactile-md);
   transition:
     transform 60ms ease-out,
-    box-shadow 60ms ease-out;
+    box-shadow 60ms ease-out,
+    background-color 60ms ease-out;
   -webkit-font-smoothing: none;
 }
 
 a.key,
-a.key:hover {
-  color: var(--ink-on-lime);
+a.key:hover,
+body a.key,
+body a.key:hover {
+  color: var(--accent-ink);
   text-decoration: none;
 }
 
 .key:hover {
+  background: var(--accent-fill-hover);
   transform: translate(2px, 2px);
   box-shadow: 2px 2px 0 var(--shadow-color);
 }
@@ -176,9 +189,17 @@ a.key:hover {
 
 .key-quiet,
 a.key.key-quiet,
-a.key.key-quiet:hover {
+a.key.key-quiet:hover,
+body a.key.key-quiet,
+body a.key.key-quiet:hover {
   background: var(--paper-light);
   color: var(--ink);
+}
+
+.key-quiet:hover,
+body a.key.key-quiet:hover {
+  background: var(--accent-fill);
+  color: var(--accent-ink);
 }
 
 /* ---- Shared Site Header (.d-head) ---- */
@@ -265,8 +286,8 @@ a.key.key-quiet:hover {
 
 .d-search-btn:hover,
 .d-theme-btn:hover {
-  background: var(--lime);
-  color: var(--ink-on-lime);
+  background: var(--accent-fill);
+  color: var(--accent-ink);
   transform: translate(1px, 1px);
   box-shadow: 1px 1px 0 var(--shadow-color);
 }
@@ -313,7 +334,7 @@ a.key.key-quiet:hover {
   height: 20px;
   border: 2px solid var(--ink);
   border-radius: 0;
-  background: var(--lime);
+  background: var(--accent-fill);
   box-shadow: var(--shadow-tactile-sm);
   transition: background-color 80ms ease-out;
 }
@@ -324,7 +345,7 @@ a.key.key-quiet:hover {
   left: 22px;
   width: 12px;
   height: 12px;
-  background: var(--ink-on-lime);
+  background: var(--accent-ink);
   transition: left 90ms ease-out;
 }
 
@@ -378,8 +399,8 @@ a.key.key-quiet:hover {
 
 .d-mobile-nav a:hover,
 .d-mobile-nav a[aria-current="page"] {
-  background: var(--lime);
-  color: var(--ink-on-lime);
+  background: var(--accent-fill);
+  color: var(--accent-ink);
   text-decoration: none;
 }
 
@@ -435,8 +456,8 @@ a.key.key-quiet:hover {
   font-family: var(--font-pixel);
   font-size: 11px;
   text-transform: uppercase;
-  color: var(--ink-on-lime);
-  background-color: var(--lime);
+  color: var(--accent-ink);
+  background-color: var(--accent-fill);
   border: 2px solid var(--ink);
   border-radius: 0;
   padding: 2px 6px;
@@ -589,8 +610,8 @@ a.key.key-quiet:hover {
 }
 
 .t-reticle.is-locked.is-tone-lime {
-  color: var(--lime);
-  box-shadow: inset 0 0 0 1px rgba(var(--lime-rgb), 0.42);
+  color: var(--accent-fill);
+  box-shadow: inset 0 0 0 1px rgba(var(--accent-fill-rgb), 0.42);
 }
 
 .t-corner {

@@ -467,8 +467,8 @@
     padding: 2px 6px;
     border: 1px dashed var(--ink);
     border-radius: 0;
-    background-color: var(--lime);
-    color: var(--ink-on-lime);
+    background-color: var(--accent-fill);
+    color: var(--accent-ink);
     -webkit-font-smoothing: none;
   }
 
@@ -537,8 +537,8 @@
   }
 
   .backlinks-toggle:hover {
-    background-color: var(--lime);
-    color: var(--ink-on-lime);
+    background-color: var(--accent-fill);
+    color: var(--accent-ink);
     transform: translate(1px, 1px);
     box-shadow: 1px 1px 0 var(--shadow-color);
   }
@@ -683,8 +683,8 @@
   }
 
   .ct-maturity[data-maturity="developed"] {
-    background-color: var(--lime);
-    color: var(--ink-on-lime);
+    background-color: var(--accent-fill);
+    color: var(--accent-ink);
   }
 
   /* ─── Notes Feed (/notes/) ─── */
@@ -705,8 +705,8 @@
     font-size: 12px;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: var(--ink-on-lime);
-    background-color: var(--lime);
+    color: var(--accent-ink);
+    background-color: var(--accent-fill);
     border: 2px solid var(--ink);
     border-radius: 0;
     box-shadow: var(--shadow-tactile-sm);
@@ -714,11 +714,13 @@
     -webkit-font-smoothing: none;
     transition:
       transform 60ms ease-out,
-      box-shadow 60ms ease-out;
+      box-shadow 60ms ease-out,
+      background-color 60ms ease-out;
   }
 
   .notes-feed-profile:hover {
-    color: var(--ink-on-lime);
+    background-color: var(--accent-fill-hover);
+    color: var(--accent-ink);
     transform: translate(1px, 1px);
     box-shadow: 2px 2px 0 var(--shadow-color);
     text-decoration: none;
@@ -864,8 +866,8 @@
   }
 
   .external-link-card:hover {
-    background-color: var(--lime);
-    color: var(--ink-on-lime);
+    background-color: var(--accent-fill);
+    color: var(--accent-ink);
     transform: translate(1px, 1px);
     box-shadow: 2px 2px 0 var(--shadow-color);
     text-decoration: none;
@@ -910,7 +912,7 @@
 
   .external-link-card:hover .external-link-host,
   .external-link-card:hover .external-link-arrow {
-    color: var(--ink-on-lime);
+    color: var(--accent-ink);
   }
 
   .external-link-arrow {

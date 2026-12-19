@@ -6,6 +6,11 @@ const COBALT = COLORS.cobalt;
 const LIME = COLORS.lime;
 const DEEP = COLORS.deep;
 const ORANGE = COLORS.orange;
+const NOCTURNAL_AMBER = '#d9883b';
+
+function isDarkTheme(): boolean {
+  return document.documentElement.getAttribute('data-theme') === 'dark';
+}
 
 const VINE_PALETTE = ['#1f4d22', '#2f6b2a', '#4f9a3a', '#9bd84e', '#f0a01e', '#ffd97a'] as const;
 const RISO_PAPER = '#f3eee3';
@@ -172,9 +177,16 @@ const BLOB_FORMS: Record<string, BlobForm> = {
   },
 };
 
-function mountBlob({ ctx, w, h, seed }: Env, form: BlobForm, color: string): LiveInstance | undefined {
+function mountBlob(
+  { ctx, w, h, seed }: Env,
+  form: BlobForm,
+  color: string,
+  secondaryColor?: string,
+): LiveInstance | undefined {
   const { px, cx, cy, rx, ry, grain, veins, wobble, contrast = 3.2 } = form;
   const [red, green, blue] = rgb(color);
+  const secRgb = secondaryColor ? rgb(secondaryColor) : null;
+  const dark = isDarkTheme();
   const n = noise(`d:${seed}`);
   const cols = Math.ceil(w / px);
   const rows = Math.ceil(h / px);
@@ -197,15 +209,24 @@ function mountBlob({ ctx, w, h, seed }: Env, form: BlobForm, color: string): Liv
     }
   }
 
+  // Secondary riso drum pass (Nocturnal Ink warm amber) shifted slightly down-left
+  // using the same organic ridge-noise field — zero extra fbm evaluations per frame.
+  const field = secRgb ? new Float32Array(cols * rows) : null;
+  const shiftX = Math.max(2, Math.round(cols * 0.055));
+  const shiftY = Math.max(1, Math.round(rows * 0.022));
+  const amberGain = dark ? 0.88 : 0.72;
+
   let tick = 0;
   const draw = (t: number) => {
     const d = image.data;
     const drift = t * 0.03;
     for (let y = 0; y < rows; y++) {
       for (let x = 0; x < cols; x++) {
-        const i = (y * cols + x) * 4;
-        const inside = shape[y * cols + x]!;
+        const idx = y * cols + x;
+        const i = idx * 4;
+        const inside = shape[idx]!;
         if (inside <= 0) {
+          if (field) field[idx] = 0;
           d[i + 3] = 0;
           continue;
         }
@@ -215,12 +236,46 @@ function mountBlob({ ctx, w, h, seed }: Env, form: BlobForm, color: string): Liv
         const raw = fbm(n, u + warp * 2.4, v + warp * 2.4 - drift, 4);
         const ridge = 1 - Math.abs(2 * raw - 1);
         const light = clamp((raw + (ridge - raw) * veins - 0.5) * contrast + 0.5) * inside;
-        d[i] = red;
-        d[i + 1] = green;
-        d[i + 2] = blue;
-        d[i + 3] = light > (BAYER[(y & 7) * 8 + (x & 7)]! + 0.5) / 64 ? 255 : 0;
+        if (field) field[idx] = light;
+        const on = light > (BAYER[(y & 7) * 8 + (x & 7)]! + 0.5) / 64;
+        if (on) {
+          d[i] = red;
+          d[i + 1] = green;
+          d[i + 2] = blue;
+          d[i + 3] = 255;
+        } else {
+          d[i + 3] = 0;
+        }
       }
     }
+
+    if (secRgb && field) {
+      const [ar, ag, ab] = secRgb;
+      for (let y = 0; y < rows; y++) {
+        const sy = y - shiftY;
+        if (sy < 0 || sy >= rows) continue;
+        const syOff = sy * cols;
+        for (let x = 0; x < cols; x++) {
+          const idx = y * cols + x;
+          const i = idx * 4;
+          if (d[i + 3] !== 0) continue; // Cobalt pass prints over the amber under-pass
+          const sx = x + shiftX;
+          if (sx < 0 || sx >= cols) continue;
+          const src = field[syOff + sx]!;
+          if (src <= 0.04) continue;
+          const amberLight = clamp(Math.pow(src, 0.88) * amberGain);
+          // Phase-offset Bayer screen so the 2nd riso drum reads as genuine halftone overprint
+          const thresh = (BAYER[((y + 3) & 7) * 8 + ((x + 5) & 7)]! + 0.5) / 64;
+          if (amberLight > thresh) {
+            d[i] = ar;
+            d[i + 1] = ag;
+            d[i + 2] = ab;
+            d[i + 3] = 255;
+          }
+        }
+      }
+    }
+
     bctx.putImageData(image, 0, 0);
     ctx.clearRect(0, 0, w, h);
     ctx.imageSmoothingEnabled = false;
@@ -372,12 +427,13 @@ function mountVine({ ctx, w, h, seed }: Env, planName: string): LiveInstance | u
   const cobalt = resolveLiveCobalt();
 
   // Scavengers Reign / Vesta alien botanical palette harmonized with @theornet/brand
+  const dark = isDarkTheme();
   const PALETTE = [
-    '#0f2e2b', // 0 abyssal teal shadow
-    '#194b44', // 1 oxidized teal stem
-    '#2a7263', // 2 verdigris gill / calyx
-    '#4ea88b', // 3 sea-sage frond
-    '#8cd6b2', // 4 pale celadon highlight
+    dark ? '#1f544c' : '#0f2e2b', // 0 abyssal teal shadow (lifted on dark charcoal)
+    dark ? '#2d7568' : '#194b44', // 1 oxidized teal stem
+    dark ? '#419683' : '#2a7263', // 2 verdigris gill / calyx
+    dark ? '#68c2a2' : '#4ea88b', // 3 sea-sage frond
+    dark ? '#a2e6c6' : '#8cd6b2', // 4 pale celadon highlight
     '#c9f03a', // 5 bioluminescent acid lime
     '#f0a01e', // 6 warm amber spore sac
     '#ffd97a', // 7 bright spore nucleus
@@ -736,12 +792,13 @@ function mountXeno({ ctx, w, h, seed }: Env, species: string): LiveInstance | un
   const n = noise(`xeno:${species}:${seed}`);
   const cobalt = resolveLiveCobalt();
 
+  const dark = isDarkTheme();
   const PALETTE = [
-    '#0f2e2b', // 0 deep teal
-    '#194b44', // 1 stem teal
-    '#2a7263', // 2 verdigris
-    '#4ea88b', // 3 sea-sage
-    '#8cd6b2', // 4 pale celadon
+    dark ? '#1f544c' : '#0f2e2b', // 0 deep teal (lifted on dark charcoal)
+    dark ? '#2d7568' : '#194b44', // 1 stem teal
+    dark ? '#419683' : '#2a7263', // 2 verdigris
+    dark ? '#68c2a2' : '#4ea88b', // 3 sea-sage
+    dark ? '#a2e6c6' : '#8cd6b2', // 4 pale celadon
     '#c9f03a', // 5 acid lime glow
     '#f0a01e', // 6 amber
     '#ffd97a', // 7 bright gold nucleus
@@ -2747,7 +2804,12 @@ function createInstance(env: Env): LiveInstance | undefined {
   const data = env.canvas.dataset;
   switch (env.kind) {
     case 'blob':
-      return mountBlob(env, BLOB_FORMS[data.form || 'mass'] ?? BLOB_FORMS.mass!, data.color || resolveLiveCobalt());
+      return mountBlob(
+        env,
+        BLOB_FORMS[data.form || 'mass'] ?? BLOB_FORMS.mass!,
+        data.color || COBALT,
+        data.color ? undefined : NOCTURNAL_AMBER,
+      );
     case 'vine':
       return mountVine(env, data.plan || 'stage');
     case 'xeno':
