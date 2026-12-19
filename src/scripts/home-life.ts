@@ -2172,7 +2172,7 @@ function mountRelay({ ctx, w, h, seed }: Env): LiveInstance | undefined {
     g.strokeStyle = CREAM;
     g.lineWidth = 1.5;
     g.strokeRect(Math.round(p.x) - 5.5, Math.round(p.y) - 5.5, 11, 11);
-    g.fillStyle = p.name === 'T3 CODE' ? LIME : MAGENTA;
+    g.fillStyle = MAGENTA;
     g.fillRect(Math.round(p.x) - 2, Math.round(p.y) - 2, 4, 4);
 
     if (showLabels) {
@@ -2185,7 +2185,7 @@ function mountRelay({ ctx, w, h, seed }: Env): LiveInstance | undefined {
         const rightSide = p.x > cx;
         g.textAlign = rightSide ? 'left' : 'right';
         const lx = p.x + (rightSide ? 11 : -11);
-        g.fillStyle = p.name === 'T3 CODE' ? LIME : CREAM;
+        g.fillStyle = CREAM;
         g.fillText(p.name, lx, p.y);
       }
     }
@@ -2541,12 +2541,12 @@ function mountRelayMesh({ ctx, w, h }: Env): LiveInstance | undefined {
   g.fillText('"GROUND CONTROL TO MAJOR TOM."', 16, 20);
   g.fillStyle = LIME;
   g.textAlign = 'right';
-  g.fillText('JJ / GIT GUARD: ON', w - 16, 20);
+  g.fillText('TAILNET · MULTI-HOST', w - 16, 20);
   g.textAlign = 'left';
 
-  // Left: GROUND-CTRL (System-2 Coordinator Brain)
-  const brainX = 18;
-  const brainW = Math.min(122, w * 0.24);
+  // Left: DEV-A · MACBOOK (Ground Control)
+  const brainX = 16;
+  const brainW = Math.min(134, w * 0.25);
   const brainH = 74;
   const brainY = Math.round(hubY - brainH / 2);
 
@@ -2557,17 +2557,17 @@ function mountRelayMesh({ ctx, w, h }: Env): LiveInstance | undefined {
   g.strokeRect(brainX + 1, brainY + 1, brainW - 2, brainH - 2);
   g.fillStyle = LIME;
   g.font = '9px "Departure Mono", monospace';
-  g.fillText('SYSTEM-2', brainX + 10, brainY + 18);
+  g.fillText('DEV-A · MACBOOK', brainX + 9, brainY + 18);
   g.fillStyle = CREAM;
   g.font = '10px "Departure Mono", monospace';
-  g.fillText('GROUND-CTRL', brainX + 10, brainY + 37);
+  g.fillText('GROUND-CTRL', brainX + 9, brainY + 37);
   g.fillStyle = 'rgba(238, 233, 220, 0.62)';
   g.font = '9px "Departure Mono", monospace';
-  g.fillText('ARCH · REVIEW', brainX + 10, brainY + 56);
+  g.fillText('WEB · FRONTEND', brainX + 9, brainY + 56);
 
-  // Center: Shared Tasks + Context Relay Hub
-  const midW = Math.min(92, w * 0.19);
-  const midH = 54;
+  // Center: Shared Tailnet Relay Hub
+  const midW = Math.min(98, w * 0.19);
+  const midH = 56;
   const midX = Math.round(hubX - midW / 2);
   const midY = Math.round(hubY - midH / 2);
 
@@ -2578,22 +2578,22 @@ function mountRelayMesh({ ctx, w, h }: Env): LiveInstance | undefined {
   g.strokeRect(midX + 1, midY + 1, midW - 2, midH - 2);
   g.fillStyle = CREAM;
   g.font = '9px "Departure Mono", monospace';
-  g.fillText('TASKS + CTX', midX + 9, midY + 20);
+  g.fillText('RELAY HUB', midX + 9, midY + 20);
   g.fillStyle = MAGENTA;
-  g.fillText('RELAY HUB', midX + 9, midY + 37);
+  g.fillText('TAILNET', midX + 9, midY + 38);
 
-  // Right: 3 isolated cross-repo / multi-host Hands worktrees
-  const rightW = Math.min(168, w * 0.34);
-  const rightX = w - rightW - 18;
+  // Right: Multi-machine & teammate nodes across hosts
+  const rightW = Math.min(182, w * 0.35);
+  const rightX = w - rightW - 16;
   const cardH = 56;
   const gap = 16;
   const totalH = cardH * 3 + gap * 2;
   const startY = Math.round(hubY - totalH / 2 + 8);
 
   const workers = [
-    { name: 'MAJOR-TOM', sub: 'REPO.API · BUILD', col: LIME, y: startY },
-    { name: 'NORA', sub: 'REPO.WEB · UI', col: MAGENTA, y: startY + cardH + gap },
-    { name: 'CLIO', sub: 'TARS · CI GUARD', col: BLUE, y: startY + (cardH + gap) * 2 },
+    { name: 'MAJOR-TOM', sub: 'DEV-B · LINUX · API', col: LIME, y: startY },
+    { name: 'WEB-REVIEW', sub: 'TEAMMATE · MACBOOK', col: MAGENTA, y: startY + cardH + gap },
+    { name: 'INFRA', sub: 'DEV-C · BUILD · DEPLOY', col: BLUE, y: startY + (cardH + gap) * 2 },
   ];
 
   // Orthogonal bus: Brain -> Hub

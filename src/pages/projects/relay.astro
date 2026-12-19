@@ -4,7 +4,6 @@ import { PROJECTS } from '@theornet/brand';
 import HomeHeader from '@components/home/HomeHeader.astro';
 import HomeRail from '@components/home/HomeRail.astro';
 import BrandSeal from '@components/home/BrandSeal.astro';
-import FramesScript from '@components/home/FramesScript.astro';
 import Search from '@components/Search.astro';
 import { getThemeBootScript } from '@/scripts/theme';
 
@@ -48,13 +47,13 @@ const mcpRows = [
     domain: 'Peer',
     write: 'peer_set',
     read: 'peer_observe',
-    desc: 'Persistent real names (milo, nora, soren), mutable roles, claimed_paths, read-only jj/git WORKSPACE_BUSY warnings, cross-repo discovery.',
+    desc: 'Persistent names (api, web, infra), mutable roles, claimed_paths, read-only jj/git worktree collision warnings, cross-repo discovery.',
   },
   {
     domain: 'Conversation',
     write: 'conversation_act',
     read: 'conversation_observe',
-    desc: 'Direct messages, multi-agent group chats (to: "nora,soren"), broadcasts, threaded asks with inline wait_ms & wakeups.',
+    desc: 'Direct messages, multi-agent group chats (to: "api,web"), broadcasts, threaded asks with inline wait_ms & wakeups.',
   },
   {
     domain: 'Task',
@@ -147,26 +146,20 @@ const mcpRows = [
           <div class="r-hero">
             <div class="r-badge-row">
               <span class="r-project-plate meta">
-                <BrandSeal project="relay" size={26} />
+                <BrandSeal project="relay" size={22} />
                 <b>relay</b>
               </span>
               <span class="r-ver-pill meta">
                 <i class="r-ver-dot" aria-hidden="true"></i>
                 v0.2.0 · rust · mit
               </span>
-              <FramesScript
-                text="lo notci cu klama"
-                meaning="the message travels"
-                size={15}
-                color={relayColor}
-              />
             </div>
 
             <h1><span>{HERO_TITLE}</span></h1>
 
             <p class="r-lede">
               <span class="r-lede-paper">
-                <strong>Not anymore.</strong> Relay turns isolated coding agents across Claude Code, Codex, Pi, Antigravity, Paseo, and T3 Code into one live mesh — real names, direct messages, group chats, shared tasks, and non-blocking builds with zero human copy-pasting.
+                <strong>Not anymore.</strong> Relay turns isolated coding agents across Claude Code, Codex, Pi, Antigravity, Paseo, and T3 Code into one live mesh across repos, machines, and whole teams — persistent names, direct messages, group chats, shared tasks, and non-blocking builds with zero human copy-pasting.
               </span>
             </p>
 
@@ -189,7 +182,7 @@ const mcpRows = [
               <span class="r-h-chip">pi</span>
               <span class="r-h-chip">antigravity</span>
               <span class="r-h-chip">paseo</span>
-              <span class="r-h-chip r-h-new">t3 code</span>
+              <span class="r-h-chip">t3 code</span>
             </div>
           </div>
 
@@ -219,7 +212,7 @@ const mcpRows = [
             <div class="r-card-kicker meta">01 · one live mesh</div>
             <h3>every harness in the same room</h3>
             <p>
-              Mix Claude Code, Codex, Pi, Antigravity, Paseo, and T3 Code across repos and machines. Peers pick persistent real names (<code>milo</code>, <code>nora</code>, <code>soren</code>), wear mutable roles, send direct messages, or spin up multi-agent group chats (<code>to: "nora,soren"</code>).
+              Mix Claude Code, Codex, Pi, Antigravity, Paseo, and T3 Code across repos and machines. Peers pick persistent names (<code>api</code>, <code>web</code>, <code>infra</code>), wear mutable roles, send direct messages, or spin up multi-agent group chats (<code>to: "api,web"</code>).
             </p>
           </article>
 
@@ -227,23 +220,23 @@ const mcpRows = [
             <div class="r-card-kicker meta">02 · zero human telephone</div>
             <h3>agents wake each other up</h3>
             <p>
-              Stop copy-pasting terminal output between tabs. Relay wakes idle peers when replies arrive or builds exit, keeps durable task boards and versioned context in sync across repos, and warns <code>WORKSPACE_BUSY</code> before two sessions clobber a <code>jj</code>/<code>git</code> worktree.
+              Stop copy-pasting terminal output between tabs. Relay wakes idle peers when replies arrive or builds exit, keeps durable task boards and versioned context in sync across repos, and warns before two sessions clobber a <code>jj</code>/<code>git</code> worktree.
             </p>
           </article>
 
           <article class="r-card">
-            <div class="r-card-kicker meta">03 · brain + hands</div>
-            <h3>think deep, delegate the grind</h3>
+            <div class="r-card-kicker meta">03 · across machines &amp; teams</div>
+            <h3>one hub for the whole team</h3>
             <p>
-              Keep a System-2 coordinator focused on architecture, tradeoffs, and review while delegating mechanical edits, test loops, and CI babysitting to fast, cheap sidekicks over Relay — each working cleanly in its own repo or worktree.
+              Point <code>relay node</code>s on different laptops, dev boxes, or a shared Tailnet at one <code>relay hub</code>. Your backend agent can ask a teammate’s frontend agent a question directly — sharing presence, threads, tasks, and architectural decisions across machines without anyone playing messenger.
             </p>
           </article>
 
           <article class="r-card">
-            <div class="r-card-kicker meta">04 · never deaf during builds</div>
-            <h3>commands never mute a peer</h3>
+            <div class="r-card-kicker meta">04 · async execution</div>
+            <h3>stay live while builds run</h3>
             <p>
-              Fast commands finish inline; slow builds and test suites automatically move to the background and wake the agent when they finish. If a peer sends an urgent question mid-build, it interrupts the wait immediately.
+              Long test suites, deploys, and CI watches run asynchronously in isolated process groups instead of freezing the agent loop. Agents keep answering peers mid-build and wake up the instant a check fails or passes.
             </p>
           </article>
         </div>
@@ -314,10 +307,10 @@ const mcpRows = [
             </div>
 
             <div class="r-band-copy">
-              <span class="r-band-kicker meta">03 · brain + hands cross-repo mesh</span>
+              <span class="r-band-kicker meta">03 · multi-machine &amp; team mesh</span>
               <h3>“Ground control to Major Tom.”</h3>
               <p>
-                A high-reasoning coordinator stays on architecture and code review while dispatching builds, refactors, and deploy checks across repos and hosts to fast sidekicks — backed by shared tasks, versioned context, and read-only <code>jj</code>/<code>git</code> collision guards.
+                Connect laptops, build servers, and teammates across a shared Tailnet or server. Agents on one developer’s machine coordinate API changes, deploys, and reviews directly with agents on another — backed by shared tasks, versioned context, and read-only <code>jj</code>/<code>git</code> collision guards.
               </p>
               <div class="r-roles">
                 <div class="r-role-row">
@@ -326,7 +319,7 @@ const mcpRows = [
                 </div>
                 <div class="r-role-row">
                   <strong>read-only worktree awareness</strong>
-                  <span>Detects overlapping active peers and warns <code>WORKSPACE_BUSY</code> with claimed paths — never switching branches behind an agent’s back.</span>
+                  <span>Detects overlapping active peers and warns before two sessions clobber a worktree — never switching branches behind an agent’s back.</span>
                 </div>
               </div>
             </div>

@@ -139,31 +139,33 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
   margin-bottom: 24px;
 }
 
-.r-project-plate {
+.r-project-plate,
+.r-ver-pill {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 5px 12px 4px 6px;
+  height: 36px;
   border: 2px solid var(--ink);
   background: var(--paper-light);
   box-shadow: var(--shadow-tactile-sm);
   color: var(--ink);
+  line-height: 1;
+}
+
+.r-project-plate {
+  gap: 9px;
+  padding: 0 12px 0 7px;
 }
 
 .r-project-plate b {
-  font-size: 15px;
+  font-size: 13px;
   letter-spacing: 0.05em;
 }
 
 .r-ver-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 9px 3px;
-  border: 1.5px solid var(--ink);
-  background: var(--paper-light);
-  color: var(--ink);
-  box-shadow: 2px 2px 0 var(--shadow-color);
+  gap: 7px;
+  padding: 0 12px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
 }
 
 .r-ver-dot {
@@ -237,11 +239,6 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
   background: var(--paper);
   border: 1px solid var(--theor-rule);
   color: var(--ink);
-}
-
-.r-harnesses .r-h-chip.r-h-new {
-  border-color: var(--ink);
-  background: var(--paper-light);
 }
 
 .r-specimen-cluster {
