@@ -63,7 +63,7 @@ body.relay-body {
 }
 
 .relay-body a.key.key-quiet:hover {
-  color: var(--accent-ink);
+  color: var(--ink);
 }
 
 .relay-body ::selection {
@@ -148,25 +148,21 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 16px;
+  gap: 12px 20px;
   margin-bottom: 24px;
 }
 
+/* Flat print: badges are information, not objects. */
 .r-project-plate,
 .r-ver-pill {
   display: inline-flex;
   align-items: center;
-  height: 36px;
-  border: 2px solid var(--ink);
-  background: var(--paper-light);
-  box-shadow: var(--shadow-tactile-sm);
   color: var(--ink);
   line-height: 1;
 }
 
 .r-project-plate {
   gap: 9px;
-  padding: 0 12px 0 7px;
 }
 
 .r-project-plate b {
@@ -176,7 +172,7 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
 
 .r-ver-pill {
   gap: 7px;
-  padding: 0 12px;
+  color: var(--muted);
   font-size: 13px;
   letter-spacing: 0.04em;
 }
@@ -231,7 +227,7 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 14px 16px;
+  gap: 14px 28px;
   margin-bottom: 28px;
 }
 
@@ -239,19 +235,23 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 10px;
+  gap: 6px 8px;
 }
 
 .r-harnesses .r-h-label {
   color: var(--muted);
-  margin-right: 4px;
+  margin-right: 6px;
 }
 
+/* Flat print chips separated by interpuncts. */
 .r-harnesses .r-h-chip {
-  padding: 2px 8px;
-  background: var(--paper);
-  border: 1px solid var(--theor-rule);
   color: var(--ink);
+}
+
+.r-harnesses .r-h-chip + .r-h-chip::before {
+  content: '·';
+  margin-right: 8px;
+  color: var(--muted);
 }
 
 .r-specimen-cluster {
@@ -299,14 +299,13 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
 .r-grid-4 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
+  gap: 44px 56px;
 }
 
+/* Open ground: a column under a rule, not a box. */
 .r-card {
-  padding: 22px 24px 24px;
-  border: 2px solid var(--ink);
-  background: var(--paper-light);
-  box-shadow: var(--shadow-tactile-md);
+  padding: 16px 0 0;
+  border-top: 2px solid var(--ink);
 }
 
 .r-card-kicker {
@@ -378,7 +377,8 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
   min-height: 318px;
   border: 2px solid var(--ink);
   background: #141114;
-  box-shadow: 8px 8px 0 var(--shadow-color);
+  --z: 8px;
+  box-shadow: var(--raise);
   overflow: hidden;
 }
 
@@ -457,7 +457,6 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
   overflow-x: auto;
   border: 2px solid var(--ink);
   background: var(--paper-light);
-  box-shadow: var(--shadow-tactile-md);
 }
 
 .r-table {
@@ -510,7 +509,6 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
   border: 2px solid var(--ink);
   border-left: 6px solid var(--relay-accent);
   background: var(--paper-light);
-  box-shadow: var(--shadow-tactile-md);
 }
 
 .r-agent-head {
@@ -564,7 +562,6 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
 .r-code-card {
   border: 2px solid var(--ink);
   background: var(--paper-light);
-  box-shadow: var(--shadow-tactile-sm);
   display: flex;
   flex-direction: column;
 }
@@ -583,33 +580,52 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
   color: var(--ink);
 }
 
+/* Secondary copy actions: underlined print links. */
 .r-copy-btn {
-  padding: 3px 9px 2px;
-  border: 1.5px solid var(--ink);
-  background: var(--paper-light);
+  padding: 2px 0;
+  border: 0;
+  background: none;
   color: var(--ink);
-  box-shadow: 2px 2px 0 var(--shadow-color);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
   cursor: pointer;
+}
+
+.r-copy-btn:hover {
+  text-decoration-thickness: 2px;
+}
+
+.r-copy-btn[data-copied="true"] {
+  color: var(--relay-accent);
+}
+
+/* The install view's one raised action. */
+.r-copy-btn.r-copy-primary {
+  padding: 7px 13px 6px;
+  border: 2px solid var(--ink);
+  background: var(--accent-fill);
+  color: var(--accent-ink);
+  text-decoration: none;
+  --z: 4px;
+  box-shadow: var(--raise);
   transition:
-    transform 60ms ease-out,
+    translate 60ms ease-out,
     box-shadow 60ms ease-out,
     background-color 60ms ease-out;
 }
 
-.r-copy-btn.r-copy-primary {
-  padding: 7px 13px 6px;
-  border-width: 2px;
-  background: var(--accent-fill);
-  color: var(--accent-ink);
-  box-shadow: var(--shadow-tactile-sm);
-}
-
-.r-copy-btn:hover,
-.r-copy-btn[data-copied="true"] {
+.r-copy-btn.r-copy-primary:hover,
+.r-copy-btn.r-copy-primary[data-copied="true"] {
   background: var(--accent-fill-hover);
   color: var(--accent-ink);
-  transform: translate(1px, 1px);
-  box-shadow: 1px 1px 0 var(--shadow-color);
+  --press: 0.5;
+  translate: var(--press-shift);
+}
+
+.r-copy-btn.r-copy-primary:active {
+  --press: 1;
+  translate: var(--press-shift);
 }
 
 .r-code-card pre {

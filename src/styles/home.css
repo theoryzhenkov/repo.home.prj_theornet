@@ -59,7 +59,7 @@ body.home-body {
 }
 
 .home-body a.key.key-quiet:hover {
-  color: var(--accent-ink);
+  color: var(--ink);
 }
 
 .home-body ::selection {
@@ -349,7 +349,7 @@ body.home-body {
   position: absolute;
   z-index: 7;
   transition:
-    transform 70ms ease-out,
+    translate 70ms ease-out,
     box-shadow 70ms ease-out,
     background-color 70ms ease-out,
     color 70ms ease-out;
@@ -358,8 +358,8 @@ body.home-body {
 .piece:hover figcaption {
   background: var(--accent-fill);
   color: var(--accent-ink);
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--shadow-color);
+  --press: 0.5;
+  translate: var(--press-shift);
 }
 
 /* Scattered, casually-tossed tactile tag cluster opposite each card's title plate */
@@ -385,11 +385,12 @@ body.home-body {
   color: var(--ink);
   font-size: 10px;
   line-height: 1.3;
-  box-shadow: 2px 2px 0 var(--shadow-color);
+  --z: 2px;
+  box-shadow: var(--raise);
   white-space: nowrap;
   transform: translate(var(--tx, 0px), var(--ty, 0px)) rotate(var(--rot, 0deg));
   transition:
-    transform 80ms ease-out,
+    translate 80ms ease-out,
     box-shadow 80ms ease-out;
 }
 
@@ -418,8 +419,8 @@ body.home-body {
 }
 
 .piece:hover .d-chip {
-  transform: translate(calc(var(--tx, 0px) + 1px), calc(var(--ty, 0px) + 1px)) rotate(var(--rot, 0deg));
-  box-shadow: 1px 1px 0 var(--shadow-color);
+  --press: 0.5;
+  translate: var(--press-shift);
 }
 
 .p-special {
@@ -430,7 +431,8 @@ body.home-body {
   rotate: -1.8deg;
   border: 2px solid var(--ink);
   background: #df3524;
-  box-shadow: 8px 8px 0 var(--shadow-color);
+  --z: 8px;
+  box-shadow: var(--raise);
 }
 
 .p-special figcaption {
@@ -468,7 +470,8 @@ body.home-body {
   left: 30vw;
   width: 336px;
   height: 410px;
-  box-shadow: 10px 10px 0 var(--shadow-color);
+  --z: 10px;
+  box-shadow: var(--raise);
 }
 
 .p-engrave figcaption {
@@ -529,7 +532,8 @@ body.home-body {
   rotate: -1.1deg;
   border: 2px solid var(--ink);
   background: #141114;
-  box-shadow: 8px 8px 0 var(--shadow-color);
+  --z: 8px;
+  box-shadow: var(--raise);
 }
 
 .p-relay figcaption {

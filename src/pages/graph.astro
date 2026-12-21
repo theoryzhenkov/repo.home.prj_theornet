@@ -375,11 +375,12 @@ const legendItems = edgeTypes.map(([type, style]) => {
     background-color: var(--paper-light);
     border: 2px solid var(--ink);
     border-radius: 0;
-    box-shadow: 3px 3px 0 var(--shadow-color);
+    --z: 3px;
+    box-shadow: var(--raise);
     cursor: pointer;
     -webkit-font-smoothing: none;
     transition:
-      transform 60ms ease-out,
+      translate 60ms ease-out,
       box-shadow 60ms ease-out,
       background-color 60ms ease-out,
       color 60ms ease-out;
@@ -389,15 +390,15 @@ const legendItems = edgeTypes.map(([type, style]) => {
   .graph-panel-action:hover {
     background-color: var(--accent-fill);
     color: var(--accent-ink);
-    transform: translate(1px, 1px);
-    box-shadow: 2px 2px 0 var(--shadow-color);
+    --press: 0.5;
+    translate: var(--press-shift);
   }
 
   .graph-flyout[open] > .graph-launcher {
     background-color: var(--accent-fill);
     color: var(--accent-ink);
-    transform: translate(1px, 1px);
-    box-shadow: 2px 2px 0 var(--shadow-color);
+    --press: 0.5;
+    translate: var(--press-shift);
   }
 
   .graph-panel {
@@ -409,7 +410,8 @@ const legendItems = edgeTypes.map(([type, style]) => {
     background-color: var(--paper-light);
     border: 2px solid var(--ink);
     border-radius: 0;
-    box-shadow: 4px 4px 0 var(--shadow-color);
+    --z: 4px;
+    box-shadow: var(--raise);
   }
 
   .graph-panel-relations {

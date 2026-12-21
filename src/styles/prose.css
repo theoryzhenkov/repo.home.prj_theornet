@@ -439,7 +439,8 @@
       max-width: 100%;
       width: fit-content;
       background-color: var(--paper-light);
-      box-shadow: var(--shadow-tactile-sm);
+      --z: 3px;
+      box-shadow: var(--raise);
     }
 
     & figure img {

@@ -1,0 +1,73 @@
+/* ---- Elevation ladder + plant light ----
+ *
+ * A raised object declares its elevation and uses the shared shadow:
+ *
+ *   .thing        { --z: 4px; box-shadow: var(--raise); }
+ *   .thing:hover  { --press: 0.5; translate: var(--press-shift); }
+ *   .thing:active { --press: 1;   translate: var(--press-shift); }
+ *
+ * The shadow is always a hard diagonal offset of length --z. Its corner comes
+ * from --lx / --ly (±1), set on group roots by scripts/light.ts so the shadow
+ * falls away from the nearest glowing life form; default is bottom-right.
+ * Pressing moves the object toward its own shadow by --press × --z.
+ *
+ * --z and --press are registered non-inheriting, so nested raised objects
+ * never pick up their parent's elevation; --lx / --ly inherit, so a collage
+ * piece and its tags share one light.
+ */
+
+@property --z {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --press {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --lx {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+@property --ly {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+/* Dark mode: shadows can't go darker than #141414 charcoal and still read, so
+   the slab is printed as a second warm-grey ink. #4a463d was too faint for the
+   corner flips; #5a5446 reads at every elevation. (A near-black slab with a
+   1px light rim was tried and lost: too thin at 2-4px elevations.) */
+:root[data-theme='dark'] {
+  --shadow-color: #5a5446;
+}
+
+/* Resolved per element (not at :root) so each object uses its own --z/--press
+   and its own inherited --lx/--ly. :where keeps specificity at zero. */
+:where(*, ::before, ::after) {
+  --cast-x: calc(var(--lx) * var(--z) * (1 - var(--press)));
+  --cast-y: calc(var(--ly) * var(--z) * (1 - var(--press)));
+  --raise: var(--cast-x) var(--cast-y) 0 0 var(--shadow-color);
+  --press-shift: calc(var(--lx) * var(--z) * var(--press)) calc(var(--ly) * var(--z) * var(--press));
+}
+
+/* Recessed: header controls sit pressed into the page. */
+:root {
+  --inset: inset 2px 2px 0 rgba(0, 0, 0, 0.22);
+}
+
+:root[data-theme='dark'] {
+  --inset: inset 2px 2px 0 rgba(0, 0, 0, 0.6);
+}
+
+/* Sim canvases render at cell resolution (a few backing px per cell) or 1x
+   DPR at most; upscale with hard edges instead of blur. */
+canvas[data-life] {
+  image-rendering: pixelated;
+}

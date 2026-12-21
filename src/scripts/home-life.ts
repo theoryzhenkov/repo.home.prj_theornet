@@ -1,4 +1,5 @@
 import { COLORS, markByName, type Glyph } from '@theornet/brand';
+import { startLighting } from './light';
 
 const INK = COLORS.ink;
 const PAPER = COLORS.paper;
@@ -52,6 +53,59 @@ interface Env {
 
 interface LiveInstance {
   frame?: (t: number, pointer: Pointer) => void;
+  /**
+   * Light sources this sim emits right now, as flat [x, y, x, y, ...] pairs in
+   * canvas-local CSS pixels. Only glowing things publish: flowers, particles,
+   * charges. Stems, lichen and machinery bodies never do. Polled by
+   * ./light.ts every ~1.5 s, so keep it cheap and keep positions stable.
+   */
+  lights?: () => readonly number[];
+}
+
+// Pre-rendered Bayer-dithered halo sprites (1 sprite pixel = 1 sim cell).
+// Glow is drawn per light point inside each sim. No CSS/SVG filters on canvases.
+const haloCache = new Map<string, HTMLCanvasElement>();
+
+function haloSprite(color: string, radius: number, strength: number): HTMLCanvasElement {
+  const key = `${color}:${radius}:${strength}`;
+  const cached = haloCache.get(key);
+  if (cached) return cached;
+  const size = radius * 2 + 1;
+  const sprite = document.createElement('canvas');
+  sprite.width = size;
+  sprite.height = size;
+  const g = sprite.getContext('2d');
+  if (g) {
+    g.fillStyle = color;
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const d = Math.hypot(x - radius, y - radius) / (radius + 0.5);
+        if (d >= 1) continue;
+        const density = (1 - d) ** 1.7 * strength;
+        if (density > (BAYER[(y & 7) * 8 + (x & 7)]! + 0.5) / 64) g.fillRect(x, y, 1, 1);
+      }
+    }
+  }
+  haloCache.set(key, sprite);
+  return sprite;
+}
+
+/** Stamp a halo centred on cell (cx, cy). Caller sets globalAlpha. */
+function drawHalo(
+  ctx: CanvasRenderingContext2D,
+  sprite: HTMLCanvasElement,
+  cx: number,
+  cy: number,
+  px: number,
+) {
+  const radius = (sprite.width - 1) / 2;
+  ctx.drawImage(
+    sprite,
+    (Math.round(cx) - radius) * px,
+    (Math.round(cy) - radius) * px,
+    sprite.width * px,
+    sprite.height * px,
+  );
 }
 
 function hash(str: string): number {
@@ -217,10 +271,15 @@ function mountBlob(
   const amberGain = dark ? 0.88 : 0.72;
 
   let tick = 0;
-  const draw = (t: number) => {
+  // `parity` interlaces the expensive noise pass: each redraw recomputes only
+  // every other row. The drift is ~0.03 units/s, so the half-frame lag is
+  // invisible and the hero lichen costs half the CPU. Omit for a full pass.
+  const draw = (t: number, parity?: number) => {
     const d = image.data;
     const drift = t * 0.03;
-    for (let y = 0; y < rows; y++) {
+    const y0 = parity ?? 0;
+    const yStep = parity === undefined ? 1 : 2;
+    for (let y = y0; y < rows; y += yStep) {
       for (let x = 0; x < cols; x++) {
         const idx = y * cols + x;
         const i = idx * 4;
@@ -286,7 +345,7 @@ function mountBlob(
   if (cols * rows < 2500) return undefined;
   return {
     frame(t) {
-      if (tick++ % 4 === 0) draw(t);
+      if (tick++ % 4 === 0) draw(t, (tick >> 2) & 1);
     },
   };
 }
@@ -443,6 +502,9 @@ function mountVine({ ctx, w, h, seed }: Env, planName: string): LiveInstance | u
 
   const cmds: number[] = [];
   const motes: SporeMote[] = [];
+  // Light-emitting organs (lantern pods, halo blooms). `at` = paint-command index,
+  // so a glow only switches on once the growth animation has actually drawn it.
+  const glows: { x: number; y: number; c: number; at: number }[] = [];
 
   const put = (x: number, y: number, c: number) => {
     const ix = Math.round(x);
@@ -500,6 +562,7 @@ function mountVine({ ctx, w, h, seed }: Env, planName: string): LiveInstance | u
     put(bx, by + 1, sacColor);
     put(bx + 1, by + 1, sacColor);
     put(bx, by + 2, sacColor === 5 ? 4 : 7);
+    if (bx >= 0 && by >= 0 && bx < cols && by < rows) glows.push({ x: bx, y: by + 1, c: sacColor, at: cmds.length / 3 });
 
     if (r() < 0.55) {
       motes.push({
@@ -532,6 +595,7 @@ function mountVine({ ctx, w, h, seed }: Env, planName: string): LiveInstance | u
       ];
       for (const [rx, ry] of ring) put(cx + rx, cy + ry, ringColor);
       put(cx, cy, coreColor);
+      if (cx >= 0 && cy >= 0 && cx < cols && cy < rows) glows.push({ x: cx, y: cy, c: ringColor, at: cmds.length / 3 });
       // Spawn 2 gently drifting alien spore motes past the ring
       for (let m = 0; m < 2; m++) {
         const ma = angle + (m === 0 ? -0.55 : 0.55) + (r() - 0.5) * 0.4;
@@ -734,21 +798,46 @@ function mountVine({ ctx, w, h, seed }: Env, planName: string): LiveInstance | u
 
   const total = cmds.length / 3;
   let shown = 0;
+  const glowAlpha = dark ? 0.72 : 0.5;
+  const bloomHalos = glows.map((g) => haloSprite(PALETTE[g.c]!, 6, dark ? 0.6 : 0.42));
+  const moteHalos = motes.map((m) => haloSprite(PALETTE[m.colorIdx]!, 2, dark ? 0.7 : 0.5));
   const blit = (t: number) => {
     ctx.clearRect(0, 0, w, h);
     ctx.imageSmoothingEnabled = false;
+
+    // Halos sit under the plant so stems and petals stay crisp on top.
+    for (let i = 0; i < glows.length; i++) {
+      const g = glows[i]!;
+      if (g.at > shown) continue;
+      ctx.globalAlpha = glowAlpha * (0.78 + 0.22 * Math.sin(t * 0.9 + i * 1.7));
+      drawHalo(ctx, bloomHalos[i]!, g.x, g.y, px);
+    }
+    ctx.globalAlpha = 1;
     ctx.drawImage(buffer, 0, 0, cols * px, rows * px);
 
     // Draw gently drifting bioluminescent spore motes around finished blooms
     if (shown >= total * 0.92 && motes.length > 0) {
-      for (const mote of motes) {
+      for (let i = 0; i < motes.length; i++) {
+        const mote = motes[i]!;
         const mx = Math.round(mote.x + Math.sin(t * mote.speed + mote.phase) * mote.ampX);
         const my = Math.round(mote.y + Math.cos(t * mote.speed * 0.8 + mote.phase) * mote.ampY);
         if (mx < 1 || my < 1 || mx >= cols - 1 || my >= rows - 1) continue;
+        ctx.globalAlpha = glowAlpha * 0.6;
+        drawHalo(ctx, moteHalos[i]!, mx, my, px);
+        ctx.globalAlpha = 1;
         ctx.fillStyle = PALETTE[mote.colorIdx]!;
         ctx.fillRect(mx * px, my * px, px, px);
       }
     }
+  };
+
+  const lightPts: number[] = [];
+  const lights = () => {
+    lightPts.length = 0;
+    for (const g of glows) {
+      if (g.at <= shown) lightPts.push((g.x + 0.5) * px, (g.y + 0.5) * px);
+    }
+    return lightPts;
   };
 
   const paint = (target: number, t: number) => {
@@ -766,6 +855,7 @@ function mountVine({ ctx, w, h, seed }: Env, planName: string): LiveInstance | u
   let grown = 0;
   paint(total * 0.84, 0);
   return {
+    lights,
     frame(t) {
       grown += Math.min(0.5, t - (last ?? t));
       last = t;
@@ -822,6 +912,8 @@ function mountXeno({ ctx, w, h, seed }: Env, species: string): LiveInstance | un
 
   const motes: SporeMote[] = [];
   const pulses: PathPulse[] = [];
+  // Light-emitting organs: radiolarian nuclei, crown spores, cupule pearls.
+  const glows: { x: number; y: number; c: number }[] = [];
 
   if (species === 'epiphyte') {
     // Symbiotic calcified bryozoan / radiolarian epiphyte emerging out of the right cobalt lichen:
@@ -878,6 +970,7 @@ function mountXeno({ ctx, w, h, seed }: Env, species: string): LiveInstance | un
         }
       }
       // Suspended bioluminescent nucleus inside the perforated cage
+      glows.push({ x: cx, y: cy, c: coreCol });
       put(cx, cy, 7);
       put(cx - 1, cy, coreCol);
       put(cx + 1, cy, coreCol);
@@ -991,6 +1084,7 @@ function mountXeno({ ctx, w, h, seed }: Env, species: string): LiveInstance | un
           put(rx, ry, col);
         }
       }
+      glows.push({ x: cx + Math.cos(baseAngle) * 6, y: cy + Math.sin(baseAngle) * 6, c: accent });
       motes.push({
         x: cx + Math.cos(baseAngle) * 10,
         y: cy + Math.sin(baseAngle) * 10,
@@ -1104,6 +1198,7 @@ function mountXeno({ ctx, w, h, seed }: Env, species: string): LiveInstance | un
       // Nestled luminous spore pearls resting inside the goblet mouth
       const px0 = cx + cos * 3.1;
       const py0 = cy + sin * 3.1;
+      glows.push({ x: px0, y: py0, c: pearlCol });
       put(px0, py0, 7);
       put(px0 + nx, py0 + ny, pearlCol);
       put(px0 - nx, py0 - ny, pearlCol);
@@ -1288,9 +1383,20 @@ function mountXeno({ ctx, w, h, seed }: Env, species: string): LiveInstance | un
     }
   }
 
+  const glowAlpha = dark ? 0.72 : 0.5;
+  const organHalos = glows.map((g) => haloSprite(PALETTE[g.c]!, 6, dark ? 0.6 : 0.42));
+  const moteHalos = motes.map((m) => haloSprite(PALETTE[m.colorIdx]!, 2, dark ? 0.7 : 0.5));
+  const lightPts = glows.flatMap((g) => [(Math.round(g.x) + 0.5) * px, (Math.round(g.y) + 0.5) * px]);
+
   const blit = (t: number) => {
     ctx.clearRect(0, 0, w, h);
     ctx.imageSmoothingEnabled = false;
+    for (let i = 0; i < glows.length; i++) {
+      const g = glows[i]!;
+      ctx.globalAlpha = glowAlpha * (0.78 + 0.22 * Math.sin(t * 0.9 + i * 1.7));
+      drawHalo(ctx, organHalos[i]!, g.x, g.y, px);
+    }
+    ctx.globalAlpha = 1;
     ctx.drawImage(buffer, 0, 0, cols * px, rows * px);
 
     // Live cytoplasmic / neural signal packets streaming along grown stolon/hyphal paths
@@ -1309,10 +1415,14 @@ function mountXeno({ ctx, w, h, seed }: Env, species: string): LiveInstance | un
       }
     }
 
-    for (const mote of motes) {
+    for (let i = 0; i < motes.length; i++) {
+      const mote = motes[i]!;
       const mx = Math.round(mote.x + Math.sin(t * mote.speed + mote.phase) * mote.ampX);
       const my = Math.round(mote.y + Math.cos(t * mote.speed * 0.85 + mote.phase) * mote.ampY);
       if (mx < 1 || my < 1 || mx >= cols - 1 || my >= rows - 1) continue;
+      ctx.globalAlpha = glowAlpha * 0.6;
+      drawHalo(ctx, moteHalos[i]!, mx, my, px);
+      ctx.globalAlpha = 1;
       ctx.fillStyle = PALETTE[mote.colorIdx]!;
       ctx.fillRect(mx * px, my * px, px, px);
     }
@@ -1320,6 +1430,7 @@ function mountXeno({ ctx, w, h, seed }: Env, species: string): LiveInstance | un
 
   blit(0);
   return {
+    lights: () => lightPts,
     frame(t) {
       blit(t);
     },
@@ -1927,7 +2038,25 @@ function mountSpecimen({ ctx, w, h, canvas }: Env): LiveInstance | undefined {
     ready = true;
     draw();
   };
-  img.src = data.src || '/images/fern-specimen.jpg';
+  // The photo is only sampled down to cols x rows, so a small greyscale AVIF
+  // (WebP fallback) is plenty. Fetch it only when the piece nears the viewport.
+  const srcBase = (data.src || '/images/fern-specimen').replace(/\.(jpe?g|png|webp|avif)$/, '');
+  const load = () => {
+    img.onerror = () => {
+      img.onerror = null;
+      img.src = `${srcBase}.webp`;
+    };
+    img.src = `${srcBase}.avif`;
+  };
+  const near = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      near.disconnect();
+      load();
+    },
+    { rootMargin: '600px 0px' },
+  );
+  near.observe(canvas);
 
   return {
     frame() {
@@ -2775,7 +2904,408 @@ function mountRelayMesh({ ctx, w, h }: Env): LiveInstance | undefined {
   };
 }
 
+// ---- 11. Alien relay machinery (Relay hero) ----
+//
+// A real integrate-and-fire network, drawn as etched hardware rather than plants.
+// Charge nodes are capacitors fed by a slow trickle current; at threshold they
+// discharge and launch sparks down every connected trace. A spark that arrives
+// adds charge to the far node and can cascade. Some traces are gated by relays:
+// an electromechanical switch whose armature toggles every time its control node
+// fires, so the gated path is only live half the time. Coils are inductors wound
+// on long traces. Charged nodes and sparks glow; nodes are the light sources
+// (fixed positions), sparks are too fast to steer shadows without flicker.
+
+interface MachineNode {
+  x: number;
+  y: number;
+  rad: number;
+  q: number;
+  rate: number;
+  refractory: number;
+  flash: number;
+  edges: number[];
+}
+
+interface MachineEdge {
+  a: number;
+  b: number;
+  pts: [number, number][];
+  relay: { x: number; y: number; dir: number; closed: boolean; node: number } | null;
+}
+
+interface Spark {
+  edge: number;
+  forward: boolean;
+  pos: number;
+  speed: number;
+}
+
+function mountMachine({ ctx, w, h, seed }: Env): LiveInstance | undefined {
+  const px = 3;
+  const cols = Math.ceil(w / px);
+  const rows = Math.ceil(h / px);
+  const r = rng(`machine:${seed}`);
+  const n = noise(`machine:${seed}`);
+  const dark = isDarkTheme();
+
+  const MAG = '#c41e68';
+  const C = {
+    substrate: MAG,
+    under: dark ? '#2b0a1a' : '#7a1142',
+    trace: MAG,
+    bright: dark ? '#ef5c9c' : '#9e1452',
+    hot: dark ? '#ff7db5' : '#e2337f',
+    core: dark ? '#ffe0ee' : '#fff4f8',
+    metal: dark ? '#eee9dc' : '#141414',
+  };
+
+  const buffer = document.createElement('canvas');
+  buffer.width = cols;
+  buffer.height = rows;
+  const g = buffer.getContext('2d');
+  if (!g) return undefined;
+  const dot = (x: number, y: number, color: string) => {
+    const ix = Math.round(x);
+    const iy = Math.round(y);
+    if (ix < 0 || iy < 0 || ix >= cols || iy >= rows) return;
+    g.fillStyle = color;
+    g.fillRect(ix, iy, 1, 1);
+  };
+
+  // Envelope: the same organic silhouette the lichen used, so the hero composition holds.
+  const aspect = w / Math.max(1, h);
+  const inside = (x: number, y: number) => {
+    const nx = (x / cols - 0.7) / 0.6;
+    const ny = (y / rows - 0.5) / 0.44;
+    const edge = fbm(n, (x / cols) * 3.1 * aspect + 31, (y / rows) * 3.1 + 7, 3);
+    return clamp((1 - Math.hypot(nx, ny) - (0.5 - edge) * 1.3) * 2.6);
+  };
+
+  // 1. Etched substrate: sparse ordered-dither plate, denser along noise ridges.
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const k = inside(x, y);
+      if (k <= 0) continue;
+      const raw = fbm(n, x * 0.03, y * 0.03, 3);
+      const ridge = 1 - Math.abs(2 * raw - 1);
+      const density = k * (0.1 + ridge * ridge * 0.34);
+      if (density > (BAYER[(y & 7) * 8 + (x & 7)]! + 0.5) / 64) dot(x, y, C.substrate);
+    }
+  }
+
+  // 2. Charge nodes: Poisson-disc samples inside the envelope.
+  const nodes: MachineNode[] = [];
+  const minGap = Math.max(18, Math.min(cols, rows) * 0.17);
+  for (let attempt = 0; attempt < 900 && nodes.length < 16; attempt++) {
+    const x = Math.round(cols * (0.12 + r() * 0.86));
+    const y = Math.round(rows * (0.08 + r() * 0.84));
+    if (inside(x, y) < 0.55) continue;
+    if (nodes.some((o) => Math.hypot(o.x - x, o.y - y) < minGap)) continue;
+    nodes.push({
+      x,
+      y,
+      rad: r() < 0.3 ? 4 : 3,
+      q: r() * 0.9,
+      rate: 0.05 + r() * 0.07,
+      refractory: 0,
+      flash: 0,
+      edges: [],
+    });
+  }
+  if (nodes.length < 3) return undefined;
+
+  // 3. Traces: each node wires to its two nearest neighbours, routed octilinear
+  // through a noise-displaced waypoint so the wiring looks grown, not gridded.
+  const edges: MachineEdge[] = [];
+  const linked = new Set<string>();
+  const route = (x0: number, y0: number, x1: number, y1: number, diagFirst: boolean) => {
+    const pts: [number, number][] = [];
+    let x = x0;
+    let y = y0;
+    const dx = x1 - x0;
+    const dy = y1 - y0;
+    const sx = Math.sign(dx);
+    const sy = Math.sign(dy);
+    const diag = Math.min(Math.abs(dx), Math.abs(dy));
+    const straight = Math.max(Math.abs(dx), Math.abs(dy)) - diag;
+    const horiz = Math.abs(dx) > Math.abs(dy);
+    const runDiag = () => {
+      for (let i = 0; i < diag; i++) pts.push([(x += sx), (y += sy)]);
+    };
+    const runStraight = () => {
+      for (let i = 0; i < straight; i++) pts.push(horiz ? [(x += sx), y] : [x, (y += sy)]);
+    };
+    if (diagFirst) {
+      runDiag();
+      runStraight();
+    } else {
+      runStraight();
+      runDiag();
+    }
+    return pts;
+  };
+
+  nodes.forEach((a, ai) => {
+    const near = nodes
+      .map((b, bi) => ({ bi, d: Math.hypot(b.x - a.x, b.y - a.y) }))
+      .filter((o) => o.bi !== ai)
+      .sort((p, q) => p.d - q.d)
+      .slice(0, 2);
+    for (const { bi, d } of near) {
+      const key = ai < bi ? `${ai}:${bi}` : `${bi}:${ai}`;
+      if (linked.has(key) || d > minGap * 2.6) continue;
+      linked.add(key);
+      const b = nodes[bi]!;
+      const mx = (a.x + b.x) / 2;
+      const my = (a.y + b.y) / 2;
+      const sway = (n(mx * 0.05, my * 0.05) - 0.5) * d * 0.5;
+      const wx = Math.round(mx - ((b.y - a.y) / d) * sway);
+      const wy = Math.round(my + ((b.x - a.x) / d) * sway);
+      const pts = [
+        [a.x, a.y] as [number, number],
+        ...route(a.x, a.y, wx, wy, r() < 0.5),
+        ...route(wx, wy, b.x, b.y, r() < 0.5),
+      ];
+      edges.push({ a: ai, b: bi, pts, relay: null });
+      a.edges.push(edges.length - 1);
+      b.edges.push(edges.length - 1);
+    }
+  });
+
+  // Draw traces with a dark underside so they read on cream and charcoal alike.
+  for (const e of edges) {
+    for (const [x, y] of e.pts) dot(x + 1, y + 1, C.under);
+  }
+  for (const e of edges) {
+    for (const [x, y] of e.pts) dot(x, y, C.trace);
+  }
+
+  // 4. Coils: inductors wound on the straightest long run of some traces.
+  for (const e of edges) {
+    if (e.pts.length < 34 || r() < 0.45) continue;
+    let best = -1;
+    let bestLen = 0;
+    for (let i = 1, run = 0; i < e.pts.length; i++) {
+      const [ax, ay] = e.pts[i - 1]!;
+      const [bx, by] = e.pts[i]!;
+      run = ax === bx || ay === by ? run + 1 : 0;
+      if (run > bestLen) {
+        bestLen = run;
+        best = i;
+      }
+    }
+    if (bestLen < 14) continue;
+    const turns = Math.min(7, Math.floor((bestLen - 4) / 2));
+    const start = best - bestLen + Math.floor((bestLen - turns * 2) / 2);
+    const horiz = e.pts[start]![1] === e.pts[start + 1]![1];
+    const span = 3;
+    for (let k = 0; k < turns * 2; k++) {
+      const [cx, cy] = e.pts[start + k]!;
+      for (let s = -span; s <= span; s++) {
+        // Front windings bright, back windings dark: a helix seen side-on.
+        const front = k % 2 === 0;
+        const lean = front ? (s > 0 ? 1 : 0) : 0;
+        const x = horiz ? cx + lean : cx + s;
+        const y = horiz ? cy + s : cy + lean;
+        dot(x, y, front ? C.bright : C.under);
+      }
+    }
+  }
+
+  // 5. Relays on a few edges: housing + a two-position armature, driven by the
+  // nearer endpoint (its control coil). Only closed relays pass sparks.
+  const relayEdges = edges.filter((e) => e.pts.length > 24).sort(() => r() - 0.5).slice(0, 3);
+  for (const e of relayEdges) {
+    const mid = e.pts[Math.floor(e.pts.length / 2)]!;
+    const [ax, ay] = e.pts[Math.floor(e.pts.length / 2) - 2]!;
+    e.relay = {
+      x: mid[0],
+      y: mid[1],
+      dir: Math.atan2(mid[1] - ay, mid[0] - ax),
+      closed: r() < 0.5,
+      node: e.a,
+    };
+    // Housing: a 9x7 frame straddling the trace, with a cleared gap for the contacts.
+    for (let dy = -3; dy <= 3; dy++) {
+      for (let dx = -4; dx <= 4; dx++) {
+        const edge = Math.abs(dx) === 4 || Math.abs(dy) === 3;
+        const ix = mid[0] + dx;
+        const iy = mid[1] + dy;
+        if (ix < 0 || iy < 0 || ix >= cols || iy >= rows) continue;
+        g.clearRect(ix, iy, 1, 1);
+        if (edge) dot(ix, iy, (dx + dy) % 2 === 0 ? C.bright : C.trace);
+      }
+    }
+  }
+
+  // 6. Node bodies: hollow etched rings (filled live with charge each frame).
+  for (const node of nodes) {
+    const R = node.rad;
+    for (let dy = -R - 1; dy <= R + 1; dy++) {
+      for (let dx = -R - 1; dx <= R + 1; dx++) {
+        const d = Math.hypot(dx, dy);
+        if (d <= R + 0.5) {
+          const ix = node.x + dx;
+          const iy = node.y + dy;
+          if (ix >= 0 && iy >= 0 && ix < cols && iy < rows) g.clearRect(ix, iy, 1, 1);
+        }
+        if (Math.abs(d - (R + 0.6)) < 0.55) dot(node.x + dx + 1, node.y + dy + 1, C.under);
+        if (Math.abs(d - R) < 0.55) dot(node.x + dx, node.y + dy, dy < 0 ? C.bright : C.trace);
+      }
+    }
+  }
+
+  const sparks: Spark[] = [];
+  const fire = (ni: number) => {
+    const node = nodes[ni]!;
+    node.q = 0;
+    node.refractory = 0.7;
+    node.flash = 0.35;
+    for (const ei of node.edges) {
+      const e = edges[ei]!;
+      if (e.relay && e.relay.node === ni) e.relay.closed = !e.relay.closed;
+      if (e.relay && !e.relay.closed) continue;
+      sparks.push({ edge: ei, forward: e.a === ni, pos: 0, speed: 34 + r() * 16 });
+    }
+  };
+
+  const nodeHalo = haloSprite(C.hot, 7, dark ? 0.62 : 0.4);
+  const sparkHalo = haloSprite(C.hot, 3, dark ? 0.75 : 0.5);
+  const glowAlpha = dark ? 0.8 : 0.55;
+
+  const draw = () => {
+    ctx.clearRect(0, 0, w, h);
+    ctx.imageSmoothingEnabled = false;
+
+    // Halos under the hardware, scaled by stored charge.
+    for (const node of nodes) {
+      const level = node.flash > 0 ? 1 : node.q;
+      if (level < 0.25) continue;
+      ctx.globalAlpha = glowAlpha * level;
+      drawHalo(ctx, nodeHalo, node.x, node.y, px);
+    }
+    ctx.globalAlpha = 1;
+    ctx.drawImage(buffer, 0, 0, cols * px, rows * px);
+
+    // Charge fill: ordered-dither density = q, white-hot core on discharge.
+    for (const node of nodes) {
+      const R = node.rad - 1;
+      for (let dy = -R; dy <= R; dy++) {
+        for (let dx = -R; dx <= R; dx++) {
+          if (dx * dx + dy * dy > R * R + 0.5) continue;
+          const x = node.x + dx;
+          const y = node.y + dy;
+          if (node.flash > 0) {
+            ctx.fillStyle = dx * dx + dy * dy <= 2 ? C.core : C.hot;
+          } else if (node.q > (BAYER[(y & 7) * 8 + (x & 7)]! + 0.5) / 64) {
+            ctx.fillStyle = node.q > 0.8 && dx === 0 && dy === 0 ? C.core : C.hot;
+          } else {
+            continue;
+          }
+          ctx.fillRect(x * px, y * px, px, px);
+        }
+      }
+    }
+
+    // Relay armatures: closed = contact bar along the trace, open = lifted 45°.
+    for (const e of edges) {
+      const relay = e.relay;
+      if (!relay) continue;
+      const a = relay.closed ? relay.dir : relay.dir - Math.PI / 4;
+      ctx.fillStyle = C.metal;
+      for (let s = -3; s <= 2; s++) {
+        const x = Math.round(relay.x + Math.cos(a) * s);
+        const y = Math.round(relay.y + Math.sin(a) * s);
+        ctx.fillRect(x * px, y * px, px, px);
+      }
+      ctx.fillStyle = relay.closed ? C.hot : C.under;
+      ctx.fillRect(Math.round(relay.x + Math.cos(relay.dir) * 3) * px, Math.round(relay.y + Math.sin(relay.dir) * 3) * px, px, px);
+    }
+
+    // Sparks: hot head with a short cooling tail.
+    for (const s of sparks) {
+      const pts = edges[s.edge]!.pts;
+      const head = Math.floor(s.pos);
+      for (let k = 0; k < 5; k++) {
+        const i = head - k;
+        if (i < 0 || i >= pts.length) continue;
+        const [x, y] = pts[s.forward ? i : pts.length - 1 - i]!;
+        if (k === 0) {
+          ctx.globalAlpha = glowAlpha * 0.7;
+          drawHalo(ctx, sparkHalo, x, y, px);
+          ctx.globalAlpha = 1;
+        }
+        ctx.fillStyle = k === 0 ? C.core : k < 3 ? C.hot : C.bright;
+        ctx.fillRect(x * px, y * px, px, px);
+      }
+    }
+  };
+
+  let last: number | null = null;
+  const step = (t: number, pointer: Pointer) => {
+    const dt = Math.min(0.2, t - (last ?? t));
+    last = t;
+    const pcx = pointer.x / px;
+    const pcy = pointer.y / px;
+    for (let i = 0; i < nodes.length; i++) {
+      const node = nodes[i]!;
+      node.flash = Math.max(0, node.flash - dt);
+      node.refractory = Math.max(0, node.refractory - dt);
+      // Pointer proximity acts like an extra charging current.
+      const near = Math.hypot(node.x - pcx, node.y - pcy) < 26 ? 0.45 : 0;
+      node.q += (node.rate + near) * dt;
+      if (node.q >= 1) fire(i);
+    }
+    for (let k = sparks.length - 1; k >= 0; k--) {
+      const s = sparks[k]!;
+      s.pos += s.speed * dt;
+      const e = edges[s.edge]!;
+      if (s.pos >= e.pts.length + 4) {
+        sparks.splice(k, 1);
+        const target = nodes[s.forward ? e.b : e.a]!;
+        if (target.refractory <= 0) target.q += 0.34;
+      }
+    }
+    if (sparks.length > 40) sparks.splice(0, sparks.length - 40);
+  };
+
+  const lightPts = nodes.flatMap((node) => [(node.x + 0.5) * px, (node.y + 0.5) * px]);
+
+  draw();
+  return {
+    lights: () => lightPts,
+    frame(t, pointer) {
+      step(t, pointer);
+      draw();
+    },
+  };
+}
+
 // ---- Bootstrapping, Parallax, Regrow & SIM Switch ----
+
+/**
+ * Cell size (CSS px) for sims that are pure cell grids. Their backing store is
+ * a couple of pixels per cell and CSS upscales it with `image-rendering:
+ * pixelated`, so the picture is identical at a fraction of the memory.
+ * 0 = not a cell sim.
+ */
+const ACCEL_MIN_SIDE = 256;
+const CELL_BACKING_PX = 2;
+
+function cellPxFor(canvas: HTMLCanvasElement): number {
+  const data = canvas.dataset;
+  switch (data.life) {
+    case 'blob':
+      return (BLOB_FORMS[data.form || 'mass'] ?? BLOB_FORMS.mass!).px;
+    case 'vine':
+      return (VINE_PLANS[data.plan || 'stage'] ?? VINE_PLANS.stage!).px;
+    case 'xeno':
+    case 'machine':
+      return 3;
+    default:
+      return 0;
+  }
+}
 
 function fitCanvas(canvas: HTMLCanvasElement): {
   ctx: CanvasRenderingContext2D;
@@ -2786,13 +3316,27 @@ function fitCanvas(canvas: HTMLCanvasElement): {
   const w = canvas.clientWidth;
   const h = canvas.clientHeight;
   if (!w || !h) return null;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = Math.round(w * dpr);
-  canvas.height = Math.round(h * dpr);
+  const cell = cellPxFor(canvas);
+  // Cell sims: k backing pixels per cell. Everything else: 1x DPR at most;
+  // the pixel aesthetic survives the CSS upscale and memory drops 4x on Retina.
+  // Measured: with 1 px per cell, home-page sim CPU roughly doubled (Chrome
+  // appears to drop small or short 2D canvases off the GPU path). 2 px per
+  // cell, raised toward 1x until both sides reach ACCEL_MIN_SIDE, restores it
+  // while keeping backing memory ~10x below the old 2x-DPR canvases.
+  let k = Math.min(cell, CELL_BACKING_PX);
+  if (cell > 0) {
+    const cols = Math.ceil(w / cell);
+    const rows = Math.ceil(h / cell);
+    while (k < cell && Math.min(cols, rows) * k < ACCEL_MIN_SIDE) k++;
+  }
+  const scale = cell > 0 ? k / cell : 1;
+  canvas.width = cell > 0 ? Math.ceil(w / cell) * k : Math.round(w);
+  canvas.height = cell > 0 ? Math.ceil(h / cell) * k : Math.round(h);
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  return { ctx, w, h, dpr };
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.imageSmoothingEnabled = false;
+  return { ctx, w, h, dpr: 1 };
 }
 
 function resolveLiveCobalt(): string {
@@ -2831,6 +3375,8 @@ function createInstance(env: Env): LiveInstance | undefined {
       return mountRelayWorkflow(env);
     case 'relay-mesh':
       return mountRelayMesh(env);
+    case 'machine':
+      return mountMachine(env);
     default:
       return undefined;
   }
@@ -2933,27 +3479,82 @@ export function initHomeLife() {
     });
   };
 
+  // Frame budget: ~14 fps on desktop, half that on touch devices or a low,
+  // discharging battery. The loop sleeps entirely while the SIM switch is off.
+  const coarse = window.matchMedia('(pointer: coarse)').matches;
+  let lowPower = false;
+  const nav = navigator as Navigator & {
+    getBattery?: () => Promise<EventTarget & { charging: boolean; level: number }>;
+  };
+  nav.getBattery?.()
+    .then((battery) => {
+      const update = () => {
+        lowPower = !battery.charging && battery.level <= 0.2;
+      };
+      update();
+      battery.addEventListener('levelchange', update);
+      battery.addEventListener('chargingchange', update);
+    })
+    .catch(() => {});
+  const baseInterval = () => (coarse || lowPower ? 140 : 70);
+
+  let looping = false;
+  let last = 0;
+  let interval = baseInterval();
+  const loop = (now: number) => {
+    if (paused) {
+      looping = false;
+      return;
+    }
+    if (now - last > interval) {
+      last = now;
+      const started = performance.now();
+      // Opt-in profiling for perf harnesses: set window.__simProfile = {} first.
+      const profile = (window as Window & { __simProfile?: Record<string, number> }).__simProfile;
+      for (const [canvas, state] of live) {
+        if (!state.visible || !state.instance.frame) continue;
+        const t0 = profile ? performance.now() : 0;
+        const rect = canvas.getBoundingClientRect();
+        state.instance.frame(now / 1000, {
+          x: pointer.x - rect.left,
+          y: pointer.y - rect.top,
+        });
+        if (profile) {
+          const key = canvas.dataset.life || '?';
+          profile[key] = (profile[key] ?? 0) + performance.now() - t0;
+          profile[`${key}#n`] = (profile[`${key}#n`] ?? 0) + 1;
+        }
+      }
+      interval = Math.max(baseInterval(), (performance.now() - started) * 3);
+    }
+    requestAnimationFrame(loop);
+  };
+  const wake = () => {
+    if (looping || paused) return;
+    looping = true;
+    requestAnimationFrame(loop);
+  };
+  for (const btn of simButtons) btn.addEventListener('click', wake);
+
   const startLoop = () => {
     mountAll();
-    let last = 0;
-    let interval = 70;
-    const loop = (now: number) => {
-      if (!paused && now - last > interval) {
-        last = now;
-        const started = performance.now();
-        for (const [canvas, state] of live) {
-          if (!state.visible || !state.instance.frame) continue;
-          const rect = canvas.getBoundingClientRect();
-          state.instance.frame(now / 1000, {
-            x: pointer.x - rect.left,
-            y: pointer.y - rect.top,
-          });
-        }
-        interval = Math.max(70, (performance.now() - started) * 3);
+    startLighting(() => {
+      const pts: number[] = [];
+      for (const [canvas, state] of live) {
+        const own = state.instance.lights?.();
+        if (!own || own.length === 0) continue;
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width) continue;
+        const ox = rect.left + window.scrollX;
+        const oy = rect.top + window.scrollY;
+        // Canvas-local CSS px to page px (canvases may be CSS-scaled by layout).
+        const sx = rect.width / canvas.clientWidth;
+        const sy = rect.height / canvas.clientHeight;
+        for (let i = 0; i < own.length; i += 2) pts.push(ox + own[i]! * sx, oy + own[i + 1]! * sy);
       }
-      requestAnimationFrame(loop);
-    };
-    requestAnimationFrame(loop);
+      return pts;
+    });
+    wake();
   };
 
   document.fonts.ready.then(startLoop);
@@ -2980,7 +3581,7 @@ export function initHomeLife() {
 
   window.addEventListener('theor:theme-change', () => {
     document
-      .querySelectorAll<HTMLCanvasElement>('canvas[data-life="blob"], canvas[data-life="vine"], canvas[data-life="xeno"], canvas[data-life="grass"]')
+      .querySelectorAll<HTMLCanvasElement>('canvas[data-life="blob"], canvas[data-life="vine"], canvas[data-life="xeno"], canvas[data-life="grass"], canvas[data-life="machine"]')
       .forEach((canvas) => {
       try {
         mountOne(canvas);
