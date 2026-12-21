@@ -360,12 +360,12 @@ body a.key.key-quiet:hover {
 .d-mobile-trigger {
   display: none;
   padding: 4px 9px 3px;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--ink);
   border-radius: 0;
-  background: var(--paper-light);
+  background: transparent;
   color: var(--ink);
-  --z: 2px;
-  box-shadow: var(--raise);
+  /* Header chrome is pressed in, like search/theme/SIM. */
+  box-shadow: var(--inset);
   cursor: pointer;
 }
 
