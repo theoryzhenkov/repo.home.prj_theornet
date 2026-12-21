@@ -40,12 +40,31 @@
   initial-value: 1;
 }
 
-/* Dark mode: shadows can't go darker than #141414 charcoal and still read, so
-   the slab is printed as a second warm-grey ink. #4a463d was too faint for the
-   corner flips; #5a5446 reads at every elevation. (A near-black slab with a
-   1px light rim was tried and lost: too thin at 2-4px elevations.) */
+/* Shadow colour.
+ *
+ * Ambient (no life form nearby): light mode keeps the print-ink slab. Dark
+ * mode can't go darker than the #141414 page and still read, so the ambient
+ * shadow is printed as a cool night slate, the colour a moonlit shadow takes.
+ *
+ * Lit: scripts/light.ts writes --light-rgb (the colour of the bloom, spore or
+ * charge that casts the shadow) on the group root, and the shadow is that
+ * light mixed into the base, so an amber bloom casts umber, cobalt spores
+ * cast indigo and relay charges cast plum. Dark mode mixes in more of the
+ * light so the hue survives on charcoal.
+ */
+:root {
+  --shadow-base: #141414;
+  --light-mix: 30%;
+}
+
 :root[data-theme='dark'] {
-  --shadow-color: #5a5446;
+  --shadow-base: #141414;
+  --light-mix: 46%;
+  --shadow-color: #3e4260;
+}
+
+[data-lit='lit'] {
+  --shadow-color: color-mix(in oklab, rgb(var(--light-rgb)) var(--light-mix), var(--shadow-base));
 }
 
 /* Resolved per element (not at :root) so each object uses its own --z/--press
@@ -62,8 +81,9 @@
   --inset: inset 2px 2px 0 rgba(0, 0, 0, 0.22);
 }
 
+/* On charcoal a black inner shadow vanishes; use the ambient shadow ink. */
 :root[data-theme='dark'] {
-  --inset: inset 2px 2px 0 rgba(0, 0, 0, 0.6);
+  --inset: inset 2px 2px 0 #3e4260;
 }
 
 /* Sim canvases render at cell resolution (a few backing px per cell) or 1x

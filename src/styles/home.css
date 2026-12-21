@@ -492,6 +492,8 @@ body.home-body {
   width: 460px;
   height: 312px;
   rotate: 1.4deg;
+  --z: 8px;
+  box-shadow: var(--raise);
 }
 
 .p-specimen figcaption {
@@ -511,6 +513,8 @@ body.home-body {
   width: 368px;
   height: 278px;
   rotate: -1deg;
+  --z: 8px;
+  box-shadow: var(--raise);
 }
 
 .p-mosaic figcaption {

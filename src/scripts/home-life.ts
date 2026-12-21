@@ -54,12 +54,18 @@ interface Env {
 interface LiveInstance {
   frame?: (t: number, pointer: Pointer) => void;
   /**
-   * Light sources this sim emits right now, as flat [x, y, x, y, ...] pairs in
-   * canvas-local CSS pixels. Only glowing things publish: flowers, particles,
+   * Light sources this sim emits right now, as flat [x, y, rgb, x, y, rgb, ...]
+   * triples: canvas-local CSS pixels plus the light's colour packed as
+   * 0xRRGGBB (see packHex); shadows near it take on that colour. Only glowing things publish: flowers, particles,
    * charges. Stems, lichen and machinery bodies never do. Polled by
    * ./light.ts every ~1.5 s, so keep it cheap and keep positions stable.
    */
   lights?: () => readonly number[];
+}
+
+function packHex(hex: string): number {
+  const [r, g, b] = rgb(hex);
+  return (r << 16) | (g << 8) | b;
 }
 
 // Pre-rendered Bayer-dithered halo sprites (1 sprite pixel = 1 sim cell).
@@ -835,7 +841,7 @@ function mountVine({ ctx, w, h, seed }: Env, planName: string): LiveInstance | u
   const lights = () => {
     lightPts.length = 0;
     for (const g of glows) {
-      if (g.at <= shown) lightPts.push((g.x + 0.5) * px, (g.y + 0.5) * px);
+      if (g.at <= shown) lightPts.push((g.x + 0.5) * px, (g.y + 0.5) * px, packHex(PALETTE[g.c]!));
     }
     return lightPts;
   };
@@ -1386,7 +1392,11 @@ function mountXeno({ ctx, w, h, seed }: Env, species: string): LiveInstance | un
   const glowAlpha = dark ? 0.72 : 0.5;
   const organHalos = glows.map((g) => haloSprite(PALETTE[g.c]!, 6, dark ? 0.6 : 0.42));
   const moteHalos = motes.map((m) => haloSprite(PALETTE[m.colorIdx]!, 2, dark ? 0.7 : 0.5));
-  const lightPts = glows.flatMap((g) => [(Math.round(g.x) + 0.5) * px, (Math.round(g.y) + 0.5) * px]);
+  const lightPts = glows.flatMap((g) => [
+    (Math.round(g.x) + 0.5) * px,
+    (Math.round(g.y) + 0.5) * px,
+    packHex(PALETTE[g.c]!),
+  ]);
 
   const blit = (t: number) => {
     ctx.clearRect(0, 0, w, h);
@@ -3280,7 +3290,8 @@ function mountMachine({ ctx, w, h, seed, canvas }: Env): LiveInstance | undefine
     if (sparks.length > 40) sparks.splice(0, sparks.length - 40);
   };
 
-  const lightPts = nodes.flatMap((node) => [(node.x + 0.5) * px, (node.y + 0.5) * px]);
+  const nodeLight = packHex(C.hot);
+  const lightPts = nodes.flatMap((node) => [(node.x + 0.5) * px, (node.y + 0.5) * px, nodeLight]);
 
   draw();
   return {
@@ -3561,7 +3572,7 @@ export function initHomeLife() {
         // Canvas-local CSS px to page px (canvases may be CSS-scaled by layout).
         const sx = rect.width / canvas.clientWidth;
         const sy = rect.height / canvas.clientHeight;
-        for (let i = 0; i < own.length; i += 2) pts.push(ox + own[i]! * sx, oy + own[i + 1]! * sy);
+        for (let i = 0; i < own.length; i += 3) pts.push(ox + own[i]! * sx, oy + own[i + 1]! * sy, own[i + 2]!);
       }
       return pts;
     });
