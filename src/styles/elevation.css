@@ -40,31 +40,25 @@
   initial-value: 1;
 }
 
-/* Shadow colour.
+/* Shadow colour comes from the object, direction from the light.
  *
- * Ambient (no life form nearby): light mode keeps the print-ink slab. Dark
- * mode can't go darker than the #141414 page and still read, so the ambient
- * shadow is printed as a cool night slate, the colour a moonlit shadow takes.
+ * An object (or a collage piece, whose tags inherit it) sets --object-rgb to
+ * its own dominant colour, "r g b". Its shadow is a deep shade of that colour,
+ * its own darker side: special red casts oxblood, cobalt casts navy, the lime
+ * key casts dark olive. Dark mode mixes in more of the colour so the shadow
+ * still separates from the #141414 page.
  *
- * Lit: scripts/light.ts writes --light-rgb (the colour of the bloom, spore or
- * charge that casts the shadow) on the group root, and the shadow is that
- * light mixed into the base, so an amber bloom casts umber, cobalt spores
- * cast indigo and relay charges cast plum. Dark mode mixes in more of the
- * light so the hue survives on charcoal.
+ * Paper and neutral objects set nothing and fall back to --shadow-color:
+ * print ink in light mode, a cool night slate in dark mode.
  */
 :root {
   --shadow-base: #141414;
-  --light-mix: 30%;
+  --object-mix: 35%;
 }
 
 :root[data-theme='dark'] {
-  --shadow-base: #141414;
-  --light-mix: 46%;
+  --object-mix: 55%;
   --shadow-color: #3e4260;
-}
-
-[data-lit='lit'] {
-  --shadow-color: color-mix(in oklab, rgb(var(--light-rgb)) var(--light-mix), var(--shadow-base));
 }
 
 /* Resolved per element (not at :root) so each object uses its own --z/--press
@@ -72,7 +66,9 @@
 :where(*, ::before, ::after) {
   --cast-x: calc(var(--lx) * var(--z) * (1 - var(--press)));
   --cast-y: calc(var(--ly) * var(--z) * (1 - var(--press)));
-  --raise: var(--cast-x) var(--cast-y) 0 0 var(--shadow-color);
+  /* Invalid (so the fallback applies) wherever no --object-rgb is inherited. */
+  --object-shadow: color-mix(in oklab, rgb(var(--object-rgb)) var(--object-mix), var(--shadow-base));
+  --raise: var(--cast-x) var(--cast-y) 0 0 var(--object-shadow, var(--shadow-color));
   --press-shift: calc(var(--lx) * var(--z) * var(--press)) calc(var(--ly) * var(--z) * var(--press));
 }
 

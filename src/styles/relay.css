@@ -397,6 +397,7 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
   border: 2px solid var(--ink);
   background: #141114;
   --z: 8px;
+  --object-rgb: 196 30 104;
   box-shadow: var(--raise);
   overflow: hidden;
 }
@@ -627,6 +628,7 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
   color: var(--accent-ink);
   text-decoration: none;
   --z: 4px;
+  --object-rgb: var(--accent-fill-rgb);
   box-shadow: var(--raise);
   transition:
     translate 60ms ease-out,

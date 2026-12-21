@@ -160,6 +160,7 @@ button.d-tag:active {
   text-transform: uppercase;
   text-decoration: none;
   --z: 4px;
+  --object-rgb: var(--accent-fill-rgb);
   box-shadow: var(--raise);
   transition:
     translate 60ms ease-out,

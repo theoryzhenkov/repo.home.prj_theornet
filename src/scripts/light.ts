@@ -42,7 +42,7 @@ declare global {
   }
 }
 
-/** `gather` returns page-space lights as flat [x, y, 0xRRGGBB, ...] triples. */
+/** `gather` returns page-space lights as flat [x, y, ...] pairs. */
 export function startLighting(gather: () => number[]): void {
   const stats: LightStats = { runs: 0, ms: 0, roots: 0, lights: 0, flips: 0 };
   window.__light = stats;
@@ -66,30 +66,24 @@ export function startLighting(gather: () => number[]): void {
     stats.roots = roots.length;
   };
 
-  const setCorner = (root: HTMLElement, next: Corner, lit: boolean, color: number) => {
+  const setCorner = (root: HTMLElement, next: Corner, lit: boolean) => {
     const prev = corner.get(root) ?? AMBIENT;
+    const state = lit ? 'lit' : 'ambient';
+    if (prev === next && corner.has(root) && root.dataset.lit === state) return;
     corner.set(root, next);
     if (prev !== next) stats.flips++;
     root.style.setProperty('--lx', next & 1 ? '-1' : '1');
     root.style.setProperty('--ly', next & 2 ? '-1' : '1');
-    // The shadow takes the colour of the light that casts it (styles/elevation.css).
-    if (lit) {
-      root.style.setProperty('--light-rgb', `${(color >> 16) & 255} ${(color >> 8) & 255} ${color & 255}`);
-      root.dataset.lit = 'lit';
-    } else {
-      root.style.removeProperty('--light-rgb');
-      root.dataset.lit = 'ambient';
-    }
+    root.dataset.lit = state;
   };
 
   const relight = () => {
     const started = performance.now();
     const pts = gather();
-    stats.lights = pts.length / 3;
+    stats.lights = pts.length / 2;
     const viewTop = window.scrollY - VIEW_MARGIN;
     const viewBottom = window.scrollY + window.innerHeight + VIEW_MARGIN;
     const near = [Infinity, Infinity, Infinity, Infinity];
-    const tint = [0, 0, 0, 0];
 
     for (const root of roots) {
       const rect = root.getBoundingClientRect();
@@ -103,7 +97,7 @@ export function startLighting(gather: () => number[]): void {
       const cy = (top + bottom) / 2;
 
       near.fill(Infinity);
-      for (let i = 0; i < pts.length; i += 3) {
+      for (let i = 0; i < pts.length; i += 2) {
         const lx = pts[i]!;
         const ly = pts[i + 1]!;
         // Distance from the light to the object's box, not its centre.
@@ -114,10 +108,7 @@ export function startLighting(gather: () => number[]): void {
         const dx = cx - lx;
         const dy = cy - ly;
         const c = ((dx < -AXIS_DEADBAND ? 1 : 0) | (dy < -AXIS_DEADBAND ? 2 : 0)) as Corner;
-        if (d < near[c]!) {
-          near[c] = d;
-          tint[c] = pts[i + 2]!;
-        }
+        if (d < near[c]!) near[c] = d;
       }
 
       let best: Corner = AMBIENT;
@@ -133,7 +124,7 @@ export function startLighting(gather: () => number[]): void {
       // Lit = a light within HOLD_RANGE sits on the side facing away from this
       // corner. (Bottom-right can be lit too, by a light up-left of the object.)
       const lit = near[next]! !== Infinity;
-      setCorner(root, next, lit, tint[next]!);
+      setCorner(root, next, lit);
     }
 
     stats.runs++;

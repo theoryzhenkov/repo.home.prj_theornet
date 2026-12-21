@@ -1,6 +1,6 @@
 ---
 import '@/styles/home.css';
-import { COLORS, TEXTS } from '@theornet/brand';
+import { COLORS, PROJECTS, TEXTS } from '@theornet/brand';
 import HomeHeader from '@components/home/HomeHeader.astro';
 import HomeRail from '@components/home/HomeRail.astro';
 import BrandSeal from '@components/home/BrandSeal.astro';
@@ -33,6 +33,17 @@ const cueDest = resolveFamilyHref('cue', localSlugs);
 const graphDest = resolveFamilyHref('graph', localSlugs);
 const posthasteDest = resolveFamilyHref('posthaste', localSlugs);
 const relayDest = resolveFamilyHref('relay', localSlugs);
+
+// Each collage piece casts a shadow in a deep shade of its own colour
+// (styles/elevation.css). Projects use their registered accent; Graph's plate
+// is printed in cobalt, not its teal accent, so it uses the colour you see.
+const rgbTriplet = (hex: string) =>
+  [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)).join(' ');
+const accentOf = (id: string) => {
+  const list = Array.isArray(PROJECTS) ? PROJECTS : Object.values(PROJECTS);
+  return list.find((p: { id: string }) => p.id === id)?.color ?? COLORS.ink;
+};
+const objectStyle = (hex: string, depth: number) => `--depth:${depth};--object-rgb:${rgbTriplet(hex)}`;
 
 const pageTitle = 'theor.net — Theo Ryzhenkov';
 const pageDescription =
@@ -214,7 +225,7 @@ const themeBootScript = getThemeBootScript();
         <div class="d-collage-stage">
           <a
             class="layer piece p-special"
-            style="--depth:0.15"
+            style={objectStyle(accentOf('special'), 0.15)}
             href={specialDest.href}
             aria-label="SPECial — specification standard for the AI era"
           >
@@ -233,6 +244,7 @@ const themeBootScript = getThemeBootScript();
 
           <a
             class="piece p-grass"
+            style={`--object-rgb:${rgbTriplet(accentOf('schedule'))}`}
             href={scheduleDest.href}
             target={scheduleDest.external ? '_blank' : undefined}
             rel={scheduleDest.external ? 'noopener noreferrer' : undefined}
@@ -253,7 +265,7 @@ const themeBootScript = getThemeBootScript();
 
           <a
             class="layer piece p-engrave"
-            style="--depth:0.28"
+            style={objectStyle(accentOf('cue'), 0.28)}
             href={cueDest.href}
             target={cueDest.external ? '_blank' : undefined}
             rel={cueDest.external ? 'noopener noreferrer' : undefined}
@@ -279,7 +291,7 @@ const themeBootScript = getThemeBootScript();
 
           <a
             class="layer piece p-specimen"
-            style="--depth:0.2"
+            style={objectStyle(COLORS.cobalt, 0.2)}
             href={graphDest.href}
             aria-label="Graph — map of the site's pages"
           >
@@ -307,7 +319,7 @@ const themeBootScript = getThemeBootScript();
 
           <a
             class="layer piece p-mosaic"
-            style="--depth:0.34"
+            style={objectStyle(accentOf('posthaste'), 0.34)}
             href={posthasteDest.href}
             data-cursor-tone="lime"
             aria-label="Posthaste — modern OSS email workstation"
@@ -332,7 +344,7 @@ const themeBootScript = getThemeBootScript();
 
           <a
             class="layer piece p-relay"
-            style="--depth:0.24"
+            style={objectStyle(accentOf('relay'), 0.24)}
             href={relayDest.href}
             data-cursor-tone="lime"
             aria-label="Relay — multi-agent coordination daemon over MCP"
