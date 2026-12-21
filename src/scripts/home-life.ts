@@ -2940,7 +2940,18 @@ interface Spark {
   speed: number;
 }
 
-function mountMachine({ ctx, w, h, seed }: Env): LiveInstance | undefined {
+/**
+ * Machinery silhouettes. `hero` leans right behind the relay headline; `margin`
+ * is a calm, upright patch for page gutters: fewer, slower nodes, lighter
+ * etching, and nodes kept off the edge that faces the content column.
+ */
+const MACHINE_FORMS = {
+  hero: { cx: 0.7, cy: 0.5, rx: 0.6, ry: 0.44, x0: 0.12, x1: 0.98, maxNodes: 16, rate: 1, speed: 1, etch: 1 },
+  margin: { cx: 0.48, cy: 0.5, rx: 0.62, ry: 0.5, x0: 0.18, x1: 0.72, maxNodes: 9, rate: 0.45, speed: 0.6, etch: 0.7 },
+} as const;
+
+function mountMachine({ ctx, w, h, seed, canvas }: Env): LiveInstance | undefined {
+  const form = MACHINE_FORMS[canvas.dataset.form === 'margin' ? 'margin' : 'hero'];
   const px = 3;
   const cols = Math.ceil(w / px);
   const rows = Math.ceil(h / px);
@@ -2975,8 +2986,8 @@ function mountMachine({ ctx, w, h, seed }: Env): LiveInstance | undefined {
   // Envelope: the same organic silhouette the lichen used, so the hero composition holds.
   const aspect = w / Math.max(1, h);
   const inside = (x: number, y: number) => {
-    const nx = (x / cols - 0.7) / 0.6;
-    const ny = (y / rows - 0.5) / 0.44;
+    const nx = (x / cols - form.cx) / form.rx;
+    const ny = (y / rows - form.cy) / form.ry;
     const edge = fbm(n, (x / cols) * 3.1 * aspect + 31, (y / rows) * 3.1 + 7, 3);
     return clamp((1 - Math.hypot(nx, ny) - (0.5 - edge) * 1.3) * 2.6);
   };
@@ -2988,7 +2999,7 @@ function mountMachine({ ctx, w, h, seed }: Env): LiveInstance | undefined {
       if (k <= 0) continue;
       const raw = fbm(n, x * 0.03, y * 0.03, 3);
       const ridge = 1 - Math.abs(2 * raw - 1);
-      const density = k * (0.1 + ridge * ridge * 0.34);
+      const density = k * (0.1 + ridge * ridge * 0.34) * form.etch;
       if (density > (BAYER[(y & 7) * 8 + (x & 7)]! + 0.5) / 64) dot(x, y, C.substrate);
     }
   }
@@ -2996,8 +3007,8 @@ function mountMachine({ ctx, w, h, seed }: Env): LiveInstance | undefined {
   // 2. Charge nodes: Poisson-disc samples inside the envelope.
   const nodes: MachineNode[] = [];
   const minGap = Math.max(18, Math.min(cols, rows) * 0.17);
-  for (let attempt = 0; attempt < 900 && nodes.length < 16; attempt++) {
-    const x = Math.round(cols * (0.12 + r() * 0.86));
+  for (let attempt = 0; attempt < 900 && nodes.length < form.maxNodes; attempt++) {
+    const x = Math.round(cols * (form.x0 + r() * (form.x1 - form.x0)));
     const y = Math.round(rows * (0.08 + r() * 0.84));
     if (inside(x, y) < 0.55) continue;
     if (nodes.some((o) => Math.hypot(o.x - x, o.y - y) < minGap)) continue;
@@ -3006,7 +3017,7 @@ function mountMachine({ ctx, w, h, seed }: Env): LiveInstance | undefined {
       y,
       rad: r() < 0.3 ? 4 : 3,
       q: r() * 0.9,
-      rate: 0.05 + r() * 0.07,
+      rate: (0.05 + r() * 0.07) * form.rate,
       refractory: 0,
       flash: 0,
       edges: [],
@@ -3165,7 +3176,7 @@ function mountMachine({ ctx, w, h, seed }: Env): LiveInstance | undefined {
       const e = edges[ei]!;
       if (e.relay && e.relay.node === ni) e.relay.closed = !e.relay.closed;
       if (e.relay && !e.relay.closed) continue;
-      sparks.push({ edge: ei, forward: e.a === ni, pos: 0, speed: 34 + r() * 16 });
+      sparks.push({ edge: ei, forward: e.a === ni, pos: 0, speed: (34 + r() * 16) * form.speed });
     }
   };
 

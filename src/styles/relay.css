@@ -265,6 +265,25 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
   gap: 10px;
 }
 
+/* Calm machinery growing in the left gutter beside the "in motion" plates.
+   Its charge nodes light the plates from the side. The right edge stops 16px
+   short of the content column; hidden once the gutter gets too narrow. */
+.r-gutter-machine {
+  position: absolute;
+  top: 12%;
+  right: calc(100% - 24px);
+  width: calc((100vw - 1120px) / 2 + 16px);
+  height: 76%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@media (max-width: 1279px) {
+  .r-gutter-machine {
+    display: none;
+  }
+}
+
 /* ---- Centered Content Sections ---- */
 .r-section {
   position: relative;
