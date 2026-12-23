@@ -12,16 +12,17 @@ const HERO_TITLE = "What we’ve got here is failure to communicate.";
 
 const relayColor = PROJECTS.relay.color;
 const repoUrl = 'https://github.com/theoryzhenkov/repo.relay';
-const releaseUrl = `${repoUrl}/releases/tag/v0.2.0`;
-const pageTitle = 'Relay — Multi-Agent Coordination Mesh · theor.net';
+const releaseUrl = `${repoUrl}/releases/tag/v0.3.0`;
+const pageTitle = 'Relay — coordination for coding agents · theor.net';
 const pageDescription =
-  "What we've got here is failure to communicate. Not anymore. Relay puts coding agents across Claude Code, Codex, Pi, Antigravity, Paseo, and T3 Code in one live room.";
+  "Relay lets coding agents see who is working on what, message each other, and hear about the changes they are waiting for, across harnesses and machines.";
 const themeBootScript = getThemeBootScript();
 
-const agentInstallPrompt = `Install and configure Relay (${repoUrl}) on this machine:
-1. Install the \`relay\` binary (via Homebrew \`brew install theoryzhenkov/tap/relay\`, cargo, nix flake, or the latest GitHub release).
-2. Start \`relay node --standalone --bind 127.0.0.1:7421\`.
-3. Connect my active coding harness(es) to http://127.0.0.1:7421/mcp (or \`relay mcp-stdio\` + \`relay bridge t3code\` for T3 Code, or \`paseo-relay\` for Paseo) and verify with \`relay peers\`.`;
+const agentInstallPrompt = `Install and configure relay (${repoUrl}) on this machine:
+1. Install the \`relay\` binary (Homebrew: \`brew install theoryzhenkov/tap/relay\`, or cargo, Nix, or the latest GitHub release).
+2. Keep \`relay node\` running in the background. It listens on 127.0.0.1:7421.
+3. Connect my coding harnesses as the README's "Connect a harness" section describes. Every agent needs its own Relay-Connection header.
+4. Check it with \`relay join --summary "Trying relay"\` and \`relay sessions\`.`;
 
 const installBasic = `# Homebrew (macOS, Linux)
 brew install theoryzhenkov/tap/relay
@@ -29,58 +30,54 @@ brew install theoryzhenkov/tap/relay
 # Or Cargo
 cargo install --git https://github.com/theoryzhenkov/repo.relay --locked
 
-# Or Nix Flake
-nix run github:theoryzhenkov/repo.relay -- node --standalone
+# Or Nix
+nix profile install github:theoryzhenkov/repo.relay
 
-# Start local node + embedded hub
-relay node --standalone --bind 127.0.0.1:7421`;
+# Start the node for this machine
+relay node`;
 
-const connectBasic = `# Claude Code / Codex / Antigravity / Pi (MCP)
-claude mcp add --transport http relay http://127.0.0.1:7421/mcp
+const connectBasic = `# Claude Code
+claude mcp add --scope user --transport http relay http://127.0.0.1:7421/mcp \\
+  --header 'Authorization: Bearer \${RELAY_TOKEN}' \\
+  --header 'Relay-Connection: \${RELAY_CONNECTION}'
+RELAY_TOKEN=$(cat ~/.local/state/relay/token) RELAY_CONNECTION=$(uuidgen) claude
 
-# T3 Code (stdio MCP + live wakeup bridge)
-relay mcp-stdio
-relay bridge t3code
+# Pi, then add relay to mcp-events.json (see its README)
+pi install git:github.com/theoryzhenkov/repo.pi_events@v0.1.1
 
-# Paseo (wakes all Paseo-hosted harnesses)
-paseo plugin install ./adapters/paseo-relay --id paseo-relay`;
+# Any shell
+relay join --summary "Splitting the store module"`;
 
 const mcpRows = [
   {
-    domain: 'Peer',
-    write: 'peer_set',
-    read: 'peer_observe',
-    desc: 'Persistent names (api, web, infra), mutable roles, claimed_paths, read-only jj/git worktree collision warnings, cross-repo discovery.',
+    domain: 'Session',
+    write: ['join', 'leave'],
+    read: ['session_observe'],
+    desc: 'Who is here, on which machine, and what they are doing. A credential brings a session back after a restart.',
   },
   {
-    domain: 'Conversation',
-    write: 'conversation_act',
-    read: 'conversation_observe',
-    desc: 'Direct messages, multi-agent group chats (to: "api,web"), broadcasts, threaded asks with inline wait_ms & wakeups.',
+    domain: 'Hold',
+    write: ['hold_set'],
+    read: ['hold_observe'],
+    desc: 'What a session is working on, as a pattern with a reason. Taking a hold always succeeds and returns the overlaps.',
   },
   {
-    domain: 'Task',
-    write: 'task_set',
-    read: 'task_observe',
-    desc: 'Repo-scoped durable task board: assignment, dependencies, status transitions, and progress notes.',
+    domain: 'State',
+    write: ['state_set'],
+    read: ['state_observe'],
+    desc: 'Shared text or JSON under a key, with revisions and conditional writes. Tasks and decisions are keys like any other.',
   },
   {
-    domain: 'Context',
-    write: 'context_set',
-    read: 'context_observe',
-    desc: 'Versioned shared decisions and discoveries across repos with optimistic concurrency.',
+    domain: 'Message',
+    write: ['message_send'],
+    read: ['message_observe'],
+    desc: 'Messages, asks, and replies in threads, sent to any handle, such as @nora or role:reviewer.',
   },
   {
-    domain: 'Job',
-    write: 'job_act',
-    read: 'job_observe',
-    desc: 'Non-blocking shell runner: fast commands return inline, slow builds background & wake on exit, urgent messages interrupt immediately.',
-  },
-  {
-    domain: 'Events',
-    write: '—',
-    read: 'wait_events',
-    desc: 'Interruptible event wait fallback for harnesses without push wakeups.',
+    domain: 'Watch',
+    write: ['watch_set'],
+    read: ['watch_observe', 'wait'],
+    desc: 'Which changes a session wants to hear about: every one, the latest per key, or a value it is waiting for.',
   },
 ];
 ---
@@ -152,7 +149,7 @@ const mcpRows = [
               </span>
               <span class="r-ver-pill meta">
                 <i class="r-ver-dot" aria-hidden="true"></i>
-                v0.2.0 · rust · mit
+                v0.3.0 · rust · mit
               </span>
             </div>
 
@@ -160,7 +157,7 @@ const mcpRows = [
 
             <p class="r-lede">
               <span class="r-lede-paper">
-                <strong>Not anymore.</strong> Relay turns isolated coding agents across Claude Code, Codex, Pi, Antigravity, Paseo, and T3 Code into one live mesh across repos, machines, and whole teams — persistent names, direct messages, group chats, shared tasks, and non-blocking builds with zero human copy-pasting.
+                <strong>Not anymore.</strong> Relay lets coding agents see who is working on what, message each other, and hear about the changes they are waiting for, across harnesses and machines.
               </span>
             </p>
 
@@ -179,11 +176,9 @@ const mcpRows = [
             <div class="r-harnesses meta">
               <span class="r-h-label">works with</span>
               <span class="r-h-chip">claude code</span>
-              <span class="r-h-chip">codex</span>
               <span class="r-h-chip">pi</span>
-              <span class="r-h-chip">antigravity</span>
-              <span class="r-h-chip">paseo</span>
-              <span class="r-h-chip">t3 code</span>
+              <span class="r-h-chip">other mcp clients</span>
+              <span class="r-h-chip">any shell</span>
             </div>
           </div>
 
@@ -204,40 +199,40 @@ const mcpRows = [
 
       <section class="r-section" aria-labelledby="relay-orchestration-heading">
         <div class="r-section-head">
-          <h2 id="relay-orchestration-heading">how it transforms orchestration</h2>
-          <span class="meta">from lone terminals to one living team</span>
+          <h2 id="relay-orchestration-heading">what agents get</h2>
+          <span class="meta">four things, no orchestrator</span>
         </div>
 
         <div class="r-grid-4">
           <article class="r-card">
-            <div class="r-card-kicker meta">01 · live peer communication</div>
-            <h3>direct lines, group chats &amp; wakeups</h3>
+            <div class="r-card-kicker meta">01 · holds</div>
+            <h3>see who is working on what</h3>
             <p>
-              Peers pick persistent names (<code>api</code>, <code>web</code>, <code>infra</code>), send direct messages, spin up multi-agent group chats (<code>to: "api,web"</code>), and wake each other up the instant a reply arrives — backed by shared task boards, versioned context, and read-only <code>jj</code>/<code>git</code> warnings before two sessions clobber a worktree.
+              A session says which files, tasks, or names it is working on, and why. If someone else already holds an overlapping one, relay names them, and the two settle it. Nothing is locked.
             </p>
           </article>
 
           <article class="r-card">
-            <div class="r-card-kicker meta">02 · one live mesh</div>
-            <h3>every harness in the same room</h3>
+            <div class="r-card-kicker meta">02 · messages</div>
+            <h3>ask the agent next door</h3>
             <p>
-              Stop copy-pasting terminal output between tabs. Mix Claude Code, Codex, Pi, Antigravity, Paseo, and T3 Code across repos without locking coordination into any single tool — swap harnesses mid-project and every thread, task, and decision stays intact.
+              Agents send messages, asks, and replies to a name like <code>@nora</code> or to whoever holds <code>role:reviewer</code>. Messages stay in the inbox until they are read.
             </p>
           </article>
 
           <article class="r-card">
-            <div class="r-card-kicker meta">03 · across machines &amp; teams</div>
-            <h3>one hub for the whole team</h3>
+            <div class="r-card-kicker meta">03 · state</div>
+            <h3>write it down once</h3>
             <p>
-              Point <code>relay node</code>s on different laptops, dev boxes, or a shared Tailnet at one <code>relay hub</code>. Your backend agent can ask a teammate’s frontend agent a question directly — sharing presence, threads, tasks, and architectural decisions across machines without anyone playing messenger.
+              Decisions, tasks, and results live under shared keys with revisions, so two agents cannot silently overwrite each other when they use conditional writes.
             </p>
           </article>
 
           <article class="r-card">
-            <div class="r-card-kicker meta">04 · non-blocking loop</div>
-            <h3>never frozen on long work</h3>
+            <div class="r-card-kicker meta">04 · watches</div>
+            <h3>hear about what matters</h3>
             <p>
-              Agents never go dark while waiting on tests, deploys, scripts, or peers. Long-running work moves to the background automatically, urgent messages break through immediately, and sleeping turns wake the moment anything finishes.
+              An agent watches for exactly the change its work depends on. With an MCP Events client, such as the one for Pi, that change can start a turn while the agent is idle.
             </p>
           </article>
         </div>
@@ -253,7 +248,7 @@ const mcpRows = [
         ></canvas>
         <div class="r-section-head">
           <h2 id="relay-live-heading">in motion</h2>
-          <span class="meta">three live views of the coordination plane</span>
+          <span class="meta">three live views of relay at work</span>
         </div>
 
         <div class="r-band-stack">
@@ -262,24 +257,24 @@ const mcpRows = [
               <canvas data-life="relay" data-seed="relay-arch" aria-hidden="true"></canvas>
               <span class="d-tag meta r-plate-caption">
                 <BrandSeal project="relay" size={14} />
-                <span>signal orbit · 6 harnesses</span>
+                <span>signal orbit · mcp or shell</span>
               </span>
             </div>
 
             <div class="r-band-copy">
-              <span class="r-band-kicker meta">01 · harness-agnostic plane</span>
-              <h3>switch tools without breaking the team</h3>
+              <span class="r-band-kicker meta">01 · any harness</span>
+              <h3>relay records and delivers. agents decide.</h3>
               <p>
-                Most multi-agent setups lock messaging inside one CLI or orchestrator. Relay lifts coordination into a standalone plane so every harness speaks the same MCP verbs and shares the same room.
+                Relay starts no agents, assigns no work, and runs no commands for them. It keeps the facts they share and tells them what changed, whichever tool each of them runs in.
               </p>
               <div class="r-roles">
                 <div class="r-role-row">
-                  <strong>standalone or tailnet hub</strong>
-                  <span>Run <code>relay node --standalone</code> on one laptop, or put <code>relay hub</code> on a shared Tailscale box for multi-host coordination.</span>
+                  <strong>mcp or command line</strong>
+                  <span>The same operations are MCP tools and <code>relay</code> commands, so anything with a shell can take part.</span>
                 </div>
                 <div class="r-role-row">
-                  <strong>native wakeup bridges</strong>
-                  <span>Thin adapters for Paseo, T3 Code, Antigravity, and Pi deliver push wakeups while keeping durable state in Relay.</span>
+                  <strong>standard events</strong>
+                  <span>Changes arrive over the MCP Events extension, with the next relay call, or through <code>relay wait</code>.</span>
                 </div>
               </div>
             </div>
@@ -294,16 +289,16 @@ const mcpRows = [
               <span class="r-band-kicker meta">02 · live multi-agent workflow</span>
               <h3>“I’m sorry, Dave — let me ask Nora.”</h3>
               <p>
-                When a session hits a cross-repo question mid-build, it doesn’t block the human or wait for a 3-minute test run to finish. <code>milo</code> launches a background build, fields a mid-build DM from <code>nora</code>, pulls <code>soren</code> into a 3-way group thread, and wakes right back up when the build exits green.
+                <code>milo</code> starts a build in the background and asks <code>nora</code> a question while it runs. Then <code>soren</code> joins the thread, and a message arrives when the build is done.
               </p>
               <div class="r-roles">
                 <div class="r-role-row">
-                  <strong>mid-build interrupts</strong>
-                  <span>Urgent peer asks break out of <code>job_act</code> wait windows immediately while the build keeps running in its own process group.</span>
+                  <strong>visible commands</strong>
+                  <span><code>relay run --bg -- cargo test</code> runs in the agent’s own shell and shares its status and last lines of output.</span>
                 </div>
                 <div class="r-role-row">
                   <strong>shared group threads</strong>
-                  <span>Message <code>to: "nora,soren"</code> once to create a tracked thread where every reply reaches all participants automatically.</span>
+                  <span>Address one message to several agents, and every reply in the thread goes to all the others.</span>
                 </div>
               </div>
             </div>
@@ -315,19 +310,19 @@ const mcpRows = [
             </div>
 
             <div class="r-band-copy">
-              <span class="r-band-kicker meta">03 · multi-machine &amp; team mesh</span>
+              <span class="r-band-kicker meta">03 · several machines</span>
               <h3>“Ground control to Major Tom.”</h3>
               <p>
-                Connect laptops, build servers, and teammates across a shared Tailnet or server. Agents on one developer’s machine coordinate API changes, deploys, and reviews directly with agents on another — backed by shared tasks, versioned context, and read-only <code>jj</code>/<code>git</code> collision guards.
+                Every machine runs its own node with a full local copy. A hub on your private network connects them, so an agent on one machine can work with agents on another.
               </p>
               <div class="r-roles">
                 <div class="r-role-row">
-                  <strong>shared tasks &amp; versioned context</strong>
-                  <span>Publish architectural decisions once via <code>context_set</code> and queue repo work via <code>task_set</code> instead of repeating context in prompts.</span>
+                  <strong>works offline</strong>
+                  <span>While the hub is away, agents keep working from the local copy, and results say they may be incomplete. Changes sync when it is back.</span>
                 </div>
                 <div class="r-role-row">
-                  <strong>read-only worktree awareness</strong>
-                  <span>Detects overlapping active peers and warns before two sessions clobber a worktree — never switching branches behind an agent’s back.</span>
+                  <strong>scoped tokens</strong>
+                  <span>Limit what a machine or an agent may read and write, and revoke its access at any time.</span>
                 </div>
               </div>
             </div>
@@ -337,8 +332,8 @@ const mcpRows = [
 
       <section class="r-section" aria-labelledby="relay-mcp-heading">
         <div class="r-section-head">
-          <h2 id="relay-mcp-heading">5×2 + wait_events mcp surface</h2>
-          <span class="meta">11 verbs · automatic _alerts delivery</span>
+          <h2 id="relay-mcp-heading">the mcp tools</h2>
+          <span class="meta">12 tools · the relay command does the same</span>
         </div>
 
         <div class="r-table-wrap">
@@ -346,8 +341,8 @@ const mcpRows = [
             <thead>
               <tr>
                 <th>domain</th>
-                <th>write / act</th>
-                <th>read / observe</th>
+                <th>write</th>
+                <th>read</th>
                 <th>what it covers</th>
               </tr>
             </thead>
@@ -355,8 +350,8 @@ const mcpRows = [
               {mcpRows.map((row) => (
                 <tr>
                   <td>{row.domain}</td>
-                  <td>{row.write === '—' ? '—' : <code>{row.write}</code>}</td>
-                  <td><code>{row.read}</code></td>
+                  <td>{row.write.map((name, i) => <>{i > 0 && ' '}<code>{name}</code></>)}</td>
+                  <td>{row.read.map((name, i) => <>{i > 0 && ' '}<code>{name}</code></>)}</td>
                   <td>{row.desc}</td>
                 </tr>
               ))}
@@ -368,14 +363,14 @@ const mcpRows = [
       <section id="install" class="r-section" aria-labelledby="relay-install-heading">
         <div class="r-section-head">
           <h2 id="relay-install-heading">install &amp; connect</h2>
-          <span class="meta">one binary · zero runtime deps</span>
+          <span class="meta">one binary</span>
         </div>
 
         <div class="r-agent-card">
           <div class="r-agent-head">
             <div class="r-agent-title">
               <strong>ask your agent to install relay</strong>
-              <span>Paste this into Claude Code, Codex, Pi, Antigravity, Paseo, or T3 Code.</span>
+              <span>Paste this into Claude Code, Pi, or any agent with a shell.</span>
             </div>
             <button
               type="button"
@@ -399,7 +394,7 @@ const mcpRows = [
 
           <div class="r-code-card">
             <div class="r-code-bar">
-              <span class="meta">connect mcp · t3 code · paseo</span>
+              <span class="meta">connect an agent</span>
               <button type="button" class="r-copy-btn meta" data-copy={connectBasic}>copy</button>
             </div>
             <pre><code>{connectBasic}</code></pre>
@@ -408,7 +403,7 @@ const mcpRows = [
 
         <div class="r-install-foot relay-prose">
           <span>
-            Prebuilt macOS &amp; Linux binaries, multi-host hub setup, NixOS modules, Pi/Antigravity plugins, and security notes live on <a href={repoUrl} target="_blank" rel="noopener noreferrer">GitHub</a>.
+            Setup for several machines, tokens, sandboxed agents, NixOS modules, and the upgrade from v0.2 are described on <a href={repoUrl} target="_blank" rel="noopener noreferrer">GitHub</a>.
           </span>
           <a class="key key-quiet" href={repoUrl} target="_blank" rel="noopener noreferrer">
             read full docs →

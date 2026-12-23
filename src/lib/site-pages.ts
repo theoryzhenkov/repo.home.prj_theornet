@@ -144,7 +144,7 @@ async function buildPages(): Promise<LocalPageEntry[]> {
     // unless Wit already defines an authoritative doc for the same route.
     if (!pages.some((p) => p.id === 'projects/relay')) {
       const relayDesc =
-        'Harness-agnostic multi-agent coordination mesh for coding agents over MCP';
+        'Lets coding agents see who is working on what, message each other, and hear about changes';
       pages.push({
         id: 'projects/relay',
         html: `<p>${relayDesc}</p>`,
@@ -153,7 +153,7 @@ async function buildPages(): Promise<LocalPageEntry[]> {
           title: 'Relay',
           description: relayDesc,
           created: new Date('2026-12-18'),
-          modified: new Date('2026-12-19'),
+          modified: new Date('2026-12-23'),
           is: [{ page: 'classes/project' }],
           part_of: [{ page: 'projects' }],
           links: {

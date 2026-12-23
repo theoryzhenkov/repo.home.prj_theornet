@@ -2307,7 +2307,7 @@ function mountRelay({ ctx, w, h, seed }: Env): LiveInstance | undefined {
 
   // 3. Six peer harnesses around the orbit connected to the central Signal Orbit hub
   const peerAngles = [-2.55, -1.57, -0.58, 0.42, 1.57, 2.52];
-  const peerNames = ['CLAUDE', 'PASEO', 'CODEX', 'T3 CODE', 'PI', 'AGY'];
+  const peerNames = ['CLAUDE', 'PI', 'SHELL', 'MCP', 'CI', 'SCRIPT'];
   const peers = peerAngles.map((a, i) => ({
     x: cx + Math.cos(a) * rx,
     y: cy + Math.sin(a) * ry,
@@ -2585,7 +2585,7 @@ function mountRelayWorkflow({ ctx, w, h }: Env): LiveInstance | undefined {
     const noraY = lanes[1]!.y;
     const sorenY = lanes[2]!.y;
 
-    // Beat 0: MILO kicks off non-blocking job_act -> drops down to JOB track
+    // Beat 0: MILO starts a background build with relay run --bg -> drops down to JOB track
     const p0 = beat === 0 ? local : 1;
     ctx.strokeStyle = AMBER;
     ctx.lineWidth = 1.5;
