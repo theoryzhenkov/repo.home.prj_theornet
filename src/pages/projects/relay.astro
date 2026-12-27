@@ -19,7 +19,6 @@ const questions = [1, 2, 3, 4, 5]
 const scene = copy.scene('example.scene');
 const isAgent = (who: string) => who !== '' && who !== 'relay';
 const leftAgent = scene.find(({ who }) => isAgent(who))?.who;
-const rightAgent = scene.find(({ who }) => isAgent(who) && who !== leftAgent)?.who;
 const column = (who: string) => (!isAgent(who) ? 'relay' : who === leftAgent ? 'left' : 'right');
 
 const relayColor = PROJECTS.relay.color;
@@ -164,37 +163,35 @@ relay join --summary "Splitting the store module"`;
         </div>
       </section>
 
-      <section class="r-story" aria-labelledby="relay-example-heading">
+      <section class="r-section" aria-labelledby="relay-example-heading">
         <h2 id="relay-example-heading"><CopySlot name="example.heading" html={copy.inline('example.heading')} /></h2>
-        <canvas data-life="relay-plate" data-plate="story" data-left={leftAgent} data-right={rightAgent} aria-hidden="true"></canvas>
-        <div class="r-story-text">
-          {scene.length > 0 ? (
-            <ol class="r-scene">
-              {scene.map(({ who, html }, index) => (
-                <li class={`r-line r-line-${column(who)}`} style={`grid-row: ${index + 1}`}>
-                  {who && <b>{who}</b>}
-                  <p set:html={html} />
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <CopySlot name="example.scene" html="" />
-          )}
-          <p class="r-scene-note"><CopySlot name="example.note" html={copy.inline('example.note')} /></p>
-        </div>
+        <canvas class="r-eyes" data-life="eyes" data-group="pair" aria-hidden="true"></canvas>
+        {scene.length > 0 ? (
+          <ol class="r-scene">
+            {scene.map(({ who, html }, index) => (
+              <li class={`r-line r-line-${column(who)}`} style={`grid-row: ${index + 1}`}>
+                {who && <b>{who}</b>}
+                <p set:html={html} />
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <CopySlot name="example.scene" html="" />
+        )}
+        <p class="r-scene-note"><CopySlot name="example.note" html={copy.inline('example.note')} /></p>
       </section>
 
       <section class="r-section" aria-labelledby="relay-get-heading">
         <h2 id="relay-get-heading"><CopySlot name="get.heading" html={copy.inline('get.heading')} /></h2>
-        {['holds', 'messages', 'state', 'watches'].map((part) => (
-          <div class="r-row">
-            <div class="r-row-copy">
+        <div class="r-parts">
+          {['holds', 'messages', 'state', 'watches'].map((part) => (
+            <article>
               <h3><CopySlot name={`get.${part}.title`} html={copy.inline(`get.${part}.title`)} /></h3>
               <CopySlot name={`get.${part}.text`} html={copy.block(`get.${part}.text`)} />
-            </div>
-            <canvas class="r-plate" data-life="relay-plate" data-plate={part} aria-hidden="true"></canvas>
-          </div>
-        ))}
+            </article>
+          ))}
+        </div>
+        <canvas class="r-eyes r-eyes-after" data-life="eyes" data-group="party" aria-hidden="true"></canvas>
       </section>
 
       <section id="install" class="r-section" aria-labelledby="relay-install-heading">
@@ -257,12 +254,9 @@ relay join --summary "Splitting the store module"`;
       </section>
 
       <section class="r-section" aria-labelledby="relay-machines-heading">
-        <div class="r-row">
-          <div class="r-row-copy">
-            <h2 id="relay-machines-heading"><CopySlot name="machines.heading" html={copy.inline('machines.heading')} /></h2>
-            <CopySlot name="machines.body" html={copy.block('machines.body')} />
-          </div>
-          <canvas class="r-plate" data-life="relay-plate" data-plate="machines" aria-hidden="true"></canvas>
+        <h2 id="relay-machines-heading"><CopySlot name="machines.heading" html={copy.inline('machines.heading')} /></h2>
+        <div class="r-machines">
+          <CopySlot name="machines.body" html={copy.block('machines.body')} />
         </div>
       </section>
     </main>

@@ -1,6 +1,6 @@
 import { COLORS, markByName, type Glyph } from '@theornet/brand';
 import { startLighting } from './light';
-import { RELAY_PLATES } from './relay-plates';
+import { mountEyes } from './relay-eyes';
 
 const INK = COLORS.ink;
 const PAPER = COLORS.paper;
@@ -2888,8 +2888,8 @@ function createInstance(env: Env): LiveInstance | undefined {
       return mountMosaic(env);
     case 'relay':
       return mountRelay(env);
-    case 'relay-plate':
-      return RELAY_PLATES[data.plate as keyof typeof RELAY_PLATES]?.(env);
+    case 'eyes':
+      return mountEyes(env);
     case 'machine':
       return mountMachine(env);
     default:
@@ -3096,7 +3096,7 @@ export function initHomeLife() {
 
   window.addEventListener('theor:theme-change', () => {
     document
-      .querySelectorAll<HTMLCanvasElement>('canvas[data-life="blob"], canvas[data-life="vine"], canvas[data-life="xeno"], canvas[data-life="grass"], canvas[data-life="machine"]')
+      .querySelectorAll<HTMLCanvasElement>('canvas[data-life="blob"], canvas[data-life="vine"], canvas[data-life="xeno"], canvas[data-life="grass"], canvas[data-life="machine"], canvas[data-life="eyes"]')
       .forEach((canvas) => {
       try {
         mountOne(canvas);

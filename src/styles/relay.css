@@ -250,9 +250,7 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
   padding: 40px 40px 64px;
 }
 
-.r-section > h2,
-.r-story > h2,
-.r-row-copy h2 {
+.r-section > h2 {
   margin: 0 0 36px;
   font-family: var(--font-pixel);
   font-size: clamp(28px, 3.3vw, 44px);
@@ -268,83 +266,44 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
   -webkit-font-smoothing: none;
 }
 
-/* ---- Text on one side, a picture on the other, switching sides ---- */
-.r-row {
+/* ---- What agents get ---- */
+.r-parts {
   display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  gap: 56px;
-  align-items: center;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 48px 56px;
 }
 
-.r-row + .r-row {
-  margin-top: 72px;
-}
-
-.r-section > .r-row:nth-of-type(even) .r-row-copy {
-  order: 1;
-}
-
-.r-section > .r-row:nth-of-type(even) {
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-}
-
-.r-row-copy h2 {
-  margin-bottom: 16px;
-}
-
-.r-row-copy h3 {
-  margin: 0 0 12px;
+.r-parts h3 {
+  margin: 0 0 10px;
   font-family: var(--font-pixel);
-  font-size: clamp(22px, 2.2vw, 30px);
+  font-size: clamp(20px, 1.9vw, 25px);
   line-height: 1.2;
   text-transform: uppercase;
   color: var(--ink);
   -webkit-font-smoothing: none;
 }
 
-.r-row-copy p {
+.r-parts p,
+.r-machines p {
   margin: 0;
   font-size: 19px;
   line-height: 1.55;
 }
 
-.r-plate {
+.r-machines {
+  max-width: 34em;
+}
+
+/* ---- Eyes that keep the reader company between the text ---- */
+.r-eyes {
   width: 100%;
-  height: 360px;
-  image-rendering: pixelated;
-  border: 2px solid var(--ink);
-  background: #141114;
-  --z: 8px;
-  --object-rgb: 196 30 104;
-  box-shadow: var(--raise);
-}
-
-/* ---- The example: always night, edge to edge ---- */
-.r-story {
-  --ink: #eee9dc;
-  --muted: #a39d97;
-  --relay-accent: #e5438a;
-  margin: 24px 0 72px;
-  padding: 72px 0 80px;
-  background: #141114;
-  color: var(--ink);
-}
-
-.r-story > h2,
-.r-story-text {
-  max-width: 1120px;
-  margin-inline: auto;
-  padding-inline: 40px;
-}
-
-.r-story canvas {
-  width: 100%;
-  height: 520px;
+  height: 260px;
+  margin-bottom: 40px;
   image-rendering: pixelated;
 }
 
-.r-story-text {
-  margin-top: 48px;
+.r-eyes-after {
+  margin: 72px 0 0;
 }
 
 /* ---- Example: two agents in their own columns, relay across both ---- */
@@ -592,22 +551,9 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
 
 /* ---- Responsive ---- */
 @media (max-width: 960px) {
-  .r-row,
-  .r-section > .r-row:nth-of-type(even),
+  .r-parts,
   .r-code-grid {
     grid-template-columns: 1fr;
-  }
-
-  .r-row {
-    gap: 24px;
-  }
-
-  .r-section > .r-row:nth-of-type(even) .r-row-copy {
-    order: 0;
-  }
-
-  .r-plate {
-    height: 280px;
   }
 
   .r-specimen-cluster {
@@ -687,12 +633,7 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
     padding: 32px 5vw 48px;
   }
 
-  .r-story > h2,
-  .r-story-text {
-    padding-inline: 5vw;
-  }
-
-  .r-story canvas {
-    height: 300px;
+  .r-eyes {
+    height: 170px;
   }
 }

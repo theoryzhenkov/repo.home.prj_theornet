@@ -84,7 +84,7 @@ const SECTIONS: Section[] = [
       {
         name: 'example.scene',
         label: 'Scene',
-        job: 'Show relay working before explaining it. The most important slot. 4 to 8 lines, one per event, each starting with who it is, such as “GLaDOS: …”, “Roko: …” or “relay: …”. The first agent you name stands on the left in the picture, holding the database.',
+        job: 'Show relay working before explaining it. The most important slot. 4 to 8 lines, one per event, each starting with who it is, such as “GLaDOS: …”, “Roko: …” or “relay: …”. The first agent you name goes on the left, the second on the right.',
         words: [40, 110],
         facts: [
           'The relay part was run on v0.4.0, on two linked nodes:',
