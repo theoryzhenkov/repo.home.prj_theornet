@@ -1,36 +1,27 @@
 import { marked } from 'marked';
 
-/** One line of a scene: who, and what they say. */
+/** One line of a scene: who, and what they say. Narration has no name. */
 export interface SceneLine {
   who: string;
   html: string;
 }
 
-/**
- * Reads a page's text from Markdown: each `## name` line starts a slot, and
- * HTML comments are notes to the writer.
- */
-export function readCopy(source: string) {
-  const slots = new Map<string, string>();
-  const [, ...parts] = `\n${source.replace(/<!--[\s\S]*?-->/g, '')}`.split(/\n## +/);
-  for (const part of parts) {
-    const end = part.indexOf('\n');
-    const name = (end < 0 ? part : part.slice(0, end)).trim();
-    if (slots.has(name)) throw new Error(`Slot "${name}" appears twice`);
-    slots.set(name, end < 0 ? '' : part.slice(end).trim());
-  }
-
+/** Renders the slots of a page's copy file, whose text is Markdown. */
+export function readCopy(slots: Record<string, string>) {
   const text = (name: string): string => {
-    const value = slots.get(name);
+    const value = slots[name];
     if (value === undefined) throw new Error(`No slot "${name}"`);
-    return value;
+    return value.trim();
   };
 
   return {
     text,
     inline: (name: string) => marked.parseInline(text(name), { async: false }),
     block: (name: string) => marked.parse(text(name), { async: false }),
-    /** `who: words` lines. A line without a name continues the one before. */
+    /**
+     * `who: words` lines. A line without a name continues the one before, or is
+     * narration if it comes first.
+     */
     scene: (name: string): SceneLine[] => {
       const lines: { who: string; words: string }[] = [];
       for (const line of text(name).split('\n').filter((line) => line.trim())) {
@@ -38,7 +29,7 @@ export function readCopy(source: string) {
         const last = lines.at(-1);
         if (who && words) lines.push({ who, words });
         else if (last) last.words += ` ${line.trim()}`;
-        else throw new Error(`"${name}" has to start with a name and a colon: ${line}`);
+        else lines.push({ who: '', words: line.trim() });
       }
       return lines.map(({ who, words }) => ({
         who,

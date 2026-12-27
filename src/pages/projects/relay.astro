@@ -7,14 +7,19 @@ import BrandSeal from '@components/home/BrandSeal.astro';
 import Search from '@components/Search.astro';
 import CopySlot from '@components/CopySlot.astro';
 import { readCopy } from '@/lib/copy';
-import source from '@/copy/relay.md?raw';
+import relayCopy from '@/copy/relay.json';
 import { getThemeBootScript } from '@/scripts/theme';
 
-// The page's text. Install commands stay here, because they have to be exact.
-const copy = readCopy(source);
+// The page's text, written with `page src/copy/relay.ts`. Install commands stay
+// here, because they have to be exact.
+const copy = readCopy(relayCopy.text);
+const questions = [1, 2, 3, 4, 5]
+  .map((n) => `know.${n}`)
+  .filter((name) => import.meta.env.DEV || copy.text(`${name}.title`));
 const scene = copy.scene('example.scene');
-const leftAgent = scene.find(({ who }) => who !== 'relay')?.who;
-const column = (who: string) => (who === 'relay' ? 'relay' : who === leftAgent ? 'left' : 'right');
+const isAgent = (who: string) => who !== '' && who !== 'relay';
+const leftAgent = scene.find(({ who }) => isAgent(who))?.who;
+const column = (who: string) => (!isAgent(who) ? 'relay' : who === leftAgent ? 'left' : 'right');
 
 const relayColor = PROJECTS.relay.color;
 const repoUrl = 'https://github.com/theoryzhenkov/repo.relay';
@@ -178,7 +183,7 @@ relay join --summary "Splitting the store module"`;
           <ol class="r-scene">
             {scene.map(({ who, html }, index) => (
               <li class={`r-line r-line-${column(who)}`} style={`grid-row: ${index + 1}`}>
-                <b>{who}</b>
+                {who && <b>{who}</b>}
                 <p set:html={html} />
               </li>
             ))}
@@ -197,7 +202,8 @@ relay join --summary "Splitting the store module"`;
         <div class="r-grid-4">
           {['get.holds', 'get.messages', 'get.state', 'get.watches'].map((name) => (
             <article class="r-card">
-              <CopySlot name={name} html={copy.block(name)} />
+              <h3><CopySlot name={`${name}.title`} html={copy.inline(`${name}.title`)} /></h3>
+              <CopySlot name={`${name}.text`} html={copy.block(`${name}.text`)} />
             </article>
           ))}
         </div>
@@ -257,7 +263,12 @@ relay join --summary "Splitting the store module"`;
         </div>
 
         <div class="r-questions">
-          <CopySlot name="know.questions" html={copy.block('know.questions')} />
+          {questions.map((name) => (
+            <>
+              <h3><CopySlot name={`${name}.title`} html={copy.inline(`${name}.title`)} /></h3>
+              <CopySlot name={`${name}.text`} html={copy.block(`${name}.text`)} />
+            </>
+          ))}
         </div>
       </section>
 
