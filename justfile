@@ -1,6 +1,3 @@
-mod template
-mod content
-
 set dotenv-load := true
 
 export ASTRO_TELEMETRY_DISABLED := "1"
@@ -8,10 +5,11 @@ export ASTRO_TELEMETRY_DISABLED := "1"
 default:
     @just --list
 
-# Project setup (run inside the flake devShell). Template post-generation has already created .env/.envrc.
+# Create .env and approve .envrc, after cloning
 setup:
-    ./setup.sh
-    bun install --frozen-lockfile
+    [ -f .env ] || cp .env.example .env
+    direnv allow .
+    direnv exec . bun install --frozen-lockfile
 
 # Install or update JavaScript dependencies from bun.lock.
 install:
@@ -48,3 +46,6 @@ docker-build:
 # Build and serve the production Docker image on http://localhost:8080.
 docker-run: docker-build
     docker run --rm -p 8080:80 home.prj_theornet
+
+# Test and build, as CI does
+check: install test build

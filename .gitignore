@@ -23,7 +23,6 @@ result-*
 
 # secrets / local environment
 .env
-.envrc
 .age-key
 
 # logs

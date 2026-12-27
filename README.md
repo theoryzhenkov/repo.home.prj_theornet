@@ -20,12 +20,10 @@ Pages are MDX files interconnected through a relation system (`up/down`, `is/has
 Requires `nix` and `direnv`.
 
 ```sh
-# Template post-generation creates .env and .envrc and runs direnv allow.
-# Re-enter the directory so direnv activates the flake devShell, then:
 just setup
 ```
 
-`just setup` initializes local base-template tooling (age key + colocated jj repo when needed) and installs JavaScript dependencies with Bun.
+`just setup` creates `.env`, approves `.envrc` and installs JavaScript dependencies with Bun.
 
 Common commands:
 
@@ -34,8 +32,6 @@ just dev        # local dev server on :4321
 just build      # build to dist/ and generate Pagefind index
 just preview    # preview dist/
 just test       # run Bun tests
-just content new # create a page with blank relation metadata
-just content list # list content page slugs
 just docker-run # build & serve via Docker on :8080
 ```
 
@@ -63,9 +59,3 @@ Stack: Astro 5, MDX, Tailwind 4, D3, Pagefind, Bun, Nix, direnv, jj.
 | [docs/L3-footnotes-layout](docs/L3-footnotes-layout.md) | L3 | Footnotes positioning, wide/narrow modes |
 | [docs/L3-link-system](docs/L3-link-system.md) | L3 | Link styling, icons, hover previews, chain popups |
 | [docs/L3-remark-plugins](docs/L3-remark-plugins.md) | L3 | remarkTodo, remarkCallout pipeline |
-
-## Updating from upstream templates
-
-```sh
-just template update
-```
