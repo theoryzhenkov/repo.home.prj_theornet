@@ -228,30 +228,6 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
   flex-wrap: wrap;
   align-items: center;
   gap: 14px 28px;
-  margin-bottom: 28px;
-}
-
-.r-harnesses {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 8px;
-}
-
-.r-harnesses .r-h-label {
-  color: var(--muted);
-  margin-right: 6px;
-}
-
-/* Flat print chips separated by interpuncts. */
-.r-harnesses .r-h-chip {
-  color: var(--ink);
-}
-
-.r-harnesses .r-h-chip + .r-h-chip::before {
-  content: '·';
-  margin-right: 8px;
-  color: var(--muted);
 }
 
 .r-specimen-cluster {
