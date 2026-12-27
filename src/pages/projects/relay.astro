@@ -19,12 +19,14 @@ const pageDescription =
 const themeBootScript = getThemeBootScript();
 
 const agentInstallPrompt = `Install and configure relay (${repoUrl}) on this machine:
-1. Install the \`relay\` binary (Homebrew: \`brew install theoryzhenkov/tap/relay\`, or cargo, Nix, or the latest GitHub release).
+1. Install the \`relay\` binary (Homebrew, cargo, Nix, or the latest GitHub release; the README has the commands).
 2. Keep \`relay node\` running in the background. It listens on 127.0.0.1:7421.
 3. Connect my coding harnesses as the README's "Connect a harness" section describes. Every agent needs its own Relay-Connection header.
 4. Check it with \`relay join --summary "Trying relay"\` and \`relay sessions\`.`;
 
 const installBasic = `# Homebrew (macOS, Linux)
+brew tap theoryzhenkov/tap
+brew trust --formula theoryzhenkov/tap/relay
 brew install theoryzhenkov/tap/relay
 
 # Or Cargo
