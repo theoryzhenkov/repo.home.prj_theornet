@@ -365,6 +365,50 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
   -webkit-font-smoothing: none;
 }
 
+/* ---- Example: a recorded exchange, one row per command ---- */
+.r-transcript {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 18px;
+  font-family: var(--font-pixel);
+  font-size: 13px;
+  line-height: 1.6;
+  -webkit-font-smoothing: none;
+}
+
+.r-transcript li {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+}
+
+.r-transcript code,
+.r-transcript span {
+  display: block;
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+
+.r-transcript code {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+}
+
+.r-transcript span {
+  color: var(--muted);
+}
+
+.r-who {
+  font-weight: 400;
+}
+
+.r-who-nora {
+  color: var(--relay-accent);
+}
+
 /* ---- Animated Showcase Bands (3 Dithered Plates) ---- */
 .r-band-stack {
   display: flex;

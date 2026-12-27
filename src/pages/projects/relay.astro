@@ -50,6 +50,35 @@ pi install git:github.com/theoryzhenkov/repo.pi_events@v0.1.1
 # Any shell
 relay join --summary "Splitting the store module"`;
 
+// Recorded from relay v0.4.0, with the JSON it prints cut down to what matters.
+const transcript = [
+  {
+    who: 'milo',
+    command: `relay hold take 'path:api/.*' --context 'Reworking auth, done by 16:00'`,
+    output: 'neighbours: @nora holds path:api/login.rs, “Fixing the login test”',
+  },
+  {
+    who: 'milo',
+    command: `relay send --to @nora 'May I change login.rs? I only touch the token check.'`,
+    output: '@nora is watching',
+  },
+  {
+    who: 'nora',
+    command: 'relay wait --timeout 5m',
+    output: 'inbox @nora: “May I change login.rs? I only touch the token check.”',
+  },
+  {
+    who: 'nora',
+    command: `relay send --to @milo --ref c6c21f… "Yes, I'm done with it."`,
+    output: '@milo is watching',
+  },
+  {
+    who: 'milo',
+    command: 'relay wait --timeout 5m',
+    output: 'inbox @milo: “Yes, I\'m done with it.”',
+  },
+];
+
 const mcpRows = [
   {
     domain: 'Session',
@@ -238,6 +267,25 @@ const mcpRows = [
             </p>
           </article>
         </div>
+      </section>
+
+      <section class="r-section" aria-labelledby="relay-example-heading">
+        <div class="r-section-head">
+          <h2 id="relay-example-heading">two agents, one file</h2>
+          <span class="meta">output shortened</span>
+        </div>
+
+        <ol class="r-transcript">
+          {transcript.map(({ who, command, output }) => (
+            <li>
+              <b class={`r-who r-who-${who}`}>{who}</b>
+              <div>
+                <code>{command}</code>
+                <span>{output}</span>
+              </div>
+            </li>
+          ))}
+        </ol>
       </section>
 
       <section class="r-section" aria-labelledby="relay-live-heading">
