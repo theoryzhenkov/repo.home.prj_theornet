@@ -306,29 +306,20 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
   margin: 72px 0 0;
 }
 
-/* ---- Example: two agents in their own columns, relay across both ---- */
+/* ---- Example: each agent in its own column, relay across all ---- */
 .r-scene {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px 56px;
+  grid-template-columns: repeat(var(--speakers), minmax(0, 1fr));
+  gap: 18px 40px;
 }
 
 .r-line {
-  grid-column: 1;
+  grid-column: calc(var(--speaker) + 1);
   padding-left: 16px;
-  border-left: 3px solid var(--ink);
-}
-
-.r-line-left {
-  border-color: #f0a01e;
-}
-
-.r-line-right {
-  grid-column: 2;
-  border-color: #c9f03a;
+  border-left: 3px solid var(--color);
 }
 
 .r-line-relay {
@@ -624,9 +615,13 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
     grid-template-columns: 1fr;
   }
 
-  .r-line-right {
+  .r-line {
     grid-column: 1;
-    margin-left: 32px;
+    margin-left: calc(var(--speaker) * 20px);
+  }
+
+  .r-line-relay {
+    margin-left: 0;
   }
 
   .r-section {

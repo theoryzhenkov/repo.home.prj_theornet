@@ -59,6 +59,19 @@ const GROUPS: Record<string, Group> = {
       { from: 1, to: 0, at: 6.4, glyph: 'heart' },
     ],
   },
+  trio: {
+    seconds: 16,
+    cast: [
+      { x: 0.16, y: 0.6, size: 0.25, color: AMBER },
+      { x: 0.5, y: 0.64, size: 0.25, color: LIME, lid: 0.42 },
+      { x: 0.84, y: 0.6, size: 0.25, color: PINK, brow: true },
+    ],
+    letters: [
+      { from: 1, to: 0, at: 1.8, glyph: 'ask' },
+      { from: 0, to: 1, at: 6, glyph: 'yes' },
+      { from: 1, to: 2, at: 9.4, glyph: 'heart' },
+    ],
+  },
   party: {
     seconds: 18,
     cast: [

@@ -17,9 +17,9 @@ const questions = [1, 2, 3, 4, 5]
   .map((n) => `know.${n}`)
   .filter((name) => import.meta.env.DEV || copy.text(`${name}.title`));
 const scene = copy.scene('example.scene');
-const isAgent = (who: string) => who !== '' && who !== 'relay';
-const leftAgent = scene.find(({ who }) => isAgent(who))?.who;
-const column = (who: string) => (!isAgent(who) ? 'relay' : who === leftAgent ? 'left' : 'right');
+// The colours of the eyes above the scene, in the same order.
+const speakerColors = ['#f0a01e', '#b9e02f', '#e5438a'];
+const speakers = [...new Set(scene.map(({ who }) => who))].filter((who) => who && who !== 'relay');
 
 const relayColor = PROJECTS.relay.color;
 const repoUrl = 'https://github.com/theoryzhenkov/repo.relay';
@@ -165,11 +165,14 @@ relay join --summary "Splitting the store module"`;
 
       <section class="r-section" aria-labelledby="relay-example-heading">
         <h2 id="relay-example-heading"><CopySlot name="example.heading" html={copy.inline('example.heading')} /></h2>
-        <canvas class="r-eyes" data-life="eyes" data-group="pair" aria-hidden="true"></canvas>
+        <canvas class="r-eyes" data-life="eyes" data-group={speakers.length > 2 ? 'trio' : 'pair'} aria-hidden="true"></canvas>
         {scene.length > 0 ? (
-          <ol class="r-scene">
+          <ol class="r-scene" style={`--speakers: ${speakers.length}`}>
             {scene.map(({ who, html }, index) => (
-              <li class={`r-line r-line-${column(who)}`} style={`grid-row: ${index + 1}`}>
+              <li
+                class:list={['r-line', !speakers.includes(who) && 'r-line-relay']}
+                style={`grid-row: ${index + 1}; --speaker: ${speakers.indexOf(who)}; --color: ${speakerColors[speakers.indexOf(who)] ?? 'var(--ink)'}`}
+              >
                 {who && <b>{who}</b>}
                 <p set:html={html} />
               </li>
