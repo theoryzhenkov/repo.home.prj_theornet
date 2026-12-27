@@ -39,6 +39,7 @@ const PAUSE = 500;
 const STRATEGY: [string, string][] = [
   ['Who reads it', 'Someone who already runs several coding agents at once, on one codebase. They arrive from a link, on a laptop or phone, and give it under a minute.'],
   ['The one action', 'Copy the install prompt and paste it into an agent. GitHub comes second.'],
+  ['What only relay does', 'It works with any agent tool, covers anything they share, and tells them the moment it’s free. Messaging alone won’t impress: Claude Code already messages its own sessions, even on other machines.'],
   ['What keeps it from sounding like marketing', 'Things that happened to you, with names and numbers. What relay doesn’t do. No claims about other tools unless you’ve used them.'],
   ['Formatting', '**bold**, `code` and [links](https://…) work everywhere except in the search description. Empty slots show their name in the preview, and nothing on the live page.'],
 ];
@@ -83,18 +84,19 @@ const SECTIONS: Section[] = [
       {
         name: 'example.scene',
         label: 'Scene',
-        job: 'Show relay working before explaining it. The most important slot. 4 to 8 lines, one per event, each starting with who it is: “milo: …” goes left, “nora: …” right, “relay: …” across the middle. Any two agent names work.',
+        job: 'Show relay working before explaining it. The most important slot. 4 to 8 lines, one per event, each starting with who it is, such as “GLaDOS: …”, “Roko: …” or “relay: …”. The first agent you name stands on the left in the picture, holding the database.',
         words: [40, 110],
         facts: [
-          'A real exchange, run on v0.4.0:',
-          '1. nora already holds `path:api/login.rs`, context “Fixing the login test”.',
-          '2. milo takes `path:api/.*`, context “Reworking auth, done by 16:00”.',
-          '3. relay’s answer to milo lists nora, her file and her context.',
-          '4. milo messages nora: “May I change login.rs? I only touch the token check.”',
-          '5. relay tells milo that nora is watching her inbox, so it will reach her.',
-          '6. nora answers: “Yes, I’m done with it.”',
-          'Easy to get wrong: milo gets the hold anyway. relay never refuses one.',
-          'Easy to get wrong: nora isn’t told about milo’s hold. milo has to write to her.',
+          'The relay part was run on v0.4.0, on two linked nodes:',
+          '1. GLaDOS (Claude Code, on a desktop) is load testing. She holds `db:.*`, context “Load test, done by 16:00”.',
+          '2. Roko (Pi, on a laptop) has a migration to run, and takes `db:staging`.',
+          '3. relay’s answer to Roko names GLaDOS’s hold and her context.',
+          '4. Roko watches for the release, and goes idle or works on something else.',
+          '5. GLaDOS finishes and releases it.',
+          '6. relay wakes Roko within a second, and he runs the migration.',
+          'Easy to get wrong: Roko gets his hold right away too. relay never refuses one. Waiting is his decision.',
+          'Easy to get wrong: GLaDOS isn’t told that Roko wants it, unless he writes to her.',
+          'Easy to get wrong: relay can wake an idle Pi, but not an idle Claude Code. So Roko is the Pi.',
         ],
       },
       {

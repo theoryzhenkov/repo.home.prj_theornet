@@ -250,67 +250,101 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
   padding: 40px 40px 64px;
 }
 
-.r-section-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px 20px;
-  margin-bottom: 28px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--theor-rule);
-}
-
-.r-section-head h2 {
-  margin: 0;
+.r-section > h2,
+.r-story > h2,
+.r-row-copy h2 {
+  margin: 0 0 36px;
   font-family: var(--font-pixel);
-  font-size: 14px;
-  letter-spacing: 0.06em;
+  font-size: clamp(28px, 3.3vw, 44px);
+  line-height: 1.15;
   text-transform: uppercase;
   color: var(--ink);
   -webkit-font-smoothing: none;
 }
 
-/* ---- Orchestration Story Grid ---- */
-.r-grid-4 {
+.relay-body code {
+  font-family: var(--font-pixel);
+  font-size: 0.85em;
+  -webkit-font-smoothing: none;
+}
+
+/* ---- Text on one side, a picture on the other, switching sides ---- */
+.r-row {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 44px 56px;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 56px;
+  align-items: center;
 }
 
-/* Open ground: a column under a rule, not a box. */
-.r-card {
-  padding: 16px 0 0;
-  border-top: 2px solid var(--ink);
+.r-row + .r-row {
+  margin-top: 72px;
 }
 
-.r-card h3 {
-  margin: 0 0 10px;
+.r-section > .r-row:nth-of-type(even) .r-row-copy {
+  order: 1;
+}
+
+.r-section > .r-row:nth-of-type(even) {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+}
+
+.r-row-copy h2 {
+  margin-bottom: 16px;
+}
+
+.r-row-copy h3 {
+  margin: 0 0 12px;
   font-family: var(--font-pixel);
-  font-size: 18px;
-  line-height: 1.25;
+  font-size: clamp(22px, 2.2vw, 30px);
+  line-height: 1.2;
   text-transform: uppercase;
   color: var(--ink);
   -webkit-font-smoothing: none;
 }
 
-.r-card p {
+.r-row-copy p {
   margin: 0;
-  font-size: 16px;
-  line-height: 1.58;
+  font-size: 19px;
+  line-height: 1.55;
+}
+
+.r-plate {
+  width: 100%;
+  height: 360px;
+  image-rendering: pixelated;
+  border: 2px solid var(--ink);
+  background: #141114;
+  --z: 8px;
+  --object-rgb: 196 30 104;
+  box-shadow: var(--raise);
+}
+
+/* ---- The example: always night, edge to edge ---- */
+.r-story {
+  --ink: #eee9dc;
+  --muted: #a39d97;
+  --relay-accent: #e5438a;
+  margin: 24px 0 72px;
+  padding: 72px 0 80px;
+  background: #141114;
   color: var(--ink);
 }
 
-.r-card code,
-.r-band-copy code,
-.r-agent-prompt code {
-  font-family: var(--font-pixel);
-  font-size: 13px;
-  padding: 1px 5px;
-  background: var(--paper);
-  border: 1px solid var(--theor-rule);
-  color: var(--ink);
-  -webkit-font-smoothing: none;
+.r-story > h2,
+.r-story-text {
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: 40px;
+}
+
+.r-story canvas {
+  width: 100%;
+  height: 520px;
+  image-rendering: pixelated;
+}
+
+.r-story-text {
+  margin-top: 48px;
 }
 
 /* ---- Example: two agents in their own columns, relay across both ---- */
@@ -329,9 +363,13 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
   border-left: 3px solid var(--ink);
 }
 
+.r-line-left {
+  border-color: #f0a01e;
+}
+
 .r-line-right {
   grid-column: 2;
-  border-color: var(--relay-accent);
+  border-color: #c9f03a;
 }
 
 .r-line-relay {
@@ -353,12 +391,12 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
 
 .r-line p {
   margin: 0;
-  font-size: 18px;
-  line-height: 1.5;
+  font-size: 21px;
+  line-height: 1.45;
 }
 
 .r-line-relay p {
-  font-size: 16px;
+  font-size: 18px;
 }
 
 .r-scene-note,
@@ -399,52 +437,6 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
   letter-spacing: 0;
   text-transform: none;
   color: var(--relay-accent);
-}
-
-/* ---- Animated Showcase Bands (3 Dithered Plates) ---- */
-.r-band {
-  display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.2fr);
-  gap: 28px 36px;
-  align-items: center;
-}
-
-.r-plate-wrap {
-  position: relative;
-  min-height: 318px;
-  border: 2px solid var(--ink);
-  background: #141114;
-  --z: 8px;
-  --object-rgb: 196 30 104;
-  box-shadow: var(--raise);
-  overflow: hidden;
-}
-
-.r-plate-wrap canvas {
-  width: 100%;
-  height: 318px;
-}
-
-.r-band-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.r-band-copy h2 {
-  margin: 0;
-  font-family: var(--font-pixel);
-  font-size: 22px;
-  line-height: 1.22;
-  text-transform: uppercase;
-  color: var(--ink);
-  -webkit-font-smoothing: none;
-}
-
-.r-band-copy p {
-  margin: 0;
-  font-size: 16px;
-  line-height: 1.6;
 }
 
 /* ---- Compact Install & Connect ---- */
@@ -600,10 +592,22 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
 
 /* ---- Responsive ---- */
 @media (max-width: 960px) {
-  .r-grid-4,
-  .r-band,
+  .r-row,
+  .r-section > .r-row:nth-of-type(even),
   .r-code-grid {
     grid-template-columns: 1fr;
+  }
+
+  .r-row {
+    gap: 24px;
+  }
+
+  .r-section > .r-row:nth-of-type(even) .r-row-copy {
+    order: 0;
+  }
+
+  .r-plate {
+    height: 280px;
   }
 
   .r-specimen-cluster {
@@ -681,5 +685,14 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
 
   .r-section {
     padding: 32px 5vw 48px;
+  }
+
+  .r-story > h2,
+  .r-story-text {
+    padding-inline: 5vw;
+  }
+
+  .r-story canvas {
+    height: 300px;
   }
 }
