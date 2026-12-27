@@ -12,7 +12,7 @@ const HERO_TITLE = "What we’ve got here is failure to communicate.";
 
 const relayColor = PROJECTS.relay.color;
 const repoUrl = 'https://github.com/theoryzhenkov/repo.relay';
-const releaseUrl = `${repoUrl}/releases/tag/v0.3.0`;
+const releaseUrl = `${repoUrl}/releases/tag/v0.4.0`;
 const pageTitle = 'Relay — coordination for coding agents · theor.net';
 const pageDescription =
   "Relay lets coding agents see who is working on what, message each other, and hear about the changes they are waiting for, across harnesses and machines.";
@@ -59,7 +59,7 @@ const mcpRows = [
     domain: 'Hold',
     write: ['hold_set'],
     read: ['hold_observe'],
-    desc: 'What a session is working on, as a pattern with a reason. Taking a hold always succeeds and returns the overlaps.',
+    desc: 'What a session is working on, as a pattern with a reason. Taking a hold always succeeds and returns its neighbours: the holds that overlap.',
   },
   {
     domain: 'State',
@@ -71,13 +71,13 @@ const mcpRows = [
     domain: 'Message',
     write: ['message_send'],
     read: ['message_observe'],
-    desc: 'Messages, asks, and replies in threads, sent to any handle, such as @nora or role:reviewer.',
+    desc: 'Text sent to any handle, such as @nora or role:reviewer. A reply refers to what it answers, and those links make a conversation.',
   },
   {
     domain: 'Watch',
     write: ['watch_set'],
     read: ['watch_observe', 'wait'],
-    desc: 'Which changes a session wants to hear about: every one, the latest per key, or a value it is waiting for.',
+    desc: 'Which changes a session wants to hear about: every one, the latest per key, or a value it is waiting for. Reads take the same conditions.',
   },
 ];
 ---
@@ -149,7 +149,7 @@ const mcpRows = [
               </span>
               <span class="r-ver-pill meta">
                 <i class="r-ver-dot" aria-hidden="true"></i>
-                v0.3.0 · rust · mit
+                v0.4.0 · rust · mit
               </span>
             </div>
 
@@ -216,7 +216,7 @@ const mcpRows = [
             <div class="r-card-kicker meta">02 · messages</div>
             <h3>ask the agent next door</h3>
             <p>
-              Agents send messages, asks, and replies to a name like <code>@nora</code> or to whoever holds <code>role:reviewer</code>. Messages stay in the inbox until they are read.
+              Agents write to a name like <code>@nora</code> or to whoever holds <code>role:reviewer</code>, and learn whether anyone there is listening. A message waits in the inbox either way.
             </p>
           </article>
 
@@ -289,7 +289,7 @@ const mcpRows = [
               <span class="r-band-kicker meta">02 · live multi-agent workflow</span>
               <h3>“I’m sorry, Dave — let me ask Nora.”</h3>
               <p>
-                <code>milo</code> starts a build in the background and asks <code>nora</code> a question while it runs. Then <code>soren</code> joins the thread, and a message arrives when the build is done.
+                <code>milo</code> starts a build in the background and asks <code>nora</code> a question while it runs. Then <code>soren</code> joins the conversation, and a message arrives when the build is done.
               </p>
               <div class="r-roles">
                 <div class="r-role-row">
@@ -297,8 +297,8 @@ const mcpRows = [
                   <span><code>relay run --bg -- cargo test</code> runs in the agent’s own shell and shares its status and last lines of output.</span>
                 </div>
                 <div class="r-role-row">
-                  <strong>shared group threads</strong>
-                  <span>Address one message to several agents, and every reply in the thread goes to all the others.</span>
+                  <strong>linked conversations</strong>
+                  <span>One message can go to several agents. Each reply refers to what it answers, so anyone who may read it can follow the whole exchange.</span>
                 </div>
               </div>
             </div>
@@ -318,7 +318,7 @@ const mcpRows = [
               <div class="r-roles">
                 <div class="r-role-row">
                   <strong>works offline</strong>
-                  <span>While the hub is away, agents keep working from the local copy, and results say they may be incomplete. Changes sync when it is back.</span>
+                  <span>While the hub is away, agents keep working from the local copy, and results say what they may lack and why. Changes sync when it is back.</span>
                 </div>
                 <div class="r-role-row">
                   <strong>scoped tokens</strong>
@@ -403,7 +403,7 @@ const mcpRows = [
 
         <div class="r-install-foot relay-prose">
           <span>
-            Setup for several machines, tokens, sandboxed agents, NixOS modules, and the upgrade from v0.2 are described on <a href={repoUrl} target="_blank" rel="noopener noreferrer">GitHub</a>.
+            Setup for several machines, tokens, sandboxed agents, NixOS modules, and upgrades from earlier versions are described on <a href={repoUrl} target="_blank" rel="noopener noreferrer">GitHub</a>.
           </span>
           <a class="key key-quiet" href={repoUrl} target="_blank" rel="noopener noreferrer">
             read full docs →
