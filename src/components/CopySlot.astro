@@ -1,0 +1,9 @@
+---
+/** Text from a copy file. While it is empty, the dev server shows its name. */
+interface Props {
+  name: string;
+  html: string;
+}
+const { name, html } = Astro.props;
+---
+{html ? <Fragment set:html={html} /> : import.meta.env.DEV && <span class="copy-empty">{name}</span>}

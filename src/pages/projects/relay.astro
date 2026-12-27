@@ -5,17 +5,21 @@ import HomeHeader from '@components/home/HomeHeader.astro';
 import HomeRail from '@components/home/HomeRail.astro';
 import BrandSeal from '@components/home/BrandSeal.astro';
 import Search from '@components/Search.astro';
+import CopySlot from '@components/CopySlot.astro';
+import { readCopy } from '@/lib/copy';
+import source from '@/copy/relay.md?raw';
 import { getThemeBootScript } from '@/scripts/theme';
 
-// Easy 1-line hero headline swap:
-const HERO_TITLE = "What we’ve got here is failure to communicate.";
+// The page's text. Install commands stay here, because they have to be exact.
+const copy = readCopy(source);
+const scene = copy.scene('example.scene');
+const leftAgent = scene.find(({ who }) => who !== 'relay')?.who;
+const column = (who: string) => (who === 'relay' ? 'relay' : who === leftAgent ? 'left' : 'right');
 
 const relayColor = PROJECTS.relay.color;
 const repoUrl = 'https://github.com/theoryzhenkov/repo.relay';
-const releaseUrl = `${repoUrl}/releases/tag/v0.4.0`;
 const pageTitle = 'Relay — coordination for coding agents · theor.net';
-const pageDescription =
-  "Relay lets coding agents see who is working on what, message each other, and hear about the changes they are waiting for, across harnesses and machines.";
+const pageDescription = copy.text('meta.description');
 const themeBootScript = getThemeBootScript();
 
 const agentInstallPrompt = `Install and configure relay (${repoUrl}) on this machine:
@@ -50,67 +54,6 @@ pi install git:github.com/theoryzhenkov/repo.pi_events@v0.1.1
 # Any shell
 relay join --summary "Splitting the store module"`;
 
-// Recorded from relay v0.4.0, with the JSON it prints cut down to what matters.
-const transcript = [
-  {
-    who: 'milo',
-    command: `relay hold take 'path:api/.*' --context 'Reworking auth, done by 16:00'`,
-    output: 'neighbours: @nora holds path:api/login.rs, “Fixing the login test”',
-  },
-  {
-    who: 'milo',
-    command: `relay send --to @nora 'May I change login.rs? I only touch the token check.'`,
-    output: '@nora is watching',
-  },
-  {
-    who: 'nora',
-    command: 'relay wait --timeout 5m',
-    output: 'inbox @nora: “May I change login.rs? I only touch the token check.”',
-  },
-  {
-    who: 'nora',
-    command: `relay send --to @milo --ref c6c21f… "Yes, I'm done with it."`,
-    output: '@milo is watching',
-  },
-  {
-    who: 'milo',
-    command: 'relay wait --timeout 5m',
-    output: 'inbox @milo: “Yes, I\'m done with it.”',
-  },
-];
-
-const mcpRows = [
-  {
-    domain: 'Session',
-    write: ['join', 'leave'],
-    read: ['session_observe'],
-    desc: 'Who is here, on which machine, and what they are doing. A credential brings a session back after a restart.',
-  },
-  {
-    domain: 'Hold',
-    write: ['hold_set'],
-    read: ['hold_observe'],
-    desc: 'What a session is working on, as a pattern with a reason. Taking a hold always succeeds and returns its neighbours: the holds that overlap.',
-  },
-  {
-    domain: 'State',
-    write: ['state_set'],
-    read: ['state_observe'],
-    desc: 'Shared text or JSON under a key, with revisions and conditional writes. Tasks and decisions are keys like any other.',
-  },
-  {
-    domain: 'Message',
-    write: ['message_send'],
-    read: ['message_observe'],
-    desc: 'Text sent to any handle, such as @nora or role:reviewer. A reply refers to what it answers, and those links make a conversation.',
-  },
-  {
-    domain: 'Watch',
-    write: ['watch_set'],
-    read: ['watch_observe', 'wait'],
-    desc: 'Which changes a session wants to hear about: every one, the latest per key, or a value it is waiting for. Reads take the same conditions.',
-  },
-];
 ---
 
 <!DOCTYPE html>
@@ -184,23 +127,21 @@ const mcpRows = [
               </span>
             </div>
 
-            <h1><span>{HERO_TITLE}</span></h1>
+            <h1><span><CopySlot name="top.headline" html={copy.inline('top.headline')} /></span></h1>
 
             <p class="r-lede">
-              <span class="r-lede-paper">
-                <strong>Not anymore.</strong> Relay lets coding agents see who is working on what, message each other, and hear about the changes they are waiting for, across harnesses and machines.
-              </span>
+              <span class="r-lede-paper"><CopySlot name="top.pitch" html={copy.inline('top.pitch')} /></span>
             </p>
 
             <div class="r-actions">
-              <a class="key" href={repoUrl} target="_blank" rel="noopener noreferrer">
-                github →
-              </a>
+              <button type="button" class="r-copy-btn r-copy-primary meta" data-copy={agentInstallPrompt}>
+                copy install prompt
+              </button>
               <a class="key key-quiet" href="#install">
-                install &amp; connect ↓
+                other ways to install ↓
               </a>
-              <a class="key key-quiet" href={releaseUrl} target="_blank" rel="noopener noreferrer">
-                releases
+              <a class="key key-quiet" href={repoUrl} target="_blank" rel="noopener noreferrer">
+                github →
               </a>
             </div>
 
@@ -228,192 +169,50 @@ const mcpRows = [
         </div>
       </section>
 
-      <section class="r-section" aria-labelledby="relay-orchestration-heading">
+      <section class="r-section" aria-labelledby="relay-example-heading">
         <div class="r-section-head">
-          <h2 id="relay-orchestration-heading">what agents get</h2>
-          <span class="meta">four things, no orchestrator</span>
+          <h2 id="relay-example-heading"><CopySlot name="example.heading" html={copy.inline('example.heading')} /></h2>
+        </div>
+
+        {scene.length > 0 ? (
+          <ol class="r-scene">
+            {scene.map(({ who, html }, index) => (
+              <li class={`r-line r-line-${column(who)}`} style={`grid-row: ${index + 1}`}>
+                <b>{who}</b>
+                <p set:html={html} />
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <CopySlot name="example.scene" html="" />
+        )}
+        <p class="r-scene-note"><CopySlot name="example.note" html={copy.inline('example.note')} /></p>
+      </section>
+
+      <section class="r-section" aria-labelledby="relay-get-heading">
+        <div class="r-section-head">
+          <h2 id="relay-get-heading"><CopySlot name="get.heading" html={copy.inline('get.heading')} /></h2>
         </div>
 
         <div class="r-grid-4">
-          <article class="r-card">
-            <div class="r-card-kicker meta">01 · holds</div>
-            <h3>see who is working on what</h3>
-            <p>
-              A session says which files, tasks, or names it is working on, and why. If someone else already holds an overlapping one, relay names them, and the two settle it. Nothing is locked.
-            </p>
-          </article>
-
-          <article class="r-card">
-            <div class="r-card-kicker meta">02 · messages</div>
-            <h3>ask the agent next door</h3>
-            <p>
-              Agents write to a name like <code>@nora</code> or to whoever holds <code>role:reviewer</code>, and learn whether anyone there is listening. A message waits in the inbox either way.
-            </p>
-          </article>
-
-          <article class="r-card">
-            <div class="r-card-kicker meta">03 · state</div>
-            <h3>write it down once</h3>
-            <p>
-              Decisions, tasks, and results live under shared keys with revisions, so two agents cannot silently overwrite each other when they use conditional writes.
-            </p>
-          </article>
-
-          <article class="r-card">
-            <div class="r-card-kicker meta">04 · watches</div>
-            <h3>hear about what matters</h3>
-            <p>
-              An agent watches for exactly the change its work depends on. With an MCP Events client, such as the one for Pi, that change can start a turn while the agent is idle.
-            </p>
-          </article>
-        </div>
-      </section>
-
-      <section class="r-section" aria-labelledby="relay-example-heading">
-        <div class="r-section-head">
-          <h2 id="relay-example-heading">two agents, one file</h2>
-          <span class="meta">output shortened</span>
-        </div>
-
-        <ol class="r-transcript">
-          {transcript.map(({ who, command, output }) => (
-            <li>
-              <b class={`r-who r-who-${who}`}>{who}</b>
-              <div>
-                <code>{command}</code>
-                <span>{output}</span>
-              </div>
-            </li>
+          {['get.holds', 'get.messages', 'get.state', 'get.watches'].map((name) => (
+            <article class="r-card">
+              <CopySlot name={name} html={copy.block(name)} />
+            </article>
           ))}
-        </ol>
-      </section>
-
-      <section class="r-section" aria-labelledby="relay-live-heading">
-        <div class="r-section-head">
-          <h2 id="relay-live-heading">in motion</h2>
-          <span class="meta">three live views of relay at work</span>
-        </div>
-
-        <div class="r-band-stack">
-          <div class="r-band">
-            <div class="r-plate-wrap">
-              <canvas data-life="relay" data-seed="relay-arch" aria-hidden="true"></canvas>
-              <span class="d-tag meta r-plate-caption">
-                <BrandSeal project="relay" size={14} />
-                <span>signal orbit · mcp or shell</span>
-              </span>
-            </div>
-
-            <div class="r-band-copy">
-              <span class="r-band-kicker meta">01 · any harness</span>
-              <h3>relay records and delivers. agents decide.</h3>
-              <p>
-                Relay starts no agents, assigns no work, and runs no commands for them. It keeps the facts they share and tells them what changed, whichever tool each of them runs in.
-              </p>
-              <div class="r-roles">
-                <div class="r-role-row">
-                  <strong>mcp or command line</strong>
-                  <span>The same operations are MCP tools and <code>relay</code> commands, so anything with a shell can take part.</span>
-                </div>
-                <div class="r-role-row">
-                  <strong>standard events</strong>
-                  <span>Changes arrive over the MCP Events extension, with the next relay call, or through <code>relay wait</code>.</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="r-band r-band-flip">
-            <div class="r-plate-wrap">
-              <canvas data-life="relay-workflow" data-seed="relay-dave" aria-hidden="true"></canvas>
-            </div>
-
-            <div class="r-band-copy">
-              <span class="r-band-kicker meta">02 · live multi-agent workflow</span>
-              <h3>“I’m sorry, Dave — let me ask Nora.”</h3>
-              <p>
-                <code>milo</code> starts a build in the background and asks <code>nora</code> a question while it runs. Then <code>soren</code> joins the conversation, and a message arrives when the build is done.
-              </p>
-              <div class="r-roles">
-                <div class="r-role-row">
-                  <strong>visible commands</strong>
-                  <span><code>relay run --bg -- cargo test</code> runs in the agent’s own shell and shares its status and last lines of output.</span>
-                </div>
-                <div class="r-role-row">
-                  <strong>linked conversations</strong>
-                  <span>One message can go to several agents. Each reply refers to what it answers, so anyone who may read it can follow the whole exchange.</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="r-band">
-            <div class="r-plate-wrap">
-              <canvas data-life="relay-mesh" data-seed="relay-major-tom" aria-hidden="true"></canvas>
-            </div>
-
-            <div class="r-band-copy">
-              <span class="r-band-kicker meta">03 · several machines</span>
-              <h3>“Ground control to Major Tom.”</h3>
-              <p>
-                Every machine runs its own node with a full local copy. A hub on your private network connects them, so an agent on one machine can work with agents on another.
-              </p>
-              <div class="r-roles">
-                <div class="r-role-row">
-                  <strong>works offline</strong>
-                  <span>While the hub is away, agents keep working from the local copy, and results say what they may lack and why. Changes sync when it is back.</span>
-                </div>
-                <div class="r-role-row">
-                  <strong>scoped tokens</strong>
-                  <span>Limit what a machine or an agent may read and write, and revoke its access at any time.</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="r-section" aria-labelledby="relay-mcp-heading">
-        <div class="r-section-head">
-          <h2 id="relay-mcp-heading">the mcp tools</h2>
-          <span class="meta">12 tools · the relay command does the same</span>
-        </div>
-
-        <div class="r-table-wrap">
-          <table class="r-table">
-            <thead>
-              <tr>
-                <th>domain</th>
-                <th>write</th>
-                <th>read</th>
-                <th>what it covers</th>
-              </tr>
-            </thead>
-            <tbody>
-              {mcpRows.map((row) => (
-                <tr>
-                  <td>{row.domain}</td>
-                  <td>{row.write.map((name, i) => <>{i > 0 && ' '}<code>{name}</code></>)}</td>
-                  <td>{row.read.map((name, i) => <>{i > 0 && ' '}<code>{name}</code></>)}</td>
-                  <td>{row.desc}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
         </div>
       </section>
 
       <section id="install" class="r-section" aria-labelledby="relay-install-heading">
         <div class="r-section-head">
-          <h2 id="relay-install-heading">install &amp; connect</h2>
-          <span class="meta">one binary</span>
+          <h2 id="relay-install-heading"><CopySlot name="install.heading" html={copy.inline('install.heading')} /></h2>
         </div>
+        <p class="r-section-intro"><CopySlot name="install.intro" html={copy.inline('install.intro')} /></p>
 
         <div class="r-agent-card">
           <div class="r-agent-head">
             <div class="r-agent-title">
-              <strong>ask your agent to install relay</strong>
-              <span>Paste this into Claude Code, Pi, or any agent with a shell.</span>
+              <strong><CopySlot name="install.prompt" html={copy.inline('install.prompt')} /></strong>
             </div>
             <button
               type="button"
@@ -445,12 +244,32 @@ const mcpRows = [
         </div>
 
         <div class="r-install-foot relay-prose">
-          <span>
-            Setup for several machines, tokens, sandboxed agents, NixOS modules, and upgrades from earlier versions are described on <a href={repoUrl} target="_blank" rel="noopener noreferrer">GitHub</a>.
-          </span>
+          <span><CopySlot name="install.more" html={copy.inline('install.more')} /></span>
           <a class="key key-quiet" href={repoUrl} target="_blank" rel="noopener noreferrer">
             read full docs →
           </a>
+        </div>
+      </section>
+
+      <section class="r-section" aria-labelledby="relay-know-heading">
+        <div class="r-section-head">
+          <h2 id="relay-know-heading"><CopySlot name="know.heading" html={copy.inline('know.heading')} /></h2>
+        </div>
+
+        <div class="r-questions">
+          <CopySlot name="know.questions" html={copy.block('know.questions')} />
+        </div>
+      </section>
+
+      <section class="r-section" aria-labelledby="relay-machines-heading">
+        <div class="r-band">
+          <div class="r-band-copy">
+            <h2 id="relay-machines-heading"><CopySlot name="machines.heading" html={copy.inline('machines.heading')} /></h2>
+            <CopySlot name="machines.body" html={copy.block('machines.body')} />
+          </div>
+          <div class="r-plate-wrap">
+            <canvas data-life="relay-mesh" data-seed="relay-major-tom" aria-hidden="true"></canvas>
+          </div>
         </div>
       </section>
     </main>

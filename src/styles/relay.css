@@ -203,7 +203,7 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
 }
 
 .r-lede {
-  max-width: 34em;
+  max-width: 29em;
   margin: 0 0 28px;
   font-size: 21px;
   line-height: 1.48;
@@ -308,14 +308,6 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
   border-top: 2px solid var(--ink);
 }
 
-.r-card-kicker {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 10px;
-  color: var(--relay-accent);
-}
-
 .r-card h3 {
   margin: 0 0 10px;
   font-family: var(--font-pixel);
@@ -335,7 +327,6 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
 
 .r-card code,
 .r-band-copy code,
-.r-table code,
 .r-agent-prompt code {
   font-family: var(--font-pixel);
   font-size: 13px;
@@ -346,74 +337,100 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
   -webkit-font-smoothing: none;
 }
 
-/* ---- Example: a recorded exchange, one row per command ---- */
-.r-transcript {
+/* ---- Example: two agents in their own columns, relay across both ---- */
+.r-scene {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 56px;
+}
+
+.r-line {
+  grid-column: 1;
+  padding-left: 16px;
+  border-left: 3px solid var(--ink);
+}
+
+.r-line-right {
+  grid-column: 2;
+  border-color: var(--relay-accent);
+}
+
+.r-line-relay {
+  grid-column: 1 / -1;
+  justify-self: center;
+  padding: 0;
+  border: 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+.r-line b {
   font-family: var(--font-pixel);
   font-size: 13px;
-  line-height: 1.6;
+  font-weight: 400;
+  color: var(--muted);
   -webkit-font-smoothing: none;
 }
 
-.r-transcript li {
-  display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
+.r-line p {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.5;
 }
 
-.r-transcript code,
-.r-transcript span {
-  display: block;
-  font: inherit;
-  overflow-wrap: anywhere;
+.r-line-relay p {
+  font-size: 16px;
 }
 
-.r-transcript code {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
+.r-scene-note,
+.r-section-intro {
+  max-width: 34em;
+  margin: 28px 0 0;
 }
 
-.r-transcript span {
-  color: var(--muted);
+.r-section-intro {
+  margin: 0 0 24px;
 }
 
-.r-who {
-  font-weight: 400;
+/* ---- Questions ---- */
+.r-questions {
+  max-width: 40em;
 }
 
-.r-who-nora {
+.r-questions h3 {
+  margin: 28px 0 4px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.r-questions h3:first-child {
+  margin-top: 0;
+}
+
+.r-questions p {
+  margin: 0;
+}
+
+/* Dev server only: a slot nobody has written yet. */
+.copy-empty {
+  padding: 1px 6px;
+  border: 1px dashed var(--relay-accent);
+  font-family: var(--font-pixel);
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--relay-accent);
 }
 
 /* ---- Animated Showcase Bands (3 Dithered Plates) ---- */
-.r-band-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 44px;
-}
-
 .r-band {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.95fr);
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.2fr);
   gap: 28px 36px;
   align-items: center;
-}
-
-.r-band.r-band-flip {
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.2fr);
-}
-
-.r-band.r-band-flip .r-plate-wrap {
-  order: 2;
-}
-
-.r-band.r-band-flip .r-band-copy {
-  order: 1;
 }
 
 .r-plate-wrap {
@@ -432,24 +449,13 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
   height: 318px;
 }
 
-.r-plate-caption {
-  position: absolute;
-  bottom: 10px;
-  left: 12px;
-  z-index: 3;
-}
-
 .r-band-copy {
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 
-.r-band-kicker {
-  color: var(--relay-accent);
-}
-
-.r-band-copy h3 {
+.r-band-copy h2 {
   margin: 0;
   font-family: var(--font-pixel);
   font-size: 22px;
@@ -463,89 +469,6 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
   margin: 0;
   font-size: 16px;
   line-height: 1.6;
-}
-
-.r-roles {
-  display: grid;
-  gap: 10px;
-  margin-top: 4px;
-}
-
-.r-role-row {
-  padding: 11px 14px;
-  border-left: 3px solid var(--relay-accent);
-  background: var(--paper-light);
-  border-top: 1px solid var(--theor-rule);
-  border-right: 1px solid var(--theor-rule);
-  border-bottom: 1px solid var(--theor-rule);
-}
-
-.r-role-row strong {
-  display: block;
-  margin-bottom: 3px;
-  font-family: var(--font-pixel);
-  font-size: 12px;
-  font-weight: 400;
-  text-transform: uppercase;
-  color: var(--ink);
-  -webkit-font-smoothing: none;
-}
-
-.r-role-row span {
-  font-size: 15px;
-  line-height: 1.48;
-  color: var(--muted);
-}
-
-/* ---- MCP Surface Table ---- */
-.r-table-wrap {
-  overflow-x: auto;
-  border: 2px solid var(--ink);
-  background: var(--paper-light);
-}
-
-.r-table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-  font-size: 15px;
-}
-
-.r-table th {
-  padding: 12px 16px;
-  border-bottom: 2px solid var(--ink);
-  background: var(--paper);
-  font-family: var(--font-pixel);
-  font-size: 11px;
-  font-weight: 400;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--muted);
-  -webkit-font-smoothing: none;
-}
-
-.r-table td {
-  padding: 13px 16px;
-  border-bottom: 1px solid var(--theor-rule);
-  vertical-align: top;
-}
-
-.r-table tbody tr:last-child td {
-  border-bottom: 0;
-}
-
-.r-table td:first-child {
-  font-family: var(--font-pixel);
-  font-size: 13px;
-  text-transform: uppercase;
-  color: var(--relay-accent);
-  white-space: nowrap;
-  -webkit-font-smoothing: none;
-}
-
-.r-table td:nth-child(2),
-.r-table td:nth-child(3) {
-  white-space: nowrap;
 }
 
 /* ---- Compact Install & Connect ---- */
@@ -595,6 +518,7 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
   line-height: 1.62;
   color: var(--ink);
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
   -webkit-font-smoothing: none;
 }
 
@@ -702,14 +626,8 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
 @media (max-width: 960px) {
   .r-grid-4,
   .r-band,
-  .r-band.r-band-flip,
   .r-code-grid {
     grid-template-columns: 1fr;
-  }
-
-  .r-band.r-band-flip .r-plate-wrap,
-  .r-band.r-band-flip .r-band-copy {
-    order: initial;
   }
 
   .r-specimen-cluster {
@@ -760,14 +678,29 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
   }
 
   .r-stage-inner {
-    padding: 36px 5vw 48px;
+    padding: 36px 5vw 300px;
   }
 
+  /* Below the text, never behind it. */
   .r-mass {
-    top: 0;
-    right: -20vw;
-    width: 86vw;
-    height: 300px;
+    top: auto;
+    bottom: 0;
+    right: -10vw;
+    width: 110vw;
+    height: 280px;
+  }
+
+  .r-specimen-cluster {
+    display: none;
+  }
+
+  .r-scene {
+    grid-template-columns: 1fr;
+  }
+
+  .r-line-right {
+    grid-column: 1;
+    margin-left: 32px;
   }
 
   .r-section {
