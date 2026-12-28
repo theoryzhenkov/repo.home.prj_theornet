@@ -1,14 +1,13 @@
 ---
 scope: L1
 summary: "Relations system interfaces, inference rules, and graph-building contracts"
-modified: 2026-05-09
-reviewed: 2026-05-09
 depends:
-  - path: docs/L0-content
-dependents:
-  - path: docs/L2-graph-viz
-  - path: docs/L2-information-density
-  - path: docs/L2-info-architecture
+  - docs/L0-content@2fe7b5df9b90
+code:
+  - src/lib/relations.ts
+  - src/lib/relations-graph.ts
+  - src/lib/graph-data.ts
+  - src/lib/slugs.ts
 ---
 
 # Relations System

@@ -1,12 +1,6 @@
 ---
 scope: root
-summary: "Entry point for the home.theor.net project"
-modified: 2026-05-24
-reviewed: 2026-05-24
-dependents:
-  - path: docs/L0-content
-  - path: docs/L0-infrastructure
-  - path: docs/L0-ui
+summary: "Entry point for home.theor.net: stack, setup, and a map of the specs."
 ---
 
 # home.theor.net
@@ -54,7 +48,7 @@ Stack: Astro 5, MDX, Tailwind 4, D3, Pagefind, Bun, Nix, direnv, jj.
 | [docs/L2-graph-viz](docs/L2-graph-viz.md) | L2 | D3 graph visualization, force simulation, interaction |
 | [docs/L2-header-nav](docs/L2-header-nav.md) | L2 | Header bar, navigation zones, mobile behavior |
 | [docs/L2-info-architecture](docs/L2-info-architecture.md) | L2 | Metadata model, consolidated strip, backlinks |
-| [docs/L2-information-density](docs/L2-information-density.md) | L2 | Density proposals: graph focus, link types, freshness |
+| [docs/EPH-L2-information-density](docs/EPH-L2-information-density.md) | L2 | Density proposals: graph focus, link types, freshness |
 | [docs/L2-reading-experience](docs/L2-reading-experience.md) | L2 | TOC, sidenotes, link previews, TOC enrichments |
 | [docs/L3-footnotes-layout](docs/L3-footnotes-layout.md) | L3 | Footnotes positioning, wide/narrow modes |
 | [docs/L3-link-system](docs/L3-link-system.md) | L3 | Link styling, icons, hover previews, chain popups |

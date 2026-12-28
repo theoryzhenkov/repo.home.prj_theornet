@@ -1,16 +1,12 @@
 ---
 scope: L1
 summary: "Plan for home/feed separation and Mastodon announcement POSSE"
-modified: 2026-06-22
-reviewed: 2026-06-22
-lifecycle: ephemeral
 type: PLAN
 depends:
-  - path: README
-  - path: docs/L0-content
-  - path: docs/L0-infrastructure
-  - path: docs/L1-routing
-  - path: docs/L2-info-architecture
+  - docs/L0-content@2fe7b5df9b90
+  - docs/L0-infrastructure@baa21f71c935
+  - docs/L1-routing@04aa7fbe1e2d
+  - docs/L2-info-architecture@06727aeb219b
 ---
 
 # Mastodon POSSE Plan

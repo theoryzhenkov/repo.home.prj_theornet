@@ -1,15 +1,12 @@
 ---
 scope: L2
 summary: "Decision log: information density proposals, verdicts, and where accepted ideas now live"
-modified: 2026-03-19
-reviewed: 2026-03-19
-lifecycle: ephemeral
 depends:
-  - path: docs/L1-design-vision
-  - path: docs/L2-info-architecture
-  - path: docs/L1-relations
-  - path: docs/L2-reading-experience
-  - path: docs/L1-styles
+  - docs/L1-design-vision
+  - docs/L2-info-architecture@06727aeb219b
+  - docs/L1-relations@3a00522a6429
+  - docs/L2-reading-experience@d0b725db402a
+  - docs/L1-styles@03cfc46fc104
 ---
 
 # Information Density -- Decision Log

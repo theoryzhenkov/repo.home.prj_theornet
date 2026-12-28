@@ -1,10 +1,10 @@
 ---
 scope: L0
 summary: "Build pipeline, Docker packaging, deployment to Hetzner"
-modified: 2026-06-22
-reviewed: 2026-06-22
-depends:
-  - path: README
+code:
+  - Dockerfile
+  - nginx.conf
+  - .github/workflows/deploy.yml
 ---
 
 # Infrastructure

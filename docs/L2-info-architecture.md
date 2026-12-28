@@ -1,14 +1,14 @@
 ---
 scope: L2
 summary: "Metadata model, spatial layout rules, and information density strategy for page chrome"
-modified: 2026-06-25
-reviewed: 2026-06-25
 depends:
-  - path: docs/L1-design-vision
-  - path: docs/L1-relations
-dependents:
-  - path: docs/L2-components
-  - path: docs/L2-information-density
+  - docs/L1-design-vision@f57923cc1752
+  - docs/L1-relations@3a00522a6429
+code:
+  - src/components/Metadata*.astro
+  - src/components/Backlinks.astro
+  - src/components/Breadcrumb.astro
+  - src/layouts/metadata/**
 ---
 
 # Information Architecture

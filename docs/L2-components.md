@@ -1,15 +1,15 @@
 ---
 scope: L2
 summary: "Astro component catalog, props, slots, and page assembly data flow"
-modified: 2026-06-22
-reviewed: 2026-06-22
 depends:
-  - path: docs/L1-routing
-  - path: docs/L1-styles
-  - path: docs/L2-header-nav
-  - path: docs/L2-info-architecture
-dependents:
-  - path: docs/L3-footnotes-layout
+  - docs/L1-routing@04aa7fbe1e2d
+  - docs/L1-styles@03cfc46fc104
+  - docs/L2-header-nav@85d5ebaf4168
+  - docs/L2-info-architecture@06727aeb219b
+code:
+  - src/components/**
+  - src/layouts/**
+  - src/lib/link-cards.ts
 ---
 
 # Components

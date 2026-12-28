@@ -1,15 +1,12 @@
 ---
 scope: L2
 summary: "Header component: non-sticky scroll-reveal bar with site identity, quicklinks, search, and theme toggle"
-modified: 2026-07-19
-reviewed: 2026-07-19
 depends:
-  - path: docs/L1-design-vision
-    section: "Header: scroll-reveal navigation frame"
-  - path: docs/L0-ui
-    section: "Components"
-dependents:
-  - path: docs/L2-components
+  - docs/L1-design-vision#header@1661bdd53bfa
+  - docs/L0-ui#components@a4e83e701589
+code:
+  - src/components/Header.astro
+  - src/components/Search.astro
 ---
 
 # Header and Navigation

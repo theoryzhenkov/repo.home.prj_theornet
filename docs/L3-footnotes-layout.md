@@ -1,12 +1,14 @@
 ---
 scope: L3
 summary: "Footnotes layout engine: sidenote positioning, mode switching, and lifecycle"
-modified: 2026-05-24
-reviewed: 2026-05-24
 depends:
-  - path: docs/L1-scripts
-  - path: docs/L2-components
-  - path: docs/L2-reading-experience
+  - docs/L1-scripts@48476e15d537
+  - docs/L2-components@24971f338626
+  - docs/L2-reading-experience
+code:
+  - src/scripts/footnotes.ts
+  - src/components/Footnotes.astro
+  - src/components/content/Footnote.astro
 ---
 
 # Footnotes Layout Engine

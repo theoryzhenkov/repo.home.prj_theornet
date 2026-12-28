@@ -1,13 +1,12 @@
 ---
 scope: L0
 summary: "Content model: MDX pages, tangent notes, relation graph, schema"
-modified: 2026-06-22
-reviewed: 2026-06-22
-depends:
-  - path: README
-dependents:
-  - path: docs/L1-relations
-  - path: docs/L1-routing
+code:
+  - src/lib/site-pages.ts
+  - src/lib/tangent-notes.ts
+  - src/lib/content-admin.ts
+  - src/components/notes/**
+  - src/components/content/**
 ---
 
 # Content System

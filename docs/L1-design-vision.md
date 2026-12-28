@@ -1,17 +1,11 @@
 ---
 scope: L1
 summary: "Aesthetic direction, visual language, and design rules for the site redesign"
-modified: 2026-06-25
-reviewed: 2026-06-25
 depends:
-  - path: docs/L0-ui
-dependents:
-  - path: docs/L1-styles
-  - path: docs/L2-header-nav
-  - path: docs/L2-info-architecture
-  - path: docs/L2-reading-experience
-  - path: docs/L2-embedded-content
-  - path: docs/L2-information-density
+  - docs/L0-ui@37697f82de57
+code:
+  - src/styles/**
+  - src/layouts/**
 ---
 
 # Design Vision
@@ -104,7 +98,7 @@ Metadata is **not** a margin panel. A compact, horizontal metadata strip sits in
 
 Collapses to single column on narrow viewports, with the margin panels and sidenotes inlining into the flow.
 
-## Header: scroll-reveal navigation frame
+## Header: scroll-reveal navigation frame {#header}
 
 The header is the site's only piece of persistent chrome. It frames the page on arrival, then gets out of the way during reading.
 
@@ -195,7 +189,7 @@ Typed relations specified in page frontmatter:
 - **Supplementary graph**: visible per-page relation graph, but not the primary navigation method
 - **Backlinks section**: at the bottom or in margin, showing all incoming references
 
-## Interaction language
+## Interaction language {#interaction-language}
 
 The site should feel editorial even when it exposes power features. Interaction chrome is real, but it should read like marginal apparatus, slips, and annotations around the text rather than product UI layered on top of it.
 

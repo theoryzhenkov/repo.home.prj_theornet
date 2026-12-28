@@ -1,14 +1,16 @@
 ---
 scope: L3
 summary: "Link styling, icons, hover previews, and chain-popup system — Gwern.net reference analysis and implementation for Astro + MDX"
-modified: 2026-03-20
-reviewed: 2026-03-20
 depends:
-  - path: docs/L2-reading-experience
-    section: "Link previews"
-  - path: docs/L1-styles
-    section: "Colors"
-  - path: docs/L3-remark-plugins
+  - docs/L2-reading-experience#link-previews@8467c9b91d08
+  - docs/L1-styles#colors@6b30907a9a01
+  - docs/L3-remark-plugins@a7d1ecb9128d
+code:
+  - src/scripts/popups/**
+  - src/styles/popups.css
+  - src/pages/popup-index.json.ts
+  - src/lib/rehype-callout-icons.ts
+  - src/data/link-annotations*
 ---
 
 # Link System

@@ -1,16 +1,16 @@
 ---
 scope: L2
 summary: "Reading experience mechanics: TOC scroll-spy, sidenote alignment, link previews, and their interplay in the three-column layout"
-modified: 2026-06-25
-reviewed: 2026-06-25
 depends:
-  - path: docs/L1-design-vision
-  - path: docs/L1-styles
-    section: "Colors"
-dependents:
-  - path: docs/L3-footnotes-layout
-  - path: docs/L3-link-system
-  - path: docs/L2-information-density
+  - docs/L1-design-vision
+  - docs/L1-styles#colors@6b30907a9a01
+code:
+  - src/components/TOC.astro
+  - src/components/TocList.astro
+  - src/components/toc-tree.ts
+  - src/scripts/toc-scrollspy.ts
+  - src/scripts/footnotes.ts
+  - src/scripts/popups/**
 ---
 
 # Reading Experience
@@ -274,7 +274,7 @@ In narrow mode, clicking a footnote reference number performs standard anchor na
 
 ---
 
-## Link previews
+## Link previews {#link-previews}
 
 Internal links show rich hover preview popups with the linked page's actual content. This supports L1-design-vision's goal of progressive disclosure -- the reader can peek at linked content without navigating away. The popup system implements full Gwern-style window management. See L3-link-system for the complete implementation spec.
 

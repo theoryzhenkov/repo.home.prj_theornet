@@ -1,13 +1,10 @@
 ---
 scope: L1
 summary: "Client-side script interfaces, lifecycle, and behavior contracts"
-modified: 2026-03-20
-reviewed: 2026-03-20
 depends:
-  - path: docs/L0-ui
-dependents:
-  - path: docs/L2-graph-viz
-  - path: docs/L3-footnotes-layout
+  - docs/L0-ui@37697f82de57
+code:
+  - src/scripts/**
 ---
 
 # Client-Side Scripts

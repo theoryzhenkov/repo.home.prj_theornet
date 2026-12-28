@@ -1,18 +1,10 @@
 ---
 scope: L0
 summary: "UI components, layout system, and DSRD design tokens"
-modified: 2026-05-24
-reviewed: 2026-05-24
-
-depends:
-  - path: README
-dependents:
-  - path: src/content/pages/theor-net-dsrd
-  - path: docs/L1-design-vision
-  - path: docs/L1-styles
-  - path: docs/L1-scripts
-  - path: docs/L1-routing
-  - path: docs/L2-header-nav
+code:
+  - src/components/**
+  - src/layouts/**
+  - src/styles/**
 ---
 
 # UI and Design
@@ -46,7 +38,7 @@ Three-column grid (`page-grid`): left sidebar (TOC), content area (max `70ch`), 
 
 The page template lives in `src/layouts/page/Page.astro`, rendered by the catch-all route `src/pages/[...slug].astro`.
 
-## Components
+## Components {#components}
 
 | Component | Purpose |
 | --------- | ------- |

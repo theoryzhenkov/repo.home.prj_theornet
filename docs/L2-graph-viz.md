@@ -1,15 +1,16 @@
 ---
 scope: L2
 summary: "Graph visualization: data pipeline, D3 force renderer, page-level interaction model"
-modified: 2026-05-09
-reviewed: 2026-05-09
 depends:
-  - path: docs/L1-relations
-  - path: docs/L1-scripts
-  - path: docs/L1-design-vision
-    section: "Interaction language"
-  - path: docs/L1-styles
-    section: "Interaction primitives"
+  - docs/L1-relations@3a00522a6429
+  - docs/L1-scripts@48476e15d537
+  - docs/L1-design-vision#interaction-language@cb1fbeeba353
+  - docs/L1-styles#interaction-primitives@048bc0a3d511
+code:
+  - src/scripts/graph/**
+  - src/pages/graph.astro
+  - src/components/RelationsGraph.astro
+  - src/lib/graph-data.ts
 ---
 
 # Graph visualization

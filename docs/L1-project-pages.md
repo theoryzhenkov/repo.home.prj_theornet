@@ -1,10 +1,15 @@
 ---
 scope: L1
 summary: "Project pages that live in their own repositories: the theornet/ folder, pins, deploys and local preview"
-modified: 2026-12-28
-reviewed: 2026-12-28
 depends:
-  - path: docs/L1-routing
+  - docs/L1-routing@04aa7fbe1e2d
+code:
+  - src/lib/project-pages.ts
+  - src/lib/page-markdown.ts
+  - projects.json
+  - scripts/pin-projects.sh
+  - .github/workflows/project-page.yml
+  - .github/workflows/pin-projects.yml
 ---
 
 # Project pages

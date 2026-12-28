@@ -1,13 +1,15 @@
 ---
 scope: L2
 summary: "Visual treatment for embedded content types: callouts, code, images, iframes, details, tables, blockquotes, and TODO markers"
-modified: 2026-06-22
-reviewed: 2026-06-22
 depends:
-  - path: docs/L1-design-vision
-  - path: docs/L1-styles
-  - path: docs/L3-remark-plugins
-dependents: []
+  - docs/L1-design-vision@f57923cc1752
+  - docs/L1-styles
+  - docs/L3-remark-plugins@a7d1ecb9128d
+code:
+  - src/styles/prose.css
+  - src/styles/components.css
+  - src/lib/remark-todo.ts
+  - src/lib/rehype-callout-icons.ts
 ---
 
 # Embedded Content

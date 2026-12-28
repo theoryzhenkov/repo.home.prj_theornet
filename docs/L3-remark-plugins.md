@@ -1,13 +1,12 @@
 ---
 scope: L3
 summary: "Remark/rehype plugin pipeline: registration, transforms, ordering, and edge cases"
-modified: 2026-03-19
-reviewed: 2026-03-19
 depends:
-  - path: docs/L1-routing
-dependents:
-  - path: docs/L2-embedded-content
-  - path: docs/L3-link-system
+  - docs/L1-routing@04aa7fbe1e2d
+code:
+  - src/lib/remark-todo.ts
+  - src/lib/rehype-callout-icons.ts
+  - astro.config.ts
 ---
 
 # Remark Plugin Pipeline

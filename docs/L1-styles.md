@@ -1,17 +1,11 @@
 ---
 scope: L1
 summary: "CSS architecture, design tokens, and style invariants"
-modified: 2026-06-25
-reviewed: 2026-06-25
 depends:
-  - path: docs/L0-ui
-  - path: docs/L1-design-vision
-dependents:
-  - path: docs/L2-components
-  - path: docs/L2-information-density
-  - path: docs/L2-embedded-content
-  - path: docs/L2-reading-experience
-  - path: docs/L3-link-system
+  - docs/L0-ui@37697f82de57
+  - docs/L1-design-vision@f57923cc1752
+code:
+  - src/styles/**
 ---
 
 # Styles
@@ -36,7 +30,7 @@ The layer cascade means component styles always override base styles. Both `comp
 
 ## Token catalog
 
-### Colors
+### Colors {#colors}
 
 Cool-neutral base with intentional color coding. The palette is scholarly and restrained — anchored by neutral grey paper tones rather than warm beige, then enriched by a muted ink-blue accent and semantic colors that stay secondary to typography. Color signals meaning: content types, relation types, and maturity states each have subtle, consistent color associations.
 
@@ -318,7 +312,7 @@ The reading column is a "paper" surface floating on the page "desk"; the TOC and
 | `--transition-duration-normal` | 100ms |
 | `--transition-duration-medium` | 150ms |
 
-## Interaction primitives
+## Interaction primitives {#interaction-primitives}
 
 Interaction styling must support the editorial reading model defined in `L1-design-vision`. The rule is consistency through restraint: small surfaces, text-first controls, and minimal state chrome.
 

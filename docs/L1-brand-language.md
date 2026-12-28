@@ -1,12 +1,13 @@
 ---
 scope: L1
-summary: "Visual language for theor.net domain marks and per-site icon variants"
-modified: 2026-03-24
-reviewed: 2026-03-24
+summary: "theor.net domain marks and per-site icon variants, and the assets generated from them."
 depends:
-  - path: docs/L1-design-vision
-  - path: docs/L1-styles
-dependents: []
+  - docs/L1-design-vision@f57923cc1752
+  - docs/L1-styles@03cfc46fc104
+code:
+  - src/lib/theor-brand.ts
+  - scripts/generate-brand-assets.ts
+  - public/brand/**
 ---
 
 # Brand Language

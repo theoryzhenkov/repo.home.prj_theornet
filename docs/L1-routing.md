@@ -1,14 +1,12 @@
 ---
 scope: L1
 summary: "Route structure, static path generation, and remark plugin pipeline"
-modified: 2026-06-22
-reviewed: 2026-06-22
 depends:
-  - path: docs/L0-content
-  - path: docs/L0-ui
-dependents:
-  - path: docs/L2-components
-  - path: docs/L3-remark-plugins
+  - docs/L0-content@2fe7b5df9b90
+  - docs/L0-ui@37697f82de57
+code:
+  - src/pages/**
+  - src/lib/site-pages.ts
 ---
 
 # Routing
