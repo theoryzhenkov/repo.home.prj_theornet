@@ -2,5 +2,9 @@
   "relay": {
     "repo": "theoryzhenkov/repo.relay",
     "rev": "8a37dbefec16468ea0f5ecaa4c5a10234e1d9795"
+  },
+  "special": {
+    "repo": "theoryzhenkov/special",
+    "rev": "1361cfe482e3bfffc5db52e25e501462ce3d47b0"
   }
 }
