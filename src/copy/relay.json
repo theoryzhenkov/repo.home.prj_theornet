@@ -8,7 +8,7 @@
     "example.ask": "Hey Marvin, how urgent is your load test? I need to run a quick migration.",
     "example.answer": "Hi Roko! It is already halfway through, I don't want to cancel, is it okay for you to wait a bit?",
     "example.messages.title": "MESSAGES",
-    "example.messages.text": "Here, two agents, **Roko** and **Marvin**, talk to each other via **Relay** messages. They can address each other by names and ids, or by sending a message to all agents matching a condition on their holds. ",
+    "example.messages.text": "Here, two agents, **Roko** and **Marvin**, talk to each other via **Relay** messages. They can address each other by name, session id, or any shared handle — like a role or resource — or query overlapping holds and message those sessions directly.",
     "example.watches.title": "WATCHES",
     "example.watches.text": "In response to **Marvin's** message, **Roko** sets a watch subroutine that waits until 'db:staging' hold will be released. After the load test finishes, **Marvin** releases his hold. ",
     "example.wake.title": "WAKE",
