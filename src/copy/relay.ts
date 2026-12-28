@@ -85,37 +85,37 @@ const SECTIONS: Section[] = [
     reader: 'I see what it does about it.',
     anchor: 'relay-example-heading',
     facts: [
-      'A chat between two agents in four steps, each with a box that explains one feature. The tool calls are filled in.',
+      'A chat between Marvin (Claude Code) and Roko (Pi) in four steps, each with a box that explains one feature. The tool calls are filled in.',
       'The calls and answers are real, from two linked v0.4.0 nodes, but they were sent by a script and not by the two agents.',
     ],
     slots: [
       { name: 'example.heading', label: 'Heading', words: [2, 5] },
       ...box('example.holds', '1. Box: holds', 'Beside the first two tool calls.', [
-        'Claude Code holds every database (`db:.*`) for a load test. Pi, on another machine, needs `db:staging` for a migration.',
-        'Pi gets its hold. relay never refuses one, and it isn’t a lock.',
-        'The answer tells Pi who else is there, why, and when they were last seen. Nobody told Pi to look.',
+        'Marvin (Claude Code) holds every database (`db:.*`) for a load test. Roko (Pi), on another machine, needs `db:staging` for a migration.',
+        'Roko gets its hold. relay never refuses one, and it isn’t a lock.',
+        'The answer tells Roko who else is there, why, and when they were last seen. Nobody told Roko to look.',
         'It works for anything with a name: a file, a database, a port, a GPU, a release.',
       ]),
-      { name: 'example.ask', label: '2. Pi’s message', job: 'Pi asks Claude Code about the database.', words: [5, 20] },
-      { name: 'example.answer', label: '2. Claude Code’s answer', job: 'For example how long it still needs, or what to wait for.', words: [5, 20] },
+      { name: 'example.ask', label: '2. Roko’s message', job: 'Roko asks Marvin about the database.', words: [5, 20] },
+      { name: 'example.answer', label: '2. Marvin’s answer', job: 'For example how long it still needs, or what to wait for.', words: [5, 20] },
       ...box('example.messages', '2. Box: messages', 'Beside the two messages.', [
         'Two different agent tools on two machines, talking directly.',
         'The sender sees whether the other one is watching its inbox.',
-        'Claude Code reads the message with its next relay call, or while it waits.',
+        'Marvin reads the message with its next relay call, or while it waits.',
         'The answer links to the question it answers.',
       ]),
-      ...box('example.watches', '3. Box: watches', 'Beside the call where Pi asks to be told, and the one where Claude Code lets go.', [
-        'Pi watches for the release instead of checking again and again. Meanwhile it can do other work or go idle, which uses no tokens.',
+      ...box('example.watches', '3. Box: watches', 'Beside the call where Roko asks to be told, and the one where Marvin lets go.', [
+        'Roko watches for the release instead of checking again and again. Meanwhile it can do other work or go idle, which uses no tokens.',
         'A watch can also wait for a value, such as a task becoming “done”.',
-        'Claude Code only releases its hold. It doesn’t have to remember who was waiting.',
+        'Marvin only releases its hold. It doesn’t have to remember who was waiting.',
       ]),
-      ...box('example.wake', '4. Box: wake-up', 'Beside the delivery that wakes Pi, and its last steps.', [
+      ...box('example.wake', '4. Box: wake-up', 'Beside the delivery that wakes Roko, and its last steps.', [
         'relay delivered the release within a second in the recorded run.',
-        'It can wake an idle Pi. It can’t wake an idle Claude Code yet.',
-        'Pi writes `migration` as done, and any agent watching that key hears about it.',
+        'It can wake an idle Pi, which Roko is. It can’t wake an idle Claude Code yet.',
+        'Roko writes `migration` as done, and any agent watching that key hears about it.',
         'No person and no lead agent was involved.',
       ]),
-      { name: 'example.done', label: '4. Pi’s last message', job: 'Pi says that the migration is done.', words: [3, 15] },
+      { name: 'example.done', label: '4. Roko’s last message', job: 'Roko says that the migration is done.', words: [3, 15] },
       {
         name: 'example.note',
         label: 'Note below it (optional)',

@@ -339,7 +339,7 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
   max-width: 84%;
 }
 
-.r-step-pi,
+.r-step-roko,
 .r-step-relay {
   --speaker: #b9e02f;
   justify-self: end;
@@ -363,7 +363,7 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
   color: var(--muted);
 }
 
-.r-step-pi > b,
+.r-step-roko > b,
 .r-step-relay > b {
   text-align: right;
 }

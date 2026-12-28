@@ -17,8 +17,8 @@ const questions = [1, 2, 3, 4, 5]
   .map((n) => `know.${n}`)
   .filter((name) => import.meta.env.DEV || copy.text(`${name}.title`));
 type Step =
-  | { who: 'claude' | 'pi'; says: string }
-  | { who: 'claude' | 'pi' | 'relay'; tool: string; args: string[]; result?: string };
+  | { who: 'marvin' | 'roko'; says: string }
+  | { who: 'marvin' | 'roko' | 'relay'; tool: string; args: string[]; result?: string };
 
 // The calls and results are from a run on two linked v0.4.0 nodes, shortened to
 // the arguments that matter. The words are in the copy file.
@@ -26,39 +26,39 @@ const chat: { note: string; steps: Step[] }[] = [
   {
     note: 'example.holds',
     steps: [
-      { who: 'claude', tool: 'hold_set', args: ['take: db:.*', 'context: “Load test, done by 16:00”'] },
+      { who: 'marvin', tool: 'hold_set', args: ['take: db:.*', 'context: “Load test, done by 16:00”'] },
       {
-        who: 'pi',
+        who: 'roko',
         tool: 'hold_set',
         args: ['take: db:staging', 'context: “Migration, takes a minute”'],
-        result: 'neighbours: @claude, db:.*, “Load test, done by 16:00”',
+        result: 'neighbours: @marvin, db:.*, “Load test, done by 16:00”',
       },
     ],
   },
   {
     note: 'example.messages',
     steps: [
-      { who: 'pi', says: 'example.ask' },
-      { who: 'claude', says: 'example.answer' },
+      { who: 'roko', says: 'example.ask' },
+      { who: 'marvin', says: 'example.answer' },
     ],
   },
   {
     note: 'example.watches',
     steps: [
-      { who: 'pi', tool: 'watch_set', args: ['hold: db:staging', 'action: release'] },
-      { who: 'claude', tool: 'hold_set', args: ['release: db:.*'] },
+      { who: 'roko', tool: 'watch_set', args: ['hold: db:staging', 'action: release'] },
+      { who: 'marvin', tool: 'hold_set', args: ['release: db:.*'] },
     ],
   },
   {
     note: 'example.wake',
     steps: [
       { who: 'relay', tool: 'relay.delivery', args: ['hold: db:.*', 'summary: release'] },
-      { who: 'pi', tool: 'state_set', args: ['key: migration', 'value: {"status": "done"}'] },
-      { who: 'pi', says: 'example.done' },
+      { who: 'roko', tool: 'state_set', args: ['key: migration', 'value: {"status": "done"}'] },
+      { who: 'roko', says: 'example.done' },
     ],
   },
 ];
-const NAMES = { claude: 'Claude Code', pi: 'Pi', relay: 'relay, to Pi' };
+const NAMES = { marvin: 'Marvin · Claude Code', roko: 'Roko · Pi', relay: 'relay, to Roko' };
 
 const relayColor = PROJECTS.relay.color;
 const repoUrl = 'https://github.com/theoryzhenkov/repo.relay';
