@@ -306,62 +306,136 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
   margin: 72px 0 0;
 }
 
-/* ---- Example: one row per event, with an arrow to or from relay ---- */
-.r-events {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-bottom: 1px solid var(--theor-rule);
+/* The eyes sit above the two sides of the chat. */
+.r-eyes-chat {
+  width: calc((100% - 48px) * 1.55 / 2.55);
+  height: 220px;
+  margin-bottom: 16px;
 }
 
-.r-events li {
+/* ---- Example: a chat with its tool calls, and a box beside each step ---- */
+.r-beat {
   display: grid;
-  grid-template-columns: 250px minmax(0, 1fr) 110px;
-  gap: 8px 32px;
-  align-items: baseline;
-  padding: 18px 0;
-  border-top: 1px solid var(--theor-rule);
-}
-
-.r-events p {
-  grid-column: 2;
-  margin: 0;
-  font-size: 19px;
-  line-height: 1.5;
-}
-
-.r-event-who {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 48px 52px;
-  gap: 14px;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 48px;
   align-items: center;
 }
 
-.r-event-who,
-.r-events b {
+.r-beat + .r-beat {
+  margin-top: 40px;
+}
+
+.r-chat {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.r-step {
+  --speaker: #f0a01e;
+  width: fit-content;
+  max-width: 84%;
+}
+
+.r-step-pi,
+.r-step-relay {
+  --speaker: #b9e02f;
+  justify-self: end;
+}
+
+.r-step-relay {
+  --speaker: var(--relay-accent);
+}
+
+.r-step > b,
+.r-call {
   font-family: var(--font-pixel);
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 400;
+  line-height: 1.6;
   -webkit-font-smoothing: none;
 }
 
-.r-event-who svg {
-  width: 48px;
-  fill: var(--muted);
+.r-step > b {
+  display: block;
+  color: var(--muted);
 }
 
-/* What relay does by itself is what the reader should notice. */
-.r-event-back svg {
-  rotate: 180deg;
-  fill: var(--relay-accent);
-}
-
-.r-events b {
-  color: var(--relay-accent);
+.r-step-pi > b,
+.r-step-relay > b {
   text-align: right;
 }
 
-.r-events-note,
+.r-says {
+  margin: 0;
+  padding: 10px 16px;
+  background: var(--speaker);
+  color: #141414;
+  font-size: 19px;
+  line-height: 1.45;
+}
+
+.r-says .copy-empty {
+  border-color: currentColor;
+  color: inherit;
+}
+
+.r-call {
+  display: grid;
+  padding: 10px 14px;
+  border: 1px solid var(--theor-rule);
+  border-left: 4px solid var(--speaker);
+  background: var(--paper-light);
+  overflow-wrap: anywhere;
+}
+
+.r-call strong {
+  font-weight: 400;
+  color: var(--ink);
+}
+
+.r-call span,
+.r-call em {
+  font-style: normal;
+  color: var(--muted);
+}
+
+/* What relay answers. */
+.r-call em {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--theor-rule);
+  color: var(--relay-accent);
+}
+
+.r-note {
+  padding: 18px 20px 20px;
+  border: 2px solid var(--ink);
+  background: var(--paper-light);
+  --z: 5px;
+  --object-rgb: 196 30 104;
+  box-shadow: var(--raise);
+}
+
+.r-note h3 {
+  margin: 0 0 6px;
+  font-family: var(--font-pixel);
+  font-size: 18px;
+  line-height: 1.25;
+  text-transform: uppercase;
+  color: var(--relay-accent);
+  -webkit-font-smoothing: none;
+}
+
+.r-note p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.r-chat-end,
 .r-section-intro {
   max-width: 34em;
   margin: 28px 0 0;
@@ -623,18 +697,13 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
     display: none;
   }
 
-  .r-events li {
-    grid-template-columns: minmax(0, 1fr) auto;
+  .r-beat {
+    grid-template-columns: 1fr;
+    gap: 20px;
   }
 
-  .r-event-who {
-    grid-template-columns: auto 48px auto;
-    justify-content: start;
-  }
-
-  .r-events p {
-    grid-row: 2;
-    grid-column: 1 / -1;
+  .r-eyes-chat {
+    width: 100%;
   }
 
   .r-section {

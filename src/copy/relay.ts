@@ -44,6 +44,11 @@ const STRATEGY: [string, string][] = [
   ['Formatting', '**bold**, `code` and [links](https://…) work everywhere except in the search description. Empty slots show their name in the preview, and nothing on the live page.'],
 ];
 
+const box = (name: string, label: string, job: string, facts: string[]): Slot[] => [
+  { name: `${name}.title`, label: `${label}, title`, words: [1, 5] },
+  { name: `${name}.text`, label: `${label}, text`, job, words: [12, 35], facts },
+];
+
 const card = (name: string, label: string, job: string, facts: string[]): Slot[] => [
   { name: `${name}.title`, label: `${label}: title`, words: [3, 6] },
   { name: `${name}.text`, label, job, words: [15, 35], facts },
@@ -79,24 +84,38 @@ const SECTIONS: Section[] = [
     title: 'Example',
     reader: 'I see what it does about it.',
     anchor: 'relay-example-heading',
+    facts: [
+      'A chat between two agents in four steps, each with a box that explains one feature. The tool calls are filled in.',
+      'The calls and answers are real, from two linked v0.4.0 nodes, but they were sent by a script and not by the two agents.',
+    ],
     slots: [
       { name: 'example.heading', label: 'Heading', words: [2, 5] },
-      {
-        name: 'example.events',
-        label: 'Events',
-        job: 'Say plainly what happens, so that relay is seen working before it’s explained. The arrows and features are filled in: write after each colon. Add, remove or reorder lines as you like. A line is “who -> who [feature]: what happened”, and the feature is optional.',
-        words: [60, 160],
-        facts: [
-          'These steps were run on v0.4.0 from the command line, not by real agents.',
-          '1. Claude Code is load testing the staging database. It holds `db:.*`, context “Load test, done by 16:00”.',
-          '2. Pi, on another machine, has a migration to run, and takes `db:staging`. It gets the hold: relay never refuses one.',
-          '3. The answer names the overlapping hold, its context, and when that agent was last seen.',
-          '4. Pi decides to wait. It watches for the release, and can go idle.',
-          '5. Claude Code finishes and releases its hold. It wasn’t told that Pi is waiting.',
-          '6. relay delivers the release within a second. That can wake an idle Pi, but not yet an idle Claude Code.',
-          '7. Pi migrates, then writes `migration` as done. Any agent watching that key hears about it.',
-        ],
-      },
+      ...box('example.holds', '1. Box: holds', 'Beside the first two tool calls.', [
+        'Claude Code holds every database (`db:.*`) for a load test. Pi, on another machine, needs `db:staging` for a migration.',
+        'Pi gets its hold. relay never refuses one, and it isn’t a lock.',
+        'The answer tells Pi who else is there, why, and when they were last seen. Nobody told Pi to look.',
+        'It works for anything with a name: a file, a database, a port, a GPU, a release.',
+      ]),
+      { name: 'example.ask', label: '2. Pi’s message', job: 'Pi asks Claude Code about the database.', words: [5, 20] },
+      { name: 'example.answer', label: '2. Claude Code’s answer', job: 'For example how long it still needs, or what to wait for.', words: [5, 20] },
+      ...box('example.messages', '2. Box: messages', 'Beside the two messages.', [
+        'Two different agent tools on two machines, talking directly.',
+        'The sender sees whether the other one is watching its inbox.',
+        'Claude Code reads the message with its next relay call, or while it waits.',
+        'The answer links to the question it answers.',
+      ]),
+      ...box('example.watches', '3. Box: watches', 'Beside the call where Pi asks to be told, and the one where Claude Code lets go.', [
+        'Pi watches for the release instead of checking again and again. Meanwhile it can do other work or go idle, which uses no tokens.',
+        'A watch can also wait for a value, such as a task becoming “done”.',
+        'Claude Code only releases its hold. It doesn’t have to remember who was waiting.',
+      ]),
+      ...box('example.wake', '4. Box: wake-up', 'Beside the delivery that wakes Pi, and its last steps.', [
+        'relay delivered the release within a second in the recorded run.',
+        'It can wake an idle Pi. It can’t wake an idle Claude Code yet.',
+        'Pi writes `migration` as done, and any agent watching that key hears about it.',
+        'No person and no lead agent was involved.',
+      ]),
+      { name: 'example.done', label: '4. Pi’s last message', job: 'Pi says that the migration is done.', words: [3, 15] },
       {
         name: 'example.note',
         label: 'Note below it (optional)',

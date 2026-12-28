@@ -16,12 +16,49 @@ const copy = readCopy(relayCopy.text);
 const questions = [1, 2, 3, 4, 5]
   .map((n) => `know.${n}`)
   .filter((name) => import.meta.env.DEV || copy.text(`${name}.title`));
-// relay stands on the right of every arrow, so what it sends points left.
-const events = copy.events('example.events').map((event) =>
-  event.from === 'relay'
-    ? { ...event, left: event.to, right: event.from, back: true }
-    : { ...event, left: event.from, right: event.to, back: false },
-);
+type Step =
+  | { who: 'claude' | 'pi'; says: string }
+  | { who: 'claude' | 'pi' | 'relay'; tool: string; args: string[]; result?: string };
+
+// The calls and results are from a run on two linked v0.4.0 nodes, shortened to
+// the arguments that matter. The words are in the copy file.
+const chat: { note: string; steps: Step[] }[] = [
+  {
+    note: 'example.holds',
+    steps: [
+      { who: 'claude', tool: 'hold_set', args: ['take: db:.*', 'context: “Load test, done by 16:00”'] },
+      {
+        who: 'pi',
+        tool: 'hold_set',
+        args: ['take: db:staging', 'context: “Migration, takes a minute”'],
+        result: 'neighbours: @claude, db:.*, “Load test, done by 16:00”',
+      },
+    ],
+  },
+  {
+    note: 'example.messages',
+    steps: [
+      { who: 'pi', says: 'example.ask' },
+      { who: 'claude', says: 'example.answer' },
+    ],
+  },
+  {
+    note: 'example.watches',
+    steps: [
+      { who: 'pi', tool: 'watch_set', args: ['hold: db:staging', 'action: release'] },
+      { who: 'claude', tool: 'hold_set', args: ['release: db:.*'] },
+    ],
+  },
+  {
+    note: 'example.wake',
+    steps: [
+      { who: 'relay', tool: 'relay.delivery', args: ['hold: db:.*', 'summary: release'] },
+      { who: 'pi', tool: 'state_set', args: ['key: migration', 'value: {"status": "done"}'] },
+      { who: 'pi', says: 'example.done' },
+    ],
+  },
+];
+const NAMES = { claude: 'Claude Code', pi: 'Pi', relay: 'relay, to Pi' };
 
 const relayColor = PROJECTS.relay.color;
 const repoUrl = 'https://github.com/theoryzhenkov/repo.relay';
@@ -167,26 +204,32 @@ relay join --summary "Splitting the store module"`;
 
       <section class="r-section" aria-labelledby="relay-example-heading">
         <h2 id="relay-example-heading"><CopySlot name="example.heading" html={copy.inline('example.heading')} /></h2>
-        <canvas class="r-eyes" data-life="eyes" data-group="pair" aria-hidden="true"></canvas>
-        <ol class="r-events">
-          {events.map(({ left, right, back, feature, html }) => (
-            <li class:list={[back && 'r-event-back']}>
-              {left && (
-                <div class="r-event-who">
-                  <span>{left}</span>
-                  <svg viewBox="0 0 24 7" role="img" aria-label={back ? 'hears from' : 'tells'} shape-rendering="crispEdges">
-                    <path d="M0 3h20v1H0zM18 1h1v5h-1zM19 2h1v3h-1zM17 0h1v7h-1z" />
-                  </svg>
-                  <span>{right}</span>
-                </div>
-              )}
-              <p><CopySlot name="what happened" html={html} /></p>
-              {feature && <b>{feature}</b>}
-            </li>
-          ))}
-        </ol>
-        {events.length === 0 && <CopySlot name="example.events" html="" />}
-        <p class="r-events-note"><CopySlot name="example.note" html={copy.inline('example.note')} /></p>
+        <canvas class="r-eyes r-eyes-chat" data-life="eyes" data-group="pair" aria-hidden="true"></canvas>
+        {chat.map(({ note, steps }) => (
+          <div class="r-beat">
+            <ol class="r-chat">
+              {steps.map((step, index) => (
+                <li class={`r-step r-step-${step.who}`}>
+                  {steps[index - 1]?.who !== step.who && <b>{NAMES[step.who]}</b>}
+                  {'says' in step ? (
+                    <p class="r-says"><CopySlot name={step.says} html={copy.inline(step.says)} /></p>
+                  ) : (
+                    <div class="r-call">
+                      <strong>{step.tool}</strong>
+                      {step.args.map((arg) => <span>{arg}</span>)}
+                      {step.result && <em>{step.result}</em>}
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ol>
+            <aside class="r-note">
+              <h3><CopySlot name={`${note}.title`} html={copy.inline(`${note}.title`)} /></h3>
+              <CopySlot name={`${note}.text`} html={copy.block(`${note}.text`)} />
+            </aside>
+          </div>
+        ))}
+        <p class="r-chat-end"><CopySlot name="example.note" html={copy.inline('example.note')} /></p>
       </section>
 
       <section class="r-section" aria-labelledby="relay-get-heading">
