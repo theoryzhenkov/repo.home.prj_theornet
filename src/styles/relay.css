@@ -306,50 +306,62 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
   margin: 72px 0 0;
 }
 
-/* ---- Example: each agent in its own column, relay across all ---- */
-.r-scene {
+/* ---- Example: one row per event, with an arrow to or from relay ---- */
+.r-events {
   list-style: none;
   margin: 0;
   padding: 0;
+  border-bottom: 1px solid var(--theor-rule);
+}
+
+.r-events li {
   display: grid;
-  grid-template-columns: repeat(var(--speakers), minmax(0, 1fr));
-  gap: 18px 40px;
+  grid-template-columns: 250px minmax(0, 1fr) 110px;
+  gap: 8px 32px;
+  align-items: baseline;
+  padding: 18px 0;
+  border-top: 1px solid var(--theor-rule);
 }
 
-.r-line {
-  grid-column: calc(var(--speaker) + 1);
-  padding-left: 16px;
-  border-left: 3px solid var(--color);
+.r-events p {
+  grid-column: 2;
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.5;
 }
 
-.r-line-relay {
-  grid-column: 1 / -1;
-  justify-self: center;
-  padding: 0;
-  border: 0;
-  color: var(--muted);
-  text-align: center;
+.r-event-who {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 48px 52px;
+  gap: 14px;
+  align-items: center;
 }
 
-.r-line b {
+.r-event-who,
+.r-events b {
   font-family: var(--font-pixel);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 400;
-  color: var(--muted);
   -webkit-font-smoothing: none;
 }
 
-.r-line p {
-  margin: 0;
-  font-size: 21px;
-  line-height: 1.45;
+.r-event-who svg {
+  width: 48px;
+  fill: var(--muted);
 }
 
-.r-line-relay p {
-  font-size: 18px;
+/* What relay does by itself is what the reader should notice. */
+.r-event-back svg {
+  rotate: 180deg;
+  fill: var(--relay-accent);
 }
 
-.r-scene-note,
+.r-events b {
+  color: var(--relay-accent);
+  text-align: right;
+}
+
+.r-events-note,
 .r-section-intro {
   max-width: 34em;
   margin: 28px 0 0;
@@ -611,17 +623,18 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
     display: none;
   }
 
-  .r-scene {
-    grid-template-columns: 1fr;
+  .r-events li {
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  .r-line {
-    grid-column: 1;
-    margin-left: calc(var(--speaker) * 20px);
+  .r-event-who {
+    grid-template-columns: auto 48px auto;
+    justify-content: start;
   }
 
-  .r-line-relay {
-    margin-left: 0;
+  .r-events p {
+    grid-row: 2;
+    grid-column: 1 / -1;
   }
 
   .r-section {

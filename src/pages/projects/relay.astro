@@ -16,10 +16,12 @@ const copy = readCopy(relayCopy.text);
 const questions = [1, 2, 3, 4, 5]
   .map((n) => `know.${n}`)
   .filter((name) => import.meta.env.DEV || copy.text(`${name}.title`));
-const scene = copy.scene('example.scene');
-// The colours of the eyes above the scene, in the same order.
-const speakerColors = ['#f0a01e', '#b9e02f', '#e5438a'];
-const speakers = [...new Set(scene.map(({ who }) => who))].filter((who) => who && who !== 'relay');
+// relay stands on the right of every arrow, so what it sends points left.
+const events = copy.events('example.events').map((event) =>
+  event.from === 'relay'
+    ? { ...event, left: event.to, right: event.from, back: true }
+    : { ...event, left: event.from, right: event.to, back: false },
+);
 
 const relayColor = PROJECTS.relay.color;
 const repoUrl = 'https://github.com/theoryzhenkov/repo.relay';
@@ -165,23 +167,26 @@ relay join --summary "Splitting the store module"`;
 
       <section class="r-section" aria-labelledby="relay-example-heading">
         <h2 id="relay-example-heading"><CopySlot name="example.heading" html={copy.inline('example.heading')} /></h2>
-        <canvas class="r-eyes" data-life="eyes" data-group={speakers.length > 2 ? 'trio' : 'pair'} aria-hidden="true"></canvas>
-        {scene.length > 0 ? (
-          <ol class="r-scene" style={`--speakers: ${speakers.length}`}>
-            {scene.map(({ who, html }, index) => (
-              <li
-                class:list={['r-line', !speakers.includes(who) && 'r-line-relay']}
-                style={`grid-row: ${index + 1}; --speaker: ${speakers.indexOf(who)}; --color: ${speakerColors[speakers.indexOf(who)] ?? 'var(--ink)'}`}
-              >
-                {who && <b>{who}</b>}
-                <p set:html={html} />
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <CopySlot name="example.scene" html="" />
-        )}
-        <p class="r-scene-note"><CopySlot name="example.note" html={copy.inline('example.note')} /></p>
+        <canvas class="r-eyes" data-life="eyes" data-group="pair" aria-hidden="true"></canvas>
+        <ol class="r-events">
+          {events.map(({ left, right, back, feature, html }) => (
+            <li class:list={[back && 'r-event-back']}>
+              {left && (
+                <div class="r-event-who">
+                  <span>{left}</span>
+                  <svg viewBox="0 0 24 7" role="img" aria-label={back ? 'hears from' : 'tells'} shape-rendering="crispEdges">
+                    <path d="M0 3h20v1H0zM18 1h1v5h-1zM19 2h1v3h-1zM17 0h1v7h-1z" />
+                  </svg>
+                  <span>{right}</span>
+                </div>
+              )}
+              <p><CopySlot name="what happened" html={html} /></p>
+              {feature && <b>{feature}</b>}
+            </li>
+          ))}
+        </ol>
+        {events.length === 0 && <CopySlot name="example.events" html="" />}
+        <p class="r-events-note"><CopySlot name="example.note" html={copy.inline('example.note')} /></p>
       </section>
 
       <section class="r-section" aria-labelledby="relay-get-heading">

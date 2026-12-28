@@ -4,7 +4,7 @@ import { readCopy } from './copy';
 const copy = readCopy({
   pitch: ' Two **words**.\n',
   body: 'One.\n\nTwo.',
-  scene: 'milo: May I change `login.rs`?\n\nnora: Yes,\ngo ahead.',
+  story: 'Claude Code -> relay [holds]: Takes `db:.*`: a load\ntest.\n\nrelay → Pi:',
   empty: '',
 });
 
@@ -16,13 +16,15 @@ describe('readCopy', () => {
     expect(copy.inline('empty')).toBe('');
   });
 
-  test('reads a scene line by line', () => {
-    expect(copy.scene('scene')).toEqual([
-      { who: 'milo', html: 'May I change <code>login.rs</code>?' },
-      { who: 'nora', html: 'Yes, go ahead.' },
+  test('reads a story event by event', () => {
+    expect(copy.events('story')).toEqual([
+      { from: 'Claude Code', to: 'relay', feature: 'holds', html: 'Takes <code>db:.*</code>: a load test.' },
+      { from: 'relay', to: 'Pi', feature: '', html: '' },
     ]);
-    expect(copy.scene('pitch')).toEqual([{ who: '', html: 'Two <strong>words</strong>.' }]);
-    expect(copy.scene('empty')).toEqual([]);
+    expect(copy.events('pitch')).toEqual([
+      { from: '', to: '', feature: '', html: 'Two <strong>words</strong>.' },
+    ]);
+    expect(copy.events('empty')).toEqual([]);
   });
 
   test('rejects a slot that does not exist', () => {

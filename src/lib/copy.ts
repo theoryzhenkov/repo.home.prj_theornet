@@ -1,8 +1,10 @@
 import { marked } from 'marked';
 
-/** One line of a scene: who, and what they say. Narration has no name. */
-export interface SceneLine {
-  who: string;
+/** One step of a story: who told whom, what happened, and the feature it shows. */
+export interface StoryEvent {
+  from: string;
+  to: string;
+  feature: string;
   html: string;
 }
 
@@ -19,20 +21,22 @@ export function readCopy(slots: Record<string, string>) {
     inline: (name: string) => marked.parseInline(text(name), { async: false }),
     block: (name: string) => marked.parse(text(name), { async: false }),
     /**
-     * `who: words` lines. A line without a name continues the one before, or is
-     * narration if it comes first.
+     * Lines such as `Pi -> relay [holds]: words`, where the feature is optional.
+     * A line without an arrow continues the one before.
      */
-    scene: (name: string): SceneLine[] => {
-      const lines: { who: string; words: string }[] = [];
+    events: (name: string): StoryEvent[] => {
+      const events: (Omit<StoryEvent, 'html'> & { words: string })[] = [];
       for (const line of text(name).split('\n').filter((line) => line.trim())) {
-        const [, who, words] = line.match(/^\s*([\w-]+):\s+(.*)$/) ?? [];
-        const last = lines.at(-1);
-        if (who && words) lines.push({ who, words });
-        else if (last) last.words += ` ${line.trim()}`;
-        else lines.push({ who: '', words: line.trim() });
+        const match = line.match(/^\s*([^:]+?)\s*(?:->|→)\s*([^:[]+?)\s*(?:\[([^\]]*)\])?\s*:(.*)$/);
+        const last = events.at(-1);
+        if (match) {
+          const [, from = '', to = '', feature = '', words = ''] = match;
+          events.push({ from, to, feature, words: words.trim() });
+        } else if (last) last.words = `${last.words} ${line.trim()}`.trim();
+        else events.push({ from: '', to: '', feature: '', words: line.trim() });
       }
-      return lines.map(({ who, words }) => ({
-        who,
+      return events.map(({ words, ...event }) => ({
+        ...event,
         html: marked.parseInline(words, { async: false }),
       }));
     },
