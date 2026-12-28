@@ -266,24 +266,6 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
   -webkit-font-smoothing: none;
 }
 
-/* ---- What agents get ---- */
-.r-parts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 48px 56px;
-}
-
-.r-parts h3 {
-  margin: 0 0 10px;
-  font-family: var(--font-pixel);
-  font-size: clamp(20px, 1.9vw, 25px);
-  line-height: 1.2;
-  text-transform: uppercase;
-  color: var(--ink);
-  -webkit-font-smoothing: none;
-}
-
-.r-parts p,
 .r-machines p {
   margin: 0;
   font-size: 19px;
@@ -628,7 +610,6 @@ html.has-custom-cursor .relay-prose a.is-cursor-selected {
 
 /* ---- Responsive ---- */
 @media (max-width: 960px) {
-  .r-parts,
   .r-code-grid {
     grid-template-columns: 1fr;
   }

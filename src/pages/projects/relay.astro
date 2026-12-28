@@ -230,18 +230,6 @@ relay join --summary "Splitting the store module"`;
           </div>
         ))}
         <p class="r-chat-end"><CopySlot name="example.note" html={copy.inline('example.note')} /></p>
-      </section>
-
-      <section class="r-section" aria-labelledby="relay-get-heading">
-        <h2 id="relay-get-heading"><CopySlot name="get.heading" html={copy.inline('get.heading')} /></h2>
-        <div class="r-parts">
-          {['holds', 'messages', 'state', 'watches'].map((part) => (
-            <article>
-              <h3><CopySlot name={`get.${part}.title`} html={copy.inline(`get.${part}.title`)} /></h3>
-              <CopySlot name={`get.${part}.text`} html={copy.block(`get.${part}.text`)} />
-            </article>
-          ))}
-        </div>
         <canvas class="r-eyes r-eyes-after" data-life="eyes" data-group="party" aria-hidden="true"></canvas>
       </section>
 

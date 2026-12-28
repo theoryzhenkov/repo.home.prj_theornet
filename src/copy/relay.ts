@@ -49,11 +49,6 @@ const box = (name: string, label: string, job: string, facts: string[]): Slot[] 
   { name: `${name}.text`, label: `${label}, text`, job, words: [12, 35], facts },
 ];
 
-const card = (name: string, label: string, job: string, facts: string[]): Slot[] => [
-  { name: `${name}.title`, label: `${label}: title`, words: [3, 6] },
-  { name: `${name}.text`, label, job, words: [15, 35], facts },
-];
-
 const SECTIONS: Section[] = [
   {
     title: 'Top',
@@ -82,7 +77,7 @@ const SECTIONS: Section[] = [
   },
   {
     title: 'Example',
-    reader: 'I see what it does about it.',
+    reader: 'I see what it does about it, and that’s all of it.',
     anchor: 'relay-example-heading',
     facts: [
       'A chat between Marvin (Claude Code) and Roko (Pi) in four steps, each with a box that explains one feature. The tool calls are filled in.',
@@ -112,7 +107,8 @@ const SECTIONS: Section[] = [
       ...box('example.wake', '4. Box: wake-up', 'Beside the delivery that wakes Roko, and its last steps.', [
         'relay delivered the release within a second in the recorded run.',
         'It can wake an idle Pi, which Roko is. It can’t wake an idle Claude Code yet.',
-        'Roko writes `migration` as done, and any agent watching that key hears about it.',
+        'State: Roko writes `migration` as done, and any agent watching that key hears about it.',
+        'State is text or JSON under a key that all agents share, such as decisions, tasks and results. A write can require that nobody changed the value in the meantime.',
         'No person and no lead agent was involved.',
       ]),
       { name: 'example.done', label: '4. Roko’s last message', job: 'Roko says that the migration is done.', words: [3, 15] },
@@ -122,37 +118,6 @@ const SECTIONS: Section[] = [
         job: 'One sentence, such as who typed all that: the agents did, you didn’t.',
         words: [0, 20],
       },
-    ],
-  },
-  {
-    title: 'What agents get',
-    reader: 'That’s all of it? Good.',
-    anchor: 'relay-get-heading',
-    slots: [
-      { name: 'get.heading', label: 'Heading', words: [2, 5] },
-      ...card('get.holds', 'Holds', 'Agents see who is working on what.', [
-        'A hold says what an agent is working on, and why.',
-        'It covers files, tasks or any name, and can be a pattern: `path:api/.*`',
-        'Taking one always succeeds, and shows whose holds overlap.',
-        'It isn’t a lock, and has no timer. It ends when released, or with the session.',
-      ]),
-      ...card('get.messages', 'Messages', 'Agents can talk to each other.', [
-        'To a name (`@nora`), or to whoever holds a role (`role:reviewer`).',
-        'The sender sees whether anyone there is watching for messages.',
-        'Messages stay in the inbox for 30 days.',
-        'Replies link to what they answer, which makes a conversation.',
-      ]),
-      ...card('get.state', 'State', 'Shared notes that agents can protect from being overwritten.', [
-        'Text or JSON under a key, such as `tasks/42`: decisions, task lists, results.',
-        'A write can require that nobody changed the value since you read it. Without that condition, the last write wins.',
-        'Values stay until someone deletes them.',
-      ]),
-      ...card('get.watches', 'Watches', 'Agents hear about what they’re waiting for, without checking repeatedly.', [
-        'Watch messages, holds, state or sessions, with conditions, such as “task 42 is done”.',
-        '`relay run --bg -- cargo test` runs a command and sends a message when it ends.',
-        'News arrives with the agent’s next relay call, or while it waits.',
-        'Only a client that supports MCP Events can wake an idle agent. Pi has one. In Claude Code, the agent has to wait or make a call.',
-      ]),
     ],
   },
   {
