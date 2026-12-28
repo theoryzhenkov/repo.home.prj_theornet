@@ -24,6 +24,12 @@ Anything else, such as styles, text and images, is imported by the page with rel
 
 `/<id>` redirects to `/projects/<id>`.
 
+## Markdown for agents
+
+Adding `.md` to a page's address gives its text as Markdown, and `/llms.txt` lists the pages with the descriptions from `project.json`. Both work for every page of the site and need nothing from a project.
+
+`src/lib/page-markdown.ts` makes the Markdown from the rendered page's `<main>`. It drops canvases, navigation, buttons and anything with `aria-hidden="true"`. Text that a button copies is kept as a code block if the page doesn't show it. A page leaves out more with `data-markdown="skip"` on an element.
+
 ## From push to deploy
 
 1. The project's workflow calls `project-page.yml` here, which builds the site with the new page.

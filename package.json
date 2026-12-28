@@ -20,9 +20,15 @@
     "@theoryzhenkov/wit-astro": "^0.1.1",
     "astro": "^7.2.4",
     "d3": "^7.9.0",
+    "hast-util-to-text": "^4.0.5",
     "js-yaml": "^4.2.0",
     "marked": "^17.0.1",
+    "rehype-parse": "^9.0.1",
+    "rehype-remark": "^10.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-stringify": "^11.0.0",
     "tailwindcss": "^4.3.1",
+    "unified": "^11.0.5",
     "unist-util-visit": "^5.1.0"
   },
   "devDependencies": {

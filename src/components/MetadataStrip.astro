@@ -114,7 +114,7 @@ if (relations) {
 }
 ---
 
-<aside class:list={['metadata-strip', { 'metadata-full': !isInline }]}>
+<aside class:list={['metadata-strip', { 'metadata-full': !isInline }]} data-markdown={isInline ? 'skip' : undefined}>
   {isInline ? (
     <div class="metadata-inline">
       {/* Items end adjacent to </span> on purpose: trailing whitespace inside an
