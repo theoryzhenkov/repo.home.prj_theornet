@@ -19,6 +19,10 @@ install:
 dev:
     bun run dev
 
+# Start the development server with a project's page from a local checkout.
+dev-project id path:
+    PROJECT_PAGES="{{ id }}={{ path }}" bun run dev
+
 # Build the static site and Pagefind index.
 build:
     bun run build

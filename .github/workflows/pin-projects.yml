@@ -1,0 +1,52 @@
+# Moves the pins in projects.json to the newest project pages, and deploys.
+# A project's repository starts it after a push to its page. The schedule
+# catches a start that got lost.
+name: Pin project pages
+
+on:
+  repository_dispatch:
+    types: [project-page-updated]
+  schedule:
+    - cron: "47 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pin-projects
+
+jobs:
+  pin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - id: pin
+        run: |
+          moved=$(scripts/pin-projects.sh | paste -sd, -)
+          echo "moved=$moved" >> "$GITHUB_OUTPUT"
+
+      # A page that doesn't build is never pinned, so main stays deployable.
+      - if: steps.pin.outputs.moved != ''
+        uses: theoryzhenkov/repo.nix_project/.github/actions/check@main
+
+      - if: steps.pin.outputs.moved != ''
+        env:
+          MOVED: ${{ steps.pin.outputs.moved }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(projects): pin new page for ${MOVED//,/, }" projects.json
+          git pull --rebase
+          git push
+          # Pushes made with this token start no workflows, so start the deploy.
+          gh workflow run deploy.yml --ref main

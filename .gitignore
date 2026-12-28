@@ -37,3 +37,6 @@ result-*
 # OS
 .DS_Store
 Thumbs.db
+
+# project pages, fetched from their repositories (projects.json)
+src/projects/

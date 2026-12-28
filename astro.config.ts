@@ -5,6 +5,7 @@ import { unified } from '@astrojs/markdown-remark';
 import remarkCallout from '@r4ai/remark-callout';
 import remarkTodo from './src/lib/remark-todo';
 import rehypeCalloutIcons from './src/lib/rehype-callout-icons';
+import { projectPages } from './src/lib/project-pages';
 
 
 export default defineConfig({
@@ -22,6 +23,7 @@ export default defineConfig({
   },
 
   integrations: [
+    projectPages(),
     // MDX inherits the remark/rehype plugins from `markdown.processor` below.
   ],
 

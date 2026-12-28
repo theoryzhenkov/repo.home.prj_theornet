@@ -1,0 +1,56 @@
+# For project repositories: checks that the page in theornet/ builds as part of
+# the site and, on main, asks this repository to pin and deploy it.
+name: Project page
+
+on:
+  workflow_call:
+    inputs:
+      id:
+        description: The project's id in projects.json.
+        required: true
+        type: string
+    secrets:
+      DISPATCH_APP_ID:
+        required: true
+      DISPATCH_APP_PRIVATE_KEY:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: theoryzhenkov/repo.home.prj_theornet
+          path: site
+      - uses: actions/checkout@v7
+        with:
+          path: project
+      - uses: oven-sh/setup-bun@v2
+      - working-directory: site
+        env:
+          PROJECT_PAGES: ${{ inputs.id }}=${{ github.workspace }}/project
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+
+  notify:
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - id: token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.DISPATCH_APP_ID }}
+          private-key: ${{ secrets.DISPATCH_APP_PRIVATE_KEY }}
+          owner: theoryzhenkov
+          repositories: repo.home.prj_theornet
+      - env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+        run: gh api repos/theoryzhenkov/repo.home.prj_theornet/dispatches -f event_type=project-page-updated

@@ -72,10 +72,10 @@ describe('home-data', () => {
   });
 
   test('resolveFamilyHref prefers local project routes and falls back to subdomains', () => {
-    const slugs = new Set(['projects/posthaste', 'projects/special']);
+    const slugs = new Set(['projects/posthaste', 'projects/relay', 'projects/special']);
     expect(resolveFamilyHref('home', slugs)).toEqual({ href: '/', external: false });
     expect(resolveFamilyHref('graph', slugs)).toEqual({ href: '/graph', external: false });
-    expect(resolveFamilyHref('relay', slugs)).toEqual({ href: '/projects/relay', external: false });
+    expect(resolveFamilyHref('relay', slugs)).toEqual({ href: '/projects/relay/', external: false });
     expect(resolveFamilyHref('posthaste', slugs)).toEqual({
       href: '/projects/posthaste/',
       external: false,

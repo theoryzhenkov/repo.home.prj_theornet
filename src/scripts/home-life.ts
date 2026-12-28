@@ -1,6 +1,5 @@
 import { COLORS, markByName, type Glyph } from '@theornet/brand';
 import { startLighting } from './light';
-import { mountEyes } from './relay-eyes';
 
 const INK = COLORS.ink;
 const PAPER = COLORS.paper;
@@ -42,7 +41,7 @@ interface Pointer {
   y: number;
 }
 
-interface Env {
+export interface Env {
   ctx: CanvasRenderingContext2D;
   canvas: HTMLCanvasElement;
   w: number;
@@ -52,7 +51,7 @@ interface Env {
   seed: string;
 }
 
-interface LiveInstance {
+export interface LiveInstance {
   frame?: (t: number, pointer: Pointer) => void;
   /**
    * Light sources this sim emits right now, as flat [x, y, x, y, ...] pairs in
@@ -2861,6 +2860,13 @@ function resolveLiveCobalt(): string {
   return value.startsWith('#') && value.length === 7 ? value : COBALT;
 }
 
+const pageLives = new Map<string, (env: Env) => LiveInstance | undefined>();
+
+/** Adds a `data-life` kind that only one page draws. Call it while the page's script loads. */
+export function registerLife(kind: string, mount: (env: Env) => LiveInstance | undefined) {
+  pageLives.set(kind, mount);
+}
+
 function createInstance(env: Env): LiveInstance | undefined {
   const data = env.canvas.dataset;
   switch (env.kind) {
@@ -2888,12 +2894,10 @@ function createInstance(env: Env): LiveInstance | undefined {
       return mountMosaic(env);
     case 'relay':
       return mountRelay(env);
-    case 'eyes':
-      return mountEyes(env);
     case 'machine':
       return mountMachine(env);
     default:
-      return undefined;
+      return pageLives.get(env.kind)?.(env);
   }
 }
 
@@ -3095,8 +3099,9 @@ export function initHomeLife() {
   });
 
   window.addEventListener('theor:theme-change', () => {
+    const themed = ['blob', 'vine', 'xeno', 'grass', 'machine', ...pageLives.keys()];
     document
-      .querySelectorAll<HTMLCanvasElement>('canvas[data-life="blob"], canvas[data-life="vine"], canvas[data-life="xeno"], canvas[data-life="grass"], canvas[data-life="machine"], canvas[data-life="eyes"]')
+      .querySelectorAll<HTMLCanvasElement>(themed.map((kind) => `canvas[data-life="${kind}"]`).join())
       .forEach((canvas) => {
       try {
         mountOne(canvas);

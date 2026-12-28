@@ -34,6 +34,20 @@ export interface LocalPageEntry extends PageInput {
   headings: Heading[];
 }
 
+/** A project page's project.json, from the project's repository. */
+interface ProjectInfo {
+  title: string;
+  description: string;
+  created: string;
+  modified: string;
+  links: Record<string, string>;
+}
+
+const projectInfo = import.meta.glob<ProjectInfo>('/src/projects/*/project.json', {
+  eager: true,
+  import: 'default',
+});
+
 const RELATION_KEYS = [
   'up', 'down', 'is', 'has', 'subclass_of', 'superclass_of',
   'part_of', 'has_part', 'subject', 'subject_of', 'creator',
@@ -140,27 +154,26 @@ async function buildPages(): Promise<LocalPageEntry[]> {
       }),
     );
 
-    // Ensure code-hosted project pages appear in /projects/, /graph, and search
-    // unless Wit already defines an authoritative doc for the same route.
-    if (!pages.some((p) => p.id === 'projects/relay')) {
-      const relayDesc =
-        'Lets coding agents see who is working on what, message each other, and hear about changes';
+    // Pages that are code rather than wit documents still appear in /projects/,
+    // /graph, and search, unless wit has a document for the same route.
+    for (const [file, info] of Object.entries(projectInfo)) {
+      const id = `projects/${file.split('/').at(-2)}`;
+      if (pages.some((page) => page.id === id)) continue;
+      const html = `<p>${info.description}</p>`;
       pages.push({
-        id: 'projects/relay',
-        html: `<p>${relayDesc}</p>`,
-        body: relayDesc,
+        id,
+        html,
+        body: info.description,
         data: {
-          title: 'Relay',
-          description: relayDesc,
-          created: new Date('2026-12-18'),
-          modified: new Date('2026-12-23'),
+          title: info.title,
+          description: info.description,
+          created: new Date(info.created),
+          modified: new Date(info.modified),
           is: [{ page: 'classes/project' }],
           part_of: [{ page: 'projects' }],
-          links: {
-            github: 'https://github.com/theoryzhenkov/repo.relay',
-          },
+          links: info.links,
         },
-        segments: [{ type: 'html', html: `<p>${relayDesc}</p>` }],
+        segments: [{ type: 'html', html }],
         headings: [],
       });
     }

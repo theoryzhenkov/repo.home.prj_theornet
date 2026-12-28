@@ -24,3 +24,6 @@ local_docs
 .env
 .env.local
 .env.*.local
+
+# Fetched during the build
+src/projects
