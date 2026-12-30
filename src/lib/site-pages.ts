@@ -155,10 +155,19 @@ async function buildPages(): Promise<LocalPageEntry[]> {
     );
 
     // Pages that are code rather than wit documents still appear in /projects/,
-    // /graph, and search, unless wit has a document for the same route.
+    // /graph, and search. If wit also has a document for the same route, let
+    // project.json win for its title, description, modified date, and links so
+    // /llms.txt and listings stay in sync with the project repository.
     for (const [file, info] of Object.entries(projectInfo)) {
       const id = `projects/${file.split('/').at(-2)}`;
-      if (pages.some((page) => page.id === id)) continue;
+      const existing = pages.find((page) => page.id === id);
+      if (existing) {
+        existing.data.title = info.title;
+        existing.data.description = info.description;
+        existing.data.modified = new Date(info.modified);
+        existing.data.links = info.links;
+        continue;
+      }
       const html = `<p>${info.description}</p>`;
       pages.push({
         id,
